@@ -384,6 +384,31 @@ export class OfficeOrderService {
 
       const dutiesJsonString = JSON.stringify(normalizedDuties);
 
+      let existingContentObj: Record<string, unknown> = {};
+      if (orderRecord?.contentJson) {
+        try {
+          const parsed = JSON.parse(orderRecord.contentJson);
+          if (parsed && typeof parsed === 'object') {
+            existingContentObj = parsed as Record<string, unknown>;
+          }
+        } catch {
+          existingContentObj = {};
+        }
+      }
+
+      const contentWithActor = {
+        ...(validated.content || {}),
+        createdByUsername:
+          (typeof existingContentObj.createdByUsername === 'string' && existingContentObj.createdByUsername) ||
+          currentUser.username,
+        createdByUserId:
+          (typeof existingContentObj.createdByUserId === 'number' && existingContentObj.createdByUserId) ||
+          currentUser.id,
+        updatedByUsername: currentUser.username,
+        updatedByUserId: currentUser.id,
+      };
+      const contentJsonString = JSON.stringify(contentWithActor);
+
       const dataToSave = {
         orderRef: validated.orderRef,
         orderDate: validated.orderDate,
@@ -391,7 +416,7 @@ export class OfficeOrderService {
         employeeName: validated.employeeName,
         cellName: validated.cellName || null,
         dutiesJson: dutiesJsonString,
-        contentJson: validated.content ? JSON.stringify(validated.content) : null,
+        contentJson: contentJsonString,
         status: statusToSave
       };
 
@@ -403,7 +428,7 @@ export class OfficeOrderService {
           employeeName: validated.employeeName,
           cellName: validated.cellName || null,
           dutiesJson: dutiesJsonString,
-          contentJson: validated.content ? JSON.stringify(validated.content) : null,
+          contentJson: contentJsonString,
           status: statusToSave
         }, client);
       }
@@ -557,11 +582,34 @@ export class OfficeOrderService {
         }
       }
 
+      let existingContentForUpdate: Record<string, unknown> = {};
+      if (existingOrder.contentJson) {
+        try {
+          const parsed = JSON.parse(existingOrder.contentJson);
+          if (parsed && typeof parsed === 'object') {
+            existingContentForUpdate = parsed as Record<string, unknown>;
+          }
+        } catch {
+          existingContentForUpdate = {};
+        }
+      }
+
       const updated = await OfficeOrderRepository.update(id, {
         orderRef: validated.orderRef,
         orderDate: validated.orderDate,
         employeeName: validated.employeeName,
         cellName: validated.cellName || null,
+        contentJson: JSON.stringify({
+          ...existingContentForUpdate,
+          createdByUsername:
+            (typeof existingContentForUpdate.createdByUsername === 'string' && existingContentForUpdate.createdByUsername) ||
+            currentUser.username,
+          createdByUserId:
+            (typeof existingContentForUpdate.createdByUserId === 'number' && existingContentForUpdate.createdByUserId) ||
+            currentUser.id,
+          updatedByUsername: currentUser.username,
+          updatedByUserId: currentUser.id,
+        }),
         status: validated.status || 'Modified'
       }, client);
 

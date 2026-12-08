@@ -3,9 +3,17 @@ import logger from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 import { db } from '@/lib/db';
-import { officeOrders, lunchBills, leaveApplications, employees, holidays, trash } from '@/db/schema';
-import { desc, eq, or, like } from 'drizzle-orm';
+import { officeOrders, lunchBills, leaveApplications, employees, holidays, trash, auditLogs } from '@/db/schema';
+import { desc, eq, or, like, sql } from 'drizzle-orm';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import {
+  buildNotificationViewer,
+  isViewerTargetedByLunchBill,
+  isViewerTargetedByOfficeOrder,
+  normalizeOfficerName,
+  shouldNotifyViewerForLeave,
+  stripHonorific,
+} from '@/lib/notification-helper';
 
 export interface AppNotification {
   id: string;
@@ -17,6 +25,13 @@ export interface AppNotification {
   link?: string;
 }
 
+const ORDER_MUTATION_ACTIONS = new Set([
+  'GENERATE_OFFICE_ORDER',
+  'EDIT_OFFICE_ORDER',
+  'GENERATE_BILL',
+  'EDIT_BILL',
+]);
+
 export async function GET() {
   try {
     const currentUser = await getCurrentUser();
@@ -25,43 +40,96 @@ export async function GET() {
       return NextResponse.json({ notifications: [] });
     }
 
-    // 1. Resolve employee details for targeted filtering
-    let userEmpName = (currentUser.name || '').trim();
-    let userBankId = (currentUser.username || '').trim();
-
+    // 1. Resolve employee details for strict recipient & creator matching
+    const normalizedUsername = (currentUser.username || '').trim().toLowerCase();
     const empRecList = await db
       .select({
+        id: employees.id,
         name: employees.name,
+        nameEn: employees.nameEn,
         bankId: employees.bankId,
       })
       .from(employees)
       .where(
         or(
           eq(employees.userId, currentUser.id),
-          eq(employees.bankId, currentUser.username)
+          sql`LOWER(TRIM(${employees.bankId})) = ${normalizedUsername}`
         )
       )
       .limit(1);
 
-    if (empRecList[0]) {
-      if (empRecList[0].name) userEmpName = empRecList[0].name.trim();
-      if (empRecList[0].bankId) userBankId = empRecList[0].bankId.trim();
+    let matchedEmployee: {
+      id: number;
+      name: string;
+      nameEn: string | null;
+      bankId: string | null;
+    } | null = empRecList[0] ?? null;
+
+    // Fallback by normalized name if userId/bankId link is absent
+    if (!matchedEmployee && currentUser.name) {
+      const targetNormName = normalizeOfficerName(currentUser.name);
+      if (targetNormName) {
+        const allEmps = await db
+          .select({
+            id: employees.id,
+            name: employees.name,
+            nameEn: employees.nameEn,
+            bankId: employees.bankId,
+          })
+          .from(employees);
+        matchedEmployee =
+          allEmps.find(
+            (e) =>
+              normalizeOfficerName(e.name) === targetNormName ||
+              normalizeOfficerName(e.nameEn) === targetNormName
+          ) ?? null;
+      }
     }
 
-    const cleanUserName = userEmpName.replace(/^(জনাব|জনাবা)\s+/, '').trim();
+    const viewer = buildNotificationViewer(currentUser, matchedEmployee);
     const isAdmin = currentUser.role === 'ADMIN';
 
     const notifications: AppNotification[] = [];
 
-    // Helper: check if content relates to this specific officer
-    const isTargetedToUser = (searchableText: string) => {
-      if (isAdmin) return true; // Admins receive all system notification alerts
-      if (!searchableText) return false;
-      const text = searchableText.toLowerCase();
-      if (cleanUserName && text.includes(cleanUserName.toLowerCase())) return true;
-      if (userBankId && text.includes(userBankId.toLowerCase())) return true;
-      return false;
-    };
+    // Fetch recent audit logs to identify creators/editors of orders and lunch bills
+    const recentAuditLogs = await db
+      .select({
+        username: auditLogs.username,
+        action: auditLogs.action,
+        entityType: auditLogs.entityType,
+        entityId: auditLogs.entityId,
+        details: auditLogs.details,
+      })
+      .from(auditLogs)
+      .where(
+        or(
+          eq(auditLogs.entityType, 'OFFICE_ORDER'),
+          eq(auditLogs.entityType, 'DOCUMENT')
+        )
+      )
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(250);
+
+    const orderActorByEntityId = new Map<string, string>();
+    const orderFallbackActorByEntityId = new Map<string, string>();
+    const lunchBillActorById = new Map<string, string>();
+
+    for (const log of recentAuditLogs) {
+      if (!log.entityId || !log.username) continue;
+      if (log.entityType === 'OFFICE_ORDER') {
+        if (ORDER_MUTATION_ACTIONS.has(log.action)) {
+          if (!orderActorByEntityId.has(log.entityId)) {
+            orderActorByEntityId.set(log.entityId, log.username);
+          }
+        } else if (!orderFallbackActorByEntityId.has(log.entityId)) {
+          orderFallbackActorByEntityId.set(log.entityId, log.username);
+        }
+      } else if (log.entityType === 'DOCUMENT') {
+        if (!lunchBillActorById.has(log.entityId)) {
+          lunchBillActorById.set(log.entityId, log.username);
+        }
+      }
+    }
 
     // 2. Fetch recent office orders & bill memos (last 30)
     const recentOrders = await db
@@ -71,14 +139,22 @@ export async function GET() {
       .limit(30);
 
     recentOrders.forEach((ord) => {
-      const combinedText = `${ord.employeeName || ''} ${ord.dutiesJson || ''} ${ord.contentJson || ''} ${ord.orderRef || ''}`;
-      
-      if (isTargetedToUser(combinedText)) {
+      const actorUsername =
+        orderActorByEntityId.get(String(ord.id)) ||
+        orderFallbackActorByEntityId.get(String(ord.id)) ||
+        orderFallbackActorByEntityId.get(ord.orderRef) ||
+        null;
+
+      if (isViewerTargetedByOfficeOrder(ord, viewer, { username: actorUsername })) {
         const isBillMemo = ord.category?.startsWith('BILL_');
-        const catName = ord.category?.replace('BILL_', '') === 'LATE_SITTING' ? 'লেট সিটিং'
-                      : ord.category?.replace('BILL_', '') === 'HOLIDAY' ? 'ছুটির দিন'
-                      : ord.category?.replace('BILL_', '') === 'NIGHT_SHIFT' ? 'নাইট শিফট'
-                      : (ord.category || 'ডিউটি');
+        const catName =
+          ord.category?.replace('BILL_', '') === 'LATE_SITTING'
+            ? 'লেট সিটিং'
+            : ord.category?.replace('BILL_', '') === 'HOLIDAY'
+              ? 'ছুটির দিন'
+              : ord.category?.replace('BILL_', '') === 'NIGHT_SHIFT'
+                ? 'নাইট শিফট'
+                : ord.category || 'ডিউটি';
 
         if (isBillMemo) {
           notifications.push({
@@ -112,11 +188,11 @@ export async function GET() {
       .limit(15);
 
     recentBills.forEach((bill) => {
-      const combinedText = `${bill.recordsJson || ''} ${bill.generatedBy || ''} ${bill.month || ''}`;
-      if (isTargetedToUser(combinedText)) {
+      const actorUsername = lunchBillActorById.get(String(bill.id)) || null;
+      if (isViewerTargetedByLunchBill(bill, viewer, { username: actorUsername })) {
         notifications.push({
           id: `lunch_bill_${bill.id}`,
-          title: 'লাঞ্চ বিল শট প্রসেস সম্পন্ন',
+          title: 'লাঞ্চ বিল শিট প্রসেস সম্পন্ন',
           message: `${bill.month} মাসের দুপুরের খাবার বিল শিট প্রস্তুত ও প্রসেস করা হয়েছে।`,
           type: 'BILL',
           timestamp: bill.createdAt.toISOString(),
@@ -126,7 +202,7 @@ export async function GET() {
       }
     });
 
-    // 4. Fetch recent leave applications (last 15)
+    // 4. Fetch recent leave applications (last 15) - notify ONLY nominated covering officers (never applicant/creator)
     const recentLeaves = await db
       .select()
       .from(leaveApplications)
@@ -134,18 +210,11 @@ export async function GET() {
       .limit(15);
 
     recentLeaves.forEach((leave) => {
-      const combinedText = `${leave.applicantName || ''} ${leave.bankId || ''} ${leave.delegateId || ''}`;
-      if (isTargetedToUser(combinedText)) {
-        const isApplicant = cleanUserName && leave.applicantName?.includes(cleanUserName);
-        const titleText = isApplicant ? 'আপনার ছুটির আবেদন সাবমিট' : 'দায়িত্ব পালন (Covering Officer) নোটিশ';
-        const msgText = isApplicant 
-          ? `আপনার ${leave.casualTotal || 1} দিনের ছুটির আবেদন জমা হয়েছে (${leave.startDate} হতে ${leave.endDate})।`
-          : `জনাব ${leave.applicantName} আপনাকে ছুটির সময়ে দায়িত্ব পালনের জন্য মনোনীত করেছেন।`;
-
+      if (shouldNotifyViewerForLeave(leave, viewer)) {
         notifications.push({
           id: `leave_${leave.id}`,
-          title: titleText,
-          message: msgText,
+          title: 'দায়িত্ব পালন (Covering Officer) নোটিশ',
+          message: `জনাব ${stripHonorific(leave.applicantName)} আপনাকে ছুটির সময়ে দায়িত্ব পালনের জন্য মনোনীত করেছেন (${leave.startDate} হতে ${leave.endDate})।`,
           type: 'LEAVE',
           timestamp: leave.createdAt.toISOString(),
           timeAgo: formatTimeAgo(leave.createdAt),
@@ -202,7 +271,7 @@ export async function GET() {
           type: 'SYSTEM',
           timestamp: new Date().toISOString(),
           timeAgo: 'সিস্টেম',
-          link: '/settings', // holidays management page could be settings or dashboard
+          link: '/settings',
         });
       }
     }
