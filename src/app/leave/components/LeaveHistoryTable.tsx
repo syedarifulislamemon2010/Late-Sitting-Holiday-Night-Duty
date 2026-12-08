@@ -1,29 +1,8 @@
 import { Printer, Edit2, Trash2, Calendar } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-
-export interface Leave {
-  id: number;
-  leaveType: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE';
-  startDate: string;
-  endDate: string;
-  applicationDate: string;
-  applicantName: string;
-  designation: string;
-  bankId: string;
-  fileNo?: string | null;
-  cellName: string;
-  leaveLocation: string;
-  mobileNo: string;
-  selectedDistrict?: string | null;
-  delegateId?: string | null;
-  casualTotal: number;
-  casualUsed: number;
-  ordinaryTotal: number;
-  ordinaryUsed: number;
-  specialTotal: number;
-  specialUsed: number;
-}
+import { Leave } from '../types';
+import { getLeaveTypeShortLabel } from '@/constants/leave';
 
 interface LeaveHistoryTableProps {
   archivedLeaves: Leave[];
@@ -65,7 +44,7 @@ export default function LeaveHistoryTable({
               <div className="flex justify-between items-start">
                 <div>
                   <p className="font-extrabold text-slate-905 dark:text-slate-100 text-xs">
-                    {leave.leaveType === 'CASUAL' ? 'নৈমিত্তিক ছুটি' : leave.leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : 'কর্মস্থল ত্যাগসহ নৈমিত্তিক'}
+                    {getLeaveTypeShortLabel(leave.leaveType)}
                   </p>
                   <p className="text-[10px] text-slate-500 font-bold mt-0.5">
                     আবেদনের তারিখ: {toDisplayDateStr(leave.applicationDate)}

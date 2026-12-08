@@ -12,6 +12,13 @@ import LeaveFormHeader from './components/LeaveFormHeader';
 import LeaveForm from './components/LeaveForm';
 import LeavePrintView from './components/LeavePrintView';
 import { useLeaveData, cleanDesignationForLeave } from './hooks/useLeaveData';
+import {
+  isOrdinaryLeaveType,
+  isPostFactoLeaveType,
+  isStationLeaveType,
+  getLeaveSubjectText,
+  getLeaveTypePhraseForRecommendation
+} from '@/constants/leave';
 
 export default function LeaveGeneratorPage() {
   const { currentUser } = useProfile();
@@ -48,8 +55,16 @@ export default function LeaveGeneratorPage() {
     setLeaveLocation,
     mobileNo,
     setMobileNo,
+    leaveCategory,
     leaveType,
-    setLeaveType,
+    ordinaryWarningModal,
+    handleLeaveCategoryChange,
+    handleConfirmOrdinaryLeave,
+    handleCancelOrdinaryLeave,
+    handleLeaveTypeChange,
+    casualTotalNum,
+    casualUsedNum,
+    casualRemainingNum,
     activeTab,
     setActiveTab,
     archivedLeaves,
@@ -153,16 +168,7 @@ export default function LeaveGeneratorPage() {
 
   const formatSubject = () => {
     const daysWord = isSingleDay ? getBanglaDayWord(1) : getBanglaDayWord(leaveDetails.actualDeducted);
-    switch (leaveType) {
-      case 'CASUAL':
-        return `বিষয়ঃ ${daysWord} দিনের নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।`;
-      case 'POST_FACTO':
-        return `বিষয়ঃ ${daysWord} দিনের ঘটনাত্তোর নৈমিত্তিক ছুটির জন্য আবেদন।`;
-      case 'STATION_LEAVE':
-        return `বিষয়ঃ ${daysWord} দিনের কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটির জন্য আবেদন।`;
-      default:
-        return `বিষয়ঃ ${daysWord} দিনের নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।`;
-    }
+    return getLeaveSubjectText(leaveType, daysWord, leaveDetails.actualDeducted > 0 || isSingleDay, leaveCategory);
   };
 
   const handlePrint = async () => {
@@ -177,20 +183,24 @@ export default function LeaveGeneratorPage() {
       const { generateLeaveDocx } = await import('@/lib/docx-generator');
       const delegateEmp = employees.find(e => String(e.id) === delegateId);
       const displayDaysWord = isSingleDay ? getBanglaDayWord(1) : (leaveDetails.actualDeducted > 0 ? getBanglaDayWord(leaveDetails.actualDeducted) : '');
+      const isOrdinary = isOrdinaryLeaveType(leaveType) || (!leaveType && leaveCategory === 'OL');
+      const leaveWord = isOrdinary ? 'সাধারণ' : 'নৈমিত্তিক';
+      const isPostFacto = isPostFactoLeaveType(leaveType);
+      const isStation = isStationLeaveType(leaveType);
 
       let bodyText = '';
-      if (leaveType === 'POST_FACTO') {
+      if (isPostFacto) {
         bodyText = isSingleDay
-          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমি গত ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে ০১ (এক) দিন অফিসে উপস্থিত হতে পারিনি বিধায় উক্ত ০১ (এক) দিনের ঘটনাত্তোর নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
-          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমি গত ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত মোট ${displayDaysWord} দিনের ঘটনাত্তোর নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
-      } else if (leaveType === 'STATION_LEAVE') {
+          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমি গত ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে ০১ (এক) দিন অফিসে উপস্থিত হতে পারিনি বিধায় উক্ত ০১ (এক) দিনের ঘটনাত্তোর ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
+          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমি গত ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত মোট ${displayDaysWord} দিনের ঘটনাত্তোর ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
+      } else if (isStation) {
         bodyText = isSingleDay
-          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে আমার ${selectedDistrict || 'ঢাকার বাইরে'} অবস্থান করা প্রয়োজন। উক্ত ০১ (এক) দিন কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
-          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত আমার ${selectedDistrict || 'ঢাকার বাইরে'} অবস্থান করা প্রয়োজন। উক্ত ${displayDaysWord} দিন কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
+          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে আমার ${selectedDistrict || 'ঢাকার বাইরে'} অবস্থান করা প্রয়োজন। উক্ত ০১ (এক) দিন কর্মস্থল ত্যাগের অনুমতিসহ ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
+          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত আমার ${selectedDistrict || 'ঢাকার বাইরে'} অবস্থান করা প্রয়োজন। উক্ত ${displayDaysWord} দিন কর্মস্থল ত্যাগের অনুমতিসহ ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
       } else {
         bodyText = isSingleDay
-          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে আমার ছুটি প্রয়োজন। উক্ত ০১ (এক) দিনের নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
-          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত মোট ${displayDaysWord} দিনের নৈমিত্তিক ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
+          ? `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ তারিখে আমার ছুটি প্রয়োজন। উক্ত ০১ (এক) দিনের ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`
+          : `যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত প্রয়োজনে আগামী ${startDate ? toDisplayDateStr(startDate) : ''} খ্রিঃ হতে ${endDate ? toDisplayDateStr(endDate) : ''} খ্রিঃ তারিখ পর্যন্ত মোট ${displayDaysWord} দিনের ${leaveWord} ছুটি মঞ্জুরের জন্য বিনীত আবেদন জানাচ্ছি।`;
       }
 
       const currentCasualUsed = parseInt(String(casualUsed || 0), 10) || 0;
@@ -221,9 +231,9 @@ export default function LeaveGeneratorPage() {
         fileNo,
         cellName,
         leaveType,
-        subjectText: leaveDetails.actualDeducted > 0 || isSingleDay ? formatSubject() : 'বিষয়ঃ নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।',
+        subjectText: formatSubject(),
         bodyParagraphs: [
-          leaveType === 'STATION_LEAVE' ? 'মহোদয়,' : 'প্রিয় মহোদয়,',
+          isStation ? 'মহোদয়,' : 'প্রিয় মহোদয়,',
           bodyText,
           'অতএব, মহোদয়ের নিকট বিনীত প্রার্থনা এই যে, আমাকে উক্ত ছুটি মঞ্জুর করে বাধিত করবেন।'
         ],
@@ -243,7 +253,7 @@ export default function LeaveGeneratorPage() {
         specialRemaining: formatDisplayVal(getRemainingVal(specialTotal, specialUsed)),
         daysCount: isSingleDay ? 1 : leaveDetails.actualDeducted,
         daysInBanglaWords: displayDaysWord,
-        leaveTypeBangla: leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : leaveType === 'STATION_LEAVE' ? 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক' : 'নৈমিত্তিক'
+        leaveTypeBangla: getLeaveTypePhraseForRecommendation(leaveType, leaveCategory)
       });
 
       const url = window.URL.createObjectURL(blob);
@@ -337,8 +347,10 @@ export default function LeaveGeneratorPage() {
                 setSelectedDistrict={setSelectedDistrict}
                 showValidationErrors={showValidationErrors}
                 setShowValidationErrors={setShowValidationErrors}
+                leaveCategory={leaveCategory}
+                onLeaveCategoryChange={handleLeaveCategoryChange}
                 leaveType={leaveType}
-                setLeaveType={setLeaveType}
+                onLeaveTypeChange={handleLeaveTypeChange}
                 durationMode={durationMode}
                 setDurationMode={setDurationMode}
                 startDate={startDate}
@@ -385,6 +397,7 @@ export default function LeaveGeneratorPage() {
                 cellName={cellName}
                 mobileNo={mobileNo}
                 selectedDistrict={selectedDistrict}
+                leaveCategory={leaveCategory}
                 leaveType={leaveType}
                 startDate={startDate}
                 endDate={endDate}
@@ -526,6 +539,20 @@ export default function LeaveGeneratorPage() {
         isLoading={deleteConfirmModal.isLoading}
         onConfirm={executeDeleteLeave}
         onCancel={() => setDeleteConfirmModal({ isOpen: false, leaveId: null, isLoading: false })}
+      />
+      <ConfirmDialog
+        isOpen={ordinaryWarningModal.isOpen}
+        title="সাধারণ ছুটি (O/L) সতর্কবার্তা"
+        description={
+          casualRemainingNum > 0
+            ? `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই? (বর্তমান হিসাবে প্রাপ্তব্য ${toBanglaDigits(casualTotalNum)}, ভোগকৃত ${toBanglaDigits(casualUsedNum)}, অবশিষ্ট ${toBanglaDigits(casualRemainingNum)} দিন রয়েছে। "হ্যাঁ, কিছুই অবশিষ্ট নেই" নির্বাচন করলে নৈমিত্তিক ছুটি ভোগকৃত ${toBanglaDigits(casualTotalNum)} এবং অবশিষ্ট ০ হিসেবে গণ্য হবে।)`
+            : `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`
+        }
+        confirmText="হ্যাঁ, কিছুই অবশিষ্ট নেই"
+        cancelText="না, অবশিষ্ট আছে"
+        variant="warning"
+        onConfirm={handleConfirmOrdinaryLeave}
+        onCancel={handleCancelOrdinaryLeave}
       />
     </AuthGuard>
   );

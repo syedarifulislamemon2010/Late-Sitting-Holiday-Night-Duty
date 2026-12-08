@@ -116,6 +116,34 @@ describe('LeaveService', () => {
       expect(result.id).toBe(11);
       expect(logActivity).toHaveBeenCalled();
     });
+
+    it('should allow creating ordinary leave when casual quota is exhausted (20/20)', async () => {
+      const ordinaryInput = {
+        ...mockLeaveInput,
+        leaveType: 'ORDINARY' as const,
+        casualTotal: 20,
+        casualUsed: 20,
+      };
+      const mockCreatedLeave = { id: 12, ...ordinaryInput, userId: mockUserNormal.id, createdAt: new Date() };
+      vi.mocked(LeaveRepository.create).mockResolvedValue(mockCreatedLeave);
+
+      const result = await LeaveService.createLeave(mockUserNormal, ordinaryInput, mockHeaders);
+      expect(result).toBeDefined();
+      expect(result.leaveType).toBe('ORDINARY');
+    });
+
+    it('should reject ordinary leave when casual leave balance still has remaining days', async () => {
+      const ordinaryInput = {
+        ...mockLeaveInput,
+        leaveType: 'ORDINARY' as const,
+        casualTotal: 20,
+        casualUsed: 10,
+      };
+
+      await expect(
+        LeaveService.createLeave(mockUserNormal, ordinaryInput, mockHeaders)
+      ).rejects.toThrow('নৈমিত্তিক ছুটির কোটা সম্পূর্ণ শেষ');
+    });
   });
 
   describe('deleteLeave', () => {

@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react';
+import { getLeaveTypePhraseForRecommendation } from '@/constants/leave';
 
 interface LeaveSummaryCardProps {
   leaveDetails: {
@@ -22,7 +23,7 @@ export default function LeaveSummaryCard({ leaveDetails, leaveType, toBanglaDigi
       </h4>
       <div className="text-[11px] text-amber-805 dark:text-amber-305 font-medium space-y-1">
         <p>• মোট ক্যালেন্ডার দিন: <span className="font-bold">{toBanglaDigits(leaveDetails.totalDays)} দিন</span></p>
-        <p>• অডিট টাইপ: <span className="font-bold">{leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : 'আগাম নৈমিত্তিক'}</span></p>
+        <p>• অডিট টাইপ: <span className="font-bold">{getLeaveTypePhraseForRecommendation(leaveType)}</span></p>
         <p>• স্যান্ডউইচ পরিস্থিতি: <span className="font-bold">{leaveDetails.isSandwiched ? 'হ্যাঁ (ছুটির মাঝখানে Sandwich হয়েছে)' : 'না'}</span></p>
         {leaveDetails.isSandwiched && (
           <p className="text-rose-650 dark:text-rose-400 font-bold">• ছুটি পরবর্তী বন্ধের দিন (+{toBanglaDigits(leaveDetails.sandwichedCount)} দিন) মূল ছুটির সাথে যুক্ত করা হয়েছে.</p>

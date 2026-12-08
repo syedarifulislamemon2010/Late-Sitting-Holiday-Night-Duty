@@ -8,12 +8,35 @@ import {
   getCalculatedLeaveDetails as libGetCalculatedLeaveDetails 
 } from '@/lib/leave-calculator';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
-import { Employee, Cell, UserSession, Leave, Holiday } from '../types';
+import { Employee, Cell, UserSession, Leave, Holiday, LeaveCategory, LeaveTypeValue } from '../types';
+import {
+  getLeaveCategoryFromType,
+  isOrdinaryLeaveType,
+  isPostFactoLeaveType,
+  mapLeaveTypeToCategory
+} from '@/constants/leave';
+import { toBanglaDigits } from '@/lib/bengali-converter';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 
 export const cleanDesignationForLeave = (desig: string): string => {
   if (!desig) return '';
   return desig.replace(/\s*\([^)]*\)/g, '').trim();
+};
+
+const resolveAutoLeaveType = (
+  category: LeaveCategory | '',
+  dateStr: string,
+  district: string,
+  todayStr: string
+): LeaveTypeValue => {
+  const isOrdinary = category === 'OL';
+  if (dateStr < todayStr) {
+    return isOrdinary ? 'ORDINARY_POST_FACTO' : 'POST_FACTO';
+  }
+  if (district === 'ঢাকা' || !district) {
+    return isOrdinary ? 'ORDINARY' : 'CASUAL';
+  }
+  return isOrdinary ? 'ORDINARY_STATION_LEAVE' : 'STATION_LEAVE';
 };
 
 export function useLeaveData(currentUser: UserSession | null) {
@@ -45,7 +68,14 @@ export function useLeaveData(currentUser: UserSession | null) {
   const [mobileNo, setMobileNo] = useState('');
 
   // Leave Archive & CRUD States
-  const [leaveType, setLeaveType] = useState<'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE' | ''>('');
+  const [leaveCategory, setLeaveCategory] = useState<LeaveCategory | ''>('');
+  const leaveCategoryRef = useRef<LeaveCategory | ''>('');
+  useEffect(() => {
+    leaveCategoryRef.current = leaveCategory;
+  }, [leaveCategory]);
+  const [leaveType, setLeaveType] = useState<LeaveTypeValue | ''>('');
+  const [ordinaryWarningModal, setOrdinaryWarningModal] = useState<{ isOpen: boolean }>({ isOpen: false });
+  const skipAutoDetermineRef = useRef(false);
   const [activeTab, setActiveTab] = useState<'NEW' | 'ARCHIVE'>('NEW');
   const [archivedLeaves, setArchivedLeaves] = useState<Leave[]>([]);
   const [latestLeave, setLatestLeave] = useState<Leave | null>(null);
@@ -372,25 +402,103 @@ export function useLeaveData(currentUser: UserSession | null) {
   yesterdayVal.setDate(yesterdayVal.getDate() - 1);
   const yesterdayStr = getLocalDateStr(yesterdayVal);
 
+  const parsedCasualTotal = parseInt(String(casualTotal ?? ''), 10);
+  const casualTotalNum = isNaN(parsedCasualTotal) ? 20 : Math.max(0, parsedCasualTotal);
+  const parsedCasualUsed = parseInt(String(casualUsed ?? ''), 10);
+  const casualUsedNum = isNaN(parsedCasualUsed) ? 0 : Math.max(0, parsedCasualUsed);
+  const casualRemainingNum = Math.max(0, casualTotalNum - casualUsedNum);
+
   const dateLimits = {
-    min: (leaveType === 'CASUAL' || leaveType === 'STATION_LEAVE') ? tomorrowStr : undefined,
-    max: leaveType === 'POST_FACTO' ? yesterdayStr : undefined
+    min: (leaveType && !isPostFactoLeaveType(leaveType)) ? tomorrowStr : undefined,
+    max: isPostFactoLeaveType(leaveType) ? yesterdayStr : undefined
   };
 
   // Automatically determine leave type based on dates and location
   useEffect(() => {
     if (!startDate) return;
+    if (skipAutoDetermineRef.current) {
+      skipAutoDetermineRef.current = false;
+      return;
+    }
 
-    if (startDate < todayStr) {
-      setLeaveType('POST_FACTO');
-    } else {
-      if (selectedDistrict === 'ঢাকা' || !selectedDistrict) {
-        setLeaveType('CASUAL');
+    const currentCat = leaveCategoryRef.current;
+    const effectiveCategory: LeaveCategory = currentCat === 'OL' ? 'OL' : 'CL';
+    if (!currentCat) {
+      setLeaveCategory(effectiveCategory);
+    }
+    setLeaveType(resolveAutoLeaveType(effectiveCategory, startDate, selectedDistrict, todayStr));
+  }, [startDate, selectedDistrict, todayStr]);
+
+  const handleLeaveCategoryChange = (newCategory: LeaveCategory | '') => {
+    if (newCategory === '') {
+      setLeaveCategory('');
+      setLeaveType('');
+      return;
+    }
+
+    if (newCategory === 'OL') {
+      // Show warning modal to confirm casual leave quota (20/20) is exhausted before showing ordinary leave options
+      setOrdinaryWarningModal({ isOpen: true });
+      return;
+    }
+
+    // Switching to Casual Leave (CL)
+    setLeaveCategory('CL');
+    setShowValidationErrors(false);
+    if (leaveType) {
+      setLeaveType(mapLeaveTypeToCategory(leaveType, 'CL'));
+    } else if (startDate) {
+      setLeaveType(resolveAutoLeaveType('CL', startDate, selectedDistrict, todayStr));
+    }
+  };
+
+  const handleConfirmOrdinaryLeave = () => {
+    setOrdinaryWarningModal({ isOpen: false });
+    setLeaveCategory('OL');
+    setShowValidationErrors(false);
+
+    // Ensure casual leave balance reflects 20/20 used (0 remaining)
+    if (casualUsedNum < casualTotalNum) {
+      setCasualUsedManual(casualTotalNum);
+    }
+
+    if (leaveType) {
+      setLeaveType(mapLeaveTypeToCategory(leaveType, 'OL'));
+    } else if (startDate) {
+      setLeaveType(resolveAutoLeaveType('OL', startDate, selectedDistrict, todayStr));
+    }
+  };
+
+  const handleCancelOrdinaryLeave = () => {
+    setOrdinaryWarningModal({ isOpen: false });
+    setLeaveCategory('CL');
+    setShowValidationErrors(false);
+
+    if (leaveType) {
+      setLeaveType(mapLeaveTypeToCategory(leaveType, 'CL'));
+    } else if (startDate) {
+      setLeaveType(resolveAutoLeaveType('CL', startDate, selectedDistrict, todayStr));
+    }
+  };
+
+  const handleLeaveTypeChange = (newType: LeaveTypeValue | '') => {
+    setLeaveType(newType);
+    if (newType) {
+      setShowValidationErrors(false);
+      setLeaveCategory(getLeaveCategoryFromType(newType));
+      if (!isPostFactoLeaveType(newType)) {
+        if (startDate && startDate < tomorrowStr) {
+          setStartDate('');
+          setEndDate('');
+        }
       } else {
-        setLeaveType('STATION_LEAVE');
+        if (startDate && startDate > yesterdayStr) {
+          setStartDate('');
+          setEndDate('');
+        }
       }
     }
-  }, [startDate, selectedDistrict, todayStr]);
+  };
 
   const isSingleDay = Boolean(startDate && endDate && startDate === endDate);
 
@@ -403,8 +511,10 @@ export function useLeaveData(currentUser: UserSession | null) {
     if (!selectedDistrict) {
       missing.push('ছুটিতে থাকাকালীন অবস্থান (জেলা)');
     }
-    if (!leaveType) {
+    if (!leaveCategory) {
       missing.push('ছুটির ধরণ');
+    } else if (!leaveType) {
+      missing.push('ছুটির উপ-ধরণ');
     }
     if (!delegateId) {
       missing.push('দায়িত্ব পালনকারী কর্মকর্তা');
@@ -416,6 +526,14 @@ export function useLeaveData(currentUser: UserSession | null) {
         message: `অনুগ্রহ করে নিচের ফিল্ডগুলো নির্বাচন করুন: ${missing.join(', ')}`
       };
     }
+
+    if (isOrdinaryLeaveType(leaveType) && casualRemainingNum > 0) {
+      return {
+        isValid: false,
+        message: `সাধারণ ছুটি নেওয়ার জন্য নৈমিত্তিক ছুটির কোটা শেষ (প্রাপ্তব্য ${toBanglaDigits(casualTotalNum)}, ভোগকৃত ${toBanglaDigits(casualTotalNum)}, অবশিষ্ট ০) হতে হবে।`
+      };
+    }
+
     return { isValid: true, message: '' };
   };
 
@@ -435,7 +553,7 @@ export function useLeaveData(currentUser: UserSession | null) {
       return false;
     }
 
-    const finalCasualUsed = parseInt(String(casualUsed || 0), 10) || 0;
+    const finalCasualUsed = casualUsedNum;
 
     const payload = {
       leaveType,
@@ -532,7 +650,9 @@ export function useLeaveData(currentUser: UserSession | null) {
   };
 
   const handleEditLeave = (leave: Leave) => {
+    skipAutoDetermineRef.current = true;
     setEditingLeaveId(leave.id);
+    setLeaveCategory(getLeaveCategoryFromType(leave.leaveType));
     setLeaveType(leave.leaveType);
     setStartDate(leave.startDate);
     setEndDate(leave.endDate);
@@ -563,6 +683,8 @@ export function useLeaveData(currentUser: UserSession | null) {
   };
 
   const handleLoadLeavePreview = (leave: Leave) => {
+    skipAutoDetermineRef.current = true;
+    setLeaveCategory(getLeaveCategoryFromType(leave.leaveType));
     setLeaveType(leave.leaveType);
     setStartDate(leave.startDate);
     setEndDate(leave.endDate);
@@ -686,8 +808,18 @@ export function useLeaveData(currentUser: UserSession | null) {
     setLeaveLocation,
     mobileNo,
     setMobileNo,
+    leaveCategory,
+    setLeaveCategory,
     leaveType,
     setLeaveType,
+    ordinaryWarningModal,
+    handleLeaveCategoryChange,
+    handleConfirmOrdinaryLeave,
+    handleCancelOrdinaryLeave,
+    handleLeaveTypeChange,
+    casualTotalNum,
+    casualUsedNum,
+    casualRemainingNum,
     activeTab,
     setActiveTab,
     archivedLeaves,
