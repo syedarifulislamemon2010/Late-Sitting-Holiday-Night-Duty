@@ -4,7 +4,14 @@ import React from 'react';
 import { FileEdit, AlertCircle } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { cleanDesignationForLeave } from '../hooks/useLeaveData';
-import { Employee } from '../types';
+import { Employee, LeaveCategory, LeaveTypeValue } from '../types';
+import {
+  isOrdinaryLeaveType,
+  isPostFactoLeaveType,
+  isStationLeaveType,
+  getLeaveSubjectText,
+  getLeaveTypePhraseForRecommendation
+} from '@/constants/leave';
 import { LeaveDetails } from '@/lib/leave-calculator';
 
 interface LeavePrintViewProps {
@@ -16,7 +23,8 @@ interface LeavePrintViewProps {
   cellName: string;
   mobileNo: string;
   selectedDistrict: string;
-  leaveType: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE' | '';
+  leaveCategory: LeaveCategory | '';
+  leaveType: LeaveTypeValue | '';
   startDate: string;
   endDate: string;
   isSingleDay: boolean;
@@ -41,6 +49,7 @@ export default function LeavePrintView({
   cellName,
   mobileNo,
   selectedDistrict,
+  leaveCategory,
   leaveType,
   startDate,
   endDate,
@@ -173,18 +182,14 @@ export default function LeavePrintView({
     return selectedDistrict;
   };
 
+  const isOrdinary = isOrdinaryLeaveType(leaveType) || (!leaveType && leaveCategory === 'OL');
+  const leaveWord = isOrdinary ? 'সাধারণ' : 'নৈমিত্তিক';
+  const isPostFacto = isPostFactoLeaveType(leaveType);
+  const isStation = isStationLeaveType(leaveType);
+
   const formatSubject = () => {
     const daysWord = isSingleDay ? getBanglaDayWord(1) : getBanglaDayWord(leaveDetails.actualDeducted);
-    switch (leaveType) {
-      case 'CASUAL':
-        return `বিষয়ঃ ${daysWord} দিনের নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।`;
-      case 'POST_FACTO':
-        return `বিষয়ঃ ${daysWord} দিনের ঘটনাত্তোর নৈমিত্তিক ছুটির জন্য আবেদন।`;
-      case 'STATION_LEAVE':
-        return `বিষয়ঃ ${daysWord} দিনের কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটির জন্য আবেদন।`;
-      default:
-        return `বিষয়ঃ ${daysWord} দিনের নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।`;
-    }
+    return getLeaveSubjectText(leaveType, daysWord, leaveDetails.actualDeducted > 0 || isSingleDay, leaveCategory);
   };
 
   return (
@@ -283,15 +288,15 @@ export default function LeavePrintView({
           {/* 2. SUBJECT */}
           <div style={{ marginTop: '0.55in', marginBottom: '0.25in' }} contentEditable suppressContentEditableWarning title="ক্লিক করে বিষয় এডিট করুন">
             <p className="text-black text-xs pb-0.5 w-fit font-bold">
-              {leaveDetails.actualDeducted > 0 || isSingleDay ? formatSubject() : 'বিষয়ঃ নৈমিত্তিক ছুটি মঞ্জুরির আবেদন।'}
+              {formatSubject()}
             </p>
           </div>
 
           {/* 3. LETTER BODY */}
           <div className="mt-1.5 text-xs text-black leading-relaxed text-justify space-y-1.5" contentEditable suppressContentEditableWarning title="ক্লিক করে দরখাস্তের মূল বক্তব্য এডিট করুন">
-            <p className="text-xs">{leaveType === 'STATION_LEAVE' ? 'মহোদয়,' : 'প্রিয় মহোদয়,'}</p>
+            <p className="text-xs">{isStation ? 'মহোদয়,' : 'প্রিয় মহোদয়,'}</p>
             
-            {leaveType === 'POST_FACTO' ? (
+            {isPostFacto ? (
               <>
                 <p className="text-black text-xs text-justify">
                   {isSingleDay ? (
@@ -299,7 +304,7 @@ export default function LeavePrintView({
                       যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমি গত{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখে{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিন অফিসে উপস্থিত হতে পারিনি বিধায় উক্ত{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের ঘটনাত্তোর নৈমিত্তিক ছুটির জন্য আবেদন করছি।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের ঘটনাত্তোর {leaveWord} ছুটির জন্য আবেদন করছি।
                     </>
                   ) : (
                     <>
@@ -307,7 +312,7 @@ export default function LeavePrintView({
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখ হতে{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{endDate ? toDisplayDateStr(endDate) : ''}</strong>{endDate ? ' খ্রিঃ' : ''} তারিখ পর্যন্ত মোট{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিন অফিসে উপস্থিত হতে পারিনি বিধায় উক্ত{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের ঘটনাত্তোর নৈমিত্তিক ছুটির জন্য আবেদন করছি।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের ঘটনাত্তোর {leaveWord} ছুটির জন্য আবেদন করছি।
                     </>
                   )}
                   {' '}উল্লেখ্য যে, আমি ছুটিতে থাকাকালীন, অত্র ডিপার্টমেন্টের{' '}
@@ -316,24 +321,24 @@ export default function LeavePrintView({
 
                 <p className="text-black text-xs leading-relaxed text-justify">
                   অতএব মহোদয় সমীপে আবেদন যে, আমার অনুকূলে উক্ত{' '}
-                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের ঘটনাত্তোর নৈমিত্তিক ছুটি মঞ্জুরীর অনুমতি দান করে বাধিত করবেন।
+                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের ঘটনাত্তোর {leaveWord} ছুটি মঞ্জুরীর অনুমতি দান করে বাধিত করবেন।
                 </p>
               </>
-            ) : leaveType === 'STATION_LEAVE' ? (
+            ) : isStation ? (
               <>
                 <p className="text-black text-xs text-justify">
                   {isSingleDay ? (
                     <>
                       যথাবিহিত সম্মানপূর্বক বিনীত নিবেদন এই যে, পারিবারিক ও ব্যক্তিগত জরুরি প্রয়োজনে আমি আগামী{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখে{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটির জন্য আবেদন করছি।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ {leaveWord} ছুটির জন্য আবেদন করছি।
                     </>
                   ) : (
                     <>
                       যথাবিহিত সম্মানপূর্বক বিনীত নিবেদন এই যে, পারিবারিক ও ব্যক্তিগত জরুরি প্রয়োজনে আমি আগামী{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখ হতে{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{endDate ? toDisplayDateStr(endDate) : ''}</strong>{endDate ? ' খ্রিঃ' : ''} তারিখ পর্যন্ত{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটির জন্য আবেদন করছি।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ {leaveWord} ছুটির জন্য আবেদন করছি।
                     </>
                   )}
                 </p>
@@ -345,7 +350,7 @@ export default function LeavePrintView({
 
                 <p className="text-black text-xs leading-relaxed text-justify">
                   অতএব, মহোদয় সমীপে আবেদন এই যে, আমার অনুকূলে উক্ত{' '}
-                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি মঞ্জুরপূর্বক বাধিত করবেন।
+                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের কর্মস্থল ত্যাগের অনুমতিসহ {leaveWord} ছুটি মঞ্জুরপূর্বক বাধিত করবেন।
                 </p>
               </>
             ) : (
@@ -355,14 +360,14 @@ export default function LeavePrintView({
                     <>
                       যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমার আগামী{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখে{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের নৈমিত্তিক ছুটির প্রয়োজন।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>০১ (এক)</strong> দিনের {leaveWord} ছুটির প্রয়োজন।
                     </>
                   ) : (
                     <>
                       যথাবিহিত সম্মান প্রদর্শনপূর্বক বিনীত নিবেদন এই যে, ব্যক্তিগত ও পারিবারিক জরুরি প্রয়োজনে আমার আগামী{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{startDate ? toDisplayDateStr(startDate) : ''}</strong>{startDate ? ' খ্রিঃ' : ''} তারিখ হতে{' '}
                       <strong className="italic" style={{ fontStyle: 'italic' }}>{endDate ? toDisplayDateStr(endDate) : ''}</strong>{endDate ? ' খ্রিঃ' : ''} তারিখ পর্যন্ত মোট{' '}
-                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের নৈমিত্তিক ছুটির প্রয়োজন।
+                      <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের {leaveWord} ছুটির প্রয়োজন।
                     </>
                   )}
                 </p>
@@ -374,7 +379,7 @@ export default function LeavePrintView({
 
                 <p className="text-black text-xs leading-relaxed text-justify">
                   অতএব মহোদয় সমীপে আবেদন যে, আমার অনুকূলে উক্ত{' '}
-                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের নৈমিত্তিক ছুটি মঞ্জুরীর অনুমতি দান করে বাধিত করবেন।
+                  <strong className="italic" style={{ fontStyle: 'italic' }}>{isSingleDay ? '০১ (এক)' : displayDaysWord}</strong> দিনের {leaveWord} ছুটি মঞ্জুরীর অনুমতি দান করে বাধিত করবেন।
                 </p>
               </>
             )}
@@ -414,7 +419,7 @@ export default function LeavePrintView({
             style={{ marginTop: '0.55in' }}
           >
             <div className="text-left text-black mb-6">
-              আবেদনকারীর অনুকূলে উক্ত <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের {leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : leaveType === 'STATION_LEAVE' ? 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক' : 'নৈমিত্তিক'} ছুটি মঞ্জুরীর সুপারিশ করা হলো।
+              আবেদনকারীর অনুকূলে উক্ত <strong className="italic" style={{ fontStyle: 'italic' }}>{displayDaysWord}</strong> দিনের {getLeaveTypePhraseForRecommendation(leaveType, leaveCategory)} ছুটি মঞ্জুরীর সুপারিশ করা হলো।
             </div>
 
             <div 

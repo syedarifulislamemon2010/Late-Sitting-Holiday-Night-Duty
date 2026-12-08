@@ -8,7 +8,12 @@ import LeaveSummaryCard from './LeaveSummaryCard';
 import LeaveHistoryTable from './LeaveHistoryTable';
 import { BANGLADESH_AREAS } from '../bangladesh_areas';
 import { cleanDesignationForLeave } from '../hooks/useLeaveData';
-import { Employee, Cell, UserSession, Leave } from '../types';
+import { Employee, Cell, UserSession, Leave, LeaveCategory, LeaveTypeValue } from '../types';
+import {
+  CASUAL_LEAVE_SUBTYPES,
+  ORDINARY_LEAVE_SUBTYPES,
+  getLeaveTypeShortLabel
+} from '@/constants/leave';
 import { LeaveDetails } from '@/lib/leave-calculator';
 import { toBanglaDigits, toEnglishDigits } from '@/lib/bengali-converter';
 
@@ -41,8 +46,10 @@ interface LeaveFormProps {
   setSelectedDistrict: (dist: string) => void;
   showValidationErrors: boolean;
   setShowValidationErrors: (show: boolean) => void;
-  leaveType: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE' | '';
-  setLeaveType: (type: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE' | '') => void;
+  leaveCategory: LeaveCategory | '';
+  onLeaveCategoryChange: (category: LeaveCategory | '') => void;
+  leaveType: LeaveTypeValue | '';
+  onLeaveTypeChange: (type: LeaveTypeValue | '') => void;
   durationMode: 'SINGLE' | 'MULTIPLE';
   setDurationMode: (mode: 'SINGLE' | 'MULTIPLE') => void;
   startDate: string;
@@ -106,8 +113,10 @@ export default function LeaveForm({
   setSelectedDistrict,
   showValidationErrors,
   setShowValidationErrors,
+  leaveCategory,
+  onLeaveCategoryChange,
   leaveType,
-  setLeaveType,
+  onLeaveTypeChange,
   durationMode,
   setDurationMode,
   startDate,
@@ -443,36 +452,47 @@ export default function LeaveForm({
           >
             <div className="space-y-3.5 text-xs font-sans">
               <div className="space-y-1">
-                <label htmlFor="leaveType" className="font-bold text-slate-700 dark:text-slate-300">ছুটির ধরণ:</label>
+                <label htmlFor="leaveCategory" className="font-bold text-slate-700 dark:text-slate-300">ছুটির ধরণ:</label>
                 <select
-                  id="leaveType"
-                  value={leaveType}
-                  onChange={(e) => {
-                    const newType = e.target.value as 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE' | '';
-                    setLeaveType(newType);
-                    if (newType) {
-                      setShowValidationErrors(false);
-                    }
-                    if ((newType === 'CASUAL' || newType === 'STATION_LEAVE') && dateLimits.min) {
-                      if (startDate && startDate < dateLimits.min) {
-                        setStartDate('');
-                        setEndDate('');
-                      }
-                    } else if (newType === 'POST_FACTO' && dateLimits.max) {
-                      if (startDate && startDate > dateLimits.max) {
-                        setStartDate('');
-                        setEndDate('');
-                      }
-                    }
-                  }}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl outline-none focus:border-indigo-500 font-bold cursor-pointer"
+                  id="leaveCategory"
+                  value={leaveCategory}
+                  onChange={(e) => onLeaveCategoryChange(e.target.value as LeaveCategory | '')}
+                  className={`w-full px-3 py-2 border rounded-xl outline-none font-bold cursor-pointer transition-all ${
+                    !leaveCategory && showValidationErrors
+                      ? 'border-red-500 focus:border-red-500 bg-red-50/50 dark:bg-red-950/20 text-red-900 dark:text-red-300'
+                      : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 focus:border-indigo-500'
+                  }`}
                 >
                   <option value="">ছুটির ধরণ নির্বাচন করুন...</option>
-                  <option value="CASUAL">নৈমিত্তিক ছুটি (Casual Leave)</option>
-                  <option value="POST_FACTO">ঘটনাত্তোর ছুটি (Post-facto Casual Leave)</option>
-                  <option value="STATION_LEAVE">কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি (Station Leave)</option>
+                  <option value="CL">নৈমিত্তিক ছুটি (C/L)</option>
+                  <option value="OL">সাধারণ ছুটি (O/L)</option>
                 </select>
               </div>
+
+              {leaveCategory && (
+                <div className="space-y-1">
+                  <label htmlFor="leaveType" className="font-bold text-slate-700 dark:text-slate-300">
+                    {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির ধরণ:' : 'সাধারণ ছুটির ধরণ:'}
+                  </label>
+                  <select
+                    id="leaveType"
+                    value={leaveType}
+                    onChange={(e) => onLeaveTypeChange(e.target.value as LeaveTypeValue | '')}
+                    className={`w-full px-3 py-2 border rounded-xl outline-none font-bold cursor-pointer transition-all ${
+                      !leaveType && showValidationErrors
+                        ? 'border-red-500 focus:border-red-500 bg-red-50/50 dark:bg-red-950/20 text-red-900 dark:text-red-300'
+                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 focus:border-indigo-500'
+                    }`}
+                  >
+                    <option value="">
+                      {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির উপ-ধরণ নির্বাচন করুন...' : 'সাধারণ ছুটির উপ-ধরণ নির্বাচন করুন...'}
+                    </option>
+                    {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               {/* Duration Mode Radio Toggle */}
               <div className="space-y-1">
@@ -626,7 +646,23 @@ export default function LeaveForm({
 
               {/* Row 1 Casual leaves config */}
               <div className="p-3 bg-indigo-50/20 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl space-y-2">
-                <p className="font-extrabold text-indigo-900 dark:text-indigo-400">নৈমিত্তিক ছুটি ব্যালেন্স:</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-extrabold text-indigo-900 dark:text-indigo-400">নৈমিত্তিক ছুটি ব্যালেন্স:</p>
+                  {(() => {
+                    const tNum = parseInt(toEnglishDigits(String(casualTotal ?? '')), 10);
+                    const uNum = parseInt(toEnglishDigits(String(casualUsed ?? '')), 10);
+                    const rem = isNaN(tNum) || isNaN(uNum) ? '-' : Math.max(0, tNum - uNum);
+                    return (
+                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                        rem === 0
+                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+                      }`}>
+                        অবশিষ্ট: {rem === '-' ? '-' : toBanglaDigits(rem)} দিন
+                      </span>
+                    );
+                  })()}
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <label htmlFor="casualTotal" className="text-[10px] text-slate-500 dark:text-slate-300 font-bold">প্রাপ্তব্য:</label>
@@ -748,7 +784,7 @@ export default function LeaveForm({
               </div>
               <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 space-y-1.5 mb-3 bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                 <p>ছুটির ধরণ: <span className="font-bold text-slate-900 dark:text-slate-100">
-                  {latestLeave.leaveType === 'CASUAL' ? 'নৈমিত্তিক ছুটি' : latestLeave.leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক ছুটি' : 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি'}
+                  {getLeaveTypeShortLabel(latestLeave.leaveType)}
                 </span></p>
                 <p>সময়কাল: <span className="font-bold text-slate-900 dark:text-slate-100">{toDisplayDateStr(latestLeave.startDate)} হতে {toDisplayDateStr(latestLeave.endDate)}</span></p>
                 <p>ভোগকৃত ছুটি দিন: <span className="font-bold text-slate-900 dark:text-slate-100">{toBanglaDigits(

@@ -2,6 +2,11 @@ import { LeaveRepository } from '@/repositories/leave.repository';
 import { logActivity } from '@/lib/audit';
 import { AppError, AuthError, ConflictError } from '@/lib/errors';
 import { leaveCreateSchema } from '@/validations/leave.schema';
+import {
+  LeaveTypeValue,
+  isOrdinaryLeaveType,
+  getLeaveTypePhraseForRecommendation
+} from '@/constants/leave';
 import { eq, and, ne, lte, gte } from 'drizzle-orm';
 import { leaveApplications, employees, cells } from '@/db/schema';
 import { db } from '@/lib/db';
@@ -15,7 +20,7 @@ interface UserSession {
 }
 
 interface LeaveInput {
-  leaveType: 'POST_FACTO' | 'STATION_LEAVE' | 'CASUAL';
+  leaveType: LeaveTypeValue;
   startDate: string;
   endDate: string;
   applicationDate: string;
@@ -90,6 +95,14 @@ export class LeaveService {
     }
 
     const validated = leaveCreateSchema.parse(body);
+
+    if (isOrdinaryLeaveType(validated.leaveType) && validated.casualUsed < validated.casualTotal) {
+      throw new AppError(
+        'নৈমিত্তিক ছুটির কোটা সম্পূর্ণ শেষ (অবশিষ্ট ০) না হওয়া পর্যন্ত সাধারণ ছুটি ভোগ করা যাবে না।',
+        400,
+        'casual_quota_not_exhausted'
+      );
+    }
 
     // 1. Check CELL_FORBIDDEN for USER role operators
     if (currentUser.role === 'USER') {
@@ -167,7 +180,7 @@ export class LeaveService {
         entityId: String(newLeave.id),
         ipAddress: headersInfo.ipAddress,
         userAgent: headersInfo.userAgent,
-        details: `${currentUser.name} (@${currentUser.username}) নতুন ছুটির আবেদন (${validated.leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : validated.leaveType === 'STATION_LEAVE' ? 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক' : 'নৈমিত্তিক'}) তৈরি ও সংরক্ষণ করেছেন।`
+        details: `${currentUser.name} (@${currentUser.username}) নতুন ছুটির আবেদন (${getLeaveTypePhraseForRecommendation(validated.leaveType)}) তৈরি ও সংরক্ষণ করেছেন।`
       });
 
       return newLeave;
@@ -189,6 +202,14 @@ export class LeaveService {
     }
 
     const validated = leaveCreateSchema.parse(body);
+
+    if (isOrdinaryLeaveType(validated.leaveType) && validated.casualUsed < validated.casualTotal) {
+      throw new AppError(
+        'নৈমিত্তিক ছুটির কোটা সম্পূর্ণ শেষ (অবশিষ্ট ০) না হওয়া পর্যন্ত সাধারণ ছুটি ভোগ করা যাবে না।',
+        400,
+        'casual_quota_not_exhausted'
+      );
+    }
 
     // 1. Check CELL_FORBIDDEN for USER role operators
     if (currentUser.role === 'USER') {

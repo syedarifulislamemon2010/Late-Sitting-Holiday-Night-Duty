@@ -1,3 +1,7 @@
+import { LeaveCategory, LeaveTypeValue } from '@/constants/leave';
+
+export type { LeaveCategory, LeaveTypeValue };
+
 export interface Employee {
   id: number;
   name: string;
@@ -29,7 +33,7 @@ export interface UserSession {
 
 export interface Leave {
   id: number;
-  leaveType: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE';
+  leaveType: LeaveTypeValue;
   startDate: string;
   endDate: string;
   applicationDate: string;

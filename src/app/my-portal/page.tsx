@@ -19,6 +19,16 @@ import {
 } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { MetricCardsSkeleton, TableSkeleton } from '@/components/ui/Skeleton';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import {
+  CASUAL_LEAVE_SUBTYPES,
+  ORDINARY_LEAVE_SUBTYPES,
+  LeaveCategory,
+  LeaveTypeValue,
+  getLeaveTypeShortLabel,
+  isOrdinaryLeaveType,
+  mapLeaveTypeToCategory
+} from '@/constants/leave';
 
 interface Employee {
   id: number;
@@ -43,7 +53,7 @@ interface Duty {
 
 interface Leave {
   id: number;
-  leaveType: 'CASUAL' | 'POST_FACTO' | 'STATION_LEAVE';
+  leaveType: LeaveTypeValue;
   startDate: string;
   endDate: string;
   applicationDate: string;
@@ -87,7 +97,10 @@ export default function MyPortalPage() {
 
   // Leave Form State
   const [showApplyModal, setShowApplyModal] = useState(false);
-  const [leaveType, setLeaveType] = useState<'CASUAL' | 'STATION_LEAVE' | 'POST_FACTO'>('CASUAL');
+  const [leaveCategory, setLeaveCategory] = useState<LeaveCategory | ''>('CL');
+  const [leaveType, setLeaveType] = useState<LeaveTypeValue>('CASUAL');
+  const [ordinaryWarningOpen, setOrdinaryWarningOpen] = useState(false);
+  const [casualExhaustedConfirmed, setCasualExhaustedConfirmed] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [leaveLocation, setLeaveLocation] = useState('');
@@ -147,6 +160,16 @@ export default function MyPortalPage() {
 
     try {
       const todayStr = new Date().toISOString().split('T')[0];
+      const casualTotal = leaveBalance?.total || 20;
+      const casualUsed = isOrdinaryLeaveType(leaveType) && casualExhaustedConfirmed
+        ? casualTotal
+        : (leaveBalance?.used || 0);
+
+      if (isOrdinaryLeaveType(leaveType) && casualUsed < casualTotal) {
+        setFormError('নৈমিত্তিক ছুটির কোটা সম্পূর্ণ শেষ (২০/২০) না হওয়া পর্যন্ত সাধারণ ছুটি নেওয়া যাবে না।');
+        setFormSubmitLoading(false);
+        return;
+      }
       
       const payload = {
         leaveType,
@@ -161,8 +184,8 @@ export default function MyPortalPage() {
         mobileNo,
         selectedDistrict: selectedDistrict || null,
         delegateId: delegateId || null,
-        casualTotal: leaveBalance?.total || 20,
-        casualUsed: leaveBalance?.used || 0,
+        casualTotal,
+        casualUsed,
         ordinaryTotal: 0,
         ordinaryUsed: 0,
         specialTotal: 0,
@@ -228,16 +251,7 @@ export default function MyPortalPage() {
   };
 
   const getLeaveTypeLabel = (type: string) => {
-    switch (type) {
-      case 'CASUAL':
-        return 'নৈমিত্তিক ছুটি';
-      case 'STATION_LEAVE':
-        return 'স্টেশন ত্যাগসহ নৈমিত্তিক';
-      case 'POST_FACTO':
-        return 'ঘটনোত্তর নৈমিত্তিক';
-      default:
-        return type;
-    }
+    return getLeaveTypeShortLabel(type);
   };
 
   const formatDateBn = (dateStr: string) => {
@@ -555,20 +569,48 @@ export default function MyPortalPage() {
 
                   <form onSubmit={handleApplyLeave} className="space-y-4">
                     
-                    {/* Leave Type */}
+                    {/* Leave Category & Subtype */}
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">ছুটির ধরণ</label>
                       <select
-                        value={leaveType}
-                        onChange={(e) => setLeaveType(e.target.value as 'CASUAL' | 'STATION_LEAVE' | 'POST_FACTO')}
+                        value={leaveCategory}
+                        onChange={(e) => {
+                          const cat = e.target.value as LeaveCategory | '';
+                          if (cat === 'OL') {
+                            setOrdinaryWarningOpen(true);
+                            return;
+                          }
+                          setLeaveCategory(cat);
+                          setCasualExhaustedConfirmed(false);
+                          if (cat === 'CL') {
+                            setLeaveType((mapLeaveTypeToCategory(leaveType, 'CL') || 'CASUAL') as LeaveTypeValue);
+                          }
+                        }}
                         className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
                         required
                       >
-                        <option value="CASUAL">নৈমিত্তিক ছুটি</option>
-                        <option value="STATION_LEAVE">কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক</option>
-                        <option value="POST_FACTO">ঘটনোত্তর নৈমিত্তিক</option>
+                        <option value="CL">নৈমিত্তিক ছুটি (C/L)</option>
+                        <option value="OL">সাধারণ ছুটি (O/L)</option>
                       </select>
                     </div>
+
+                    {leaveCategory && (
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                          {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির ধরণ' : 'সাধারণ ছুটির ধরণ'}
+                        </label>
+                        <select
+                          value={leaveType}
+                          onChange={(e) => setLeaveType(e.target.value as LeaveTypeValue)}
+                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
+                          required
+                        >
+                          {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
                     {/* Dates Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -751,6 +793,26 @@ export default function MyPortalPage() {
 
       </div>
 
+      <ConfirmDialog
+        isOpen={ordinaryWarningOpen}
+        title="সাধারণ ছুটি (O/L) সতর্কবার্তা"
+        description={`আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(leaveBalance?.total || 20)} টার মধ্যে ${toBanglaDigits(leaveBalance?.total || 20)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`}
+        confirmText="হ্যাঁ, কিছুই অবশিষ্ট নেই"
+        cancelText="না, অবশিষ্ট আছে"
+        variant="warning"
+        onConfirm={() => {
+          setOrdinaryWarningOpen(false);
+          setLeaveCategory('OL');
+          setCasualExhaustedConfirmed(true);
+          setLeaveType((mapLeaveTypeToCategory(leaveType, 'OL') || 'ORDINARY') as LeaveTypeValue);
+        }}
+        onCancel={() => {
+          setOrdinaryWarningOpen(false);
+          setLeaveCategory('CL');
+          setCasualExhaustedConfirmed(false);
+          setLeaveType((mapLeaveTypeToCategory(leaveType, 'CL') || 'CASUAL') as LeaveTypeValue);
+        }}
+      />
     </div>
   );
 }

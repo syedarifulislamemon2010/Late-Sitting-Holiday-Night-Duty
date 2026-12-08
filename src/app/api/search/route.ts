@@ -5,6 +5,7 @@ import { employees, duties, leaveApplications, officeOrders, cells } from '@/db/
 import { eq, inArray, or, ilike, and } from 'drizzle-orm';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 import { handleApiError } from '@/lib/errors';
+import { getLeaveTypeShortLabel } from '@/constants/leave';
 
 export async function GET(request: Request) {
   try {
@@ -107,7 +108,7 @@ export async function GET(request: Request) {
       .limit(6);
 
     leaveList.forEach(l => {
-      const displayType = l.leaveType === 'POST_FACTO' ? 'ঘটনাত্তোর নৈমিত্তিক' : l.leaveType === 'STATION_LEAVE' ? 'কর্মস্থল ত্যাগের অনুমতিসহ' : 'নৈমিত্তিক';
+      const displayType = getLeaveTypeShortLabel(l.leaveType);
       results.push({
         type: 'leave',
         id: l.id,

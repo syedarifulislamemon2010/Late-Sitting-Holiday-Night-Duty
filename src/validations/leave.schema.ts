@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { LEAVE_TYPE_VALUES } from '@/constants/leave';
 
-export const leaveTypeSchema = z.enum(['POST_FACTO', 'STATION_LEAVE', 'CASUAL']);
+export const leaveTypeSchema = z.enum(LEAVE_TYPE_VALUES);
 
 export const leaveCreateSchema = z.object({
   leaveType: leaveTypeSchema,
