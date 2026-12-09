@@ -19,7 +19,9 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
             priority
             className="shrink-0 object-contain"
           />
-          <span>JB Automation Portal</span>
+          <span style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }} className="font-extrabold tracking-tight">
+            JB Automation Portal
+          </span>
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">
           জনতা ব্যাংক পিএলসি. এর অনলাইন ব্যাংকিং ডিপার্টমেন্টের লেট সিটিং, ছুটির দিন, রাত্রীকালীন ডিউটি, ছুটি ও অফিস অটোমেশনের রিয়েল-টাইম সারসংক্ষেপ।

@@ -181,7 +181,10 @@ export default function Sidebar() {
             <span className="font-black text-slate-900 dark:text-slate-100 text-[13px] leading-tight truncate font-sans">
               জনতা ব্যাংক পিএলসি.
             </span>
-            <span className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[10.5px] leading-tight truncate">
+            <span
+              style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
+              className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[13.5px] leading-tight truncate"
+            >
               JB Automation Portal
             </span>
           </div>
@@ -282,7 +285,10 @@ export default function Sidebar() {
 
                   {/* Bottom Row: Portal Name in Blue Accent */}
                   <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/50 text-left">
-                    <div className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[13px] sm:text-[13.5px] leading-snug font-sans tracking-wide">
+                    <div
+                      style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
+                      className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[17.5px] sm:text-[18.5px] leading-tight tracking-tight whitespace-nowrap"
+                    >
                       JB Automation Portal
                     </div>
                   </div>
