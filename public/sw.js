@@ -1,8 +1,9 @@
 // Service Worker for Janata Bank LHN Portal
-const CACHE_NAME = 'jb-lhn-v1';
+const CACHE_NAME = 'jb-automation-v1';
 const ASSETS_TO_CACHE = [
   '/',
   '/manifest.json',
+  '/janata-bank-logo-automation.svg',
   '/janata-bank-logo-real.svg'
 ];
 

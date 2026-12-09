@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Compass, Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import { Sparkles } from 'lucide-react';
 
 interface DashboardHeaderProps {
   recentModules: { title: string; url: string }[];
@@ -10,11 +11,18 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/60 dark:border-slate-800/80 pb-6">
       <div>
         <h1 className="app-page-title text-slate-800 dark:text-slate-100 tracking-wide font-sans flex items-center gap-3">
-          <Compass className="text-indigo-600 animate-spin-slow" size={28} />
-          লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি পোর্টাল
+          <Image
+            src="/janata-bank-logo-automation.svg"
+            alt="JB Automation Portal Logo"
+            width={38}
+            height={38}
+            priority
+            className="shrink-0 object-contain"
+          />
+          <span>JB Automation Portal</span>
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">
-          জনতা ব্যাংক পিএলসি. এর অনলাইন ব্যাংকিং ডিপার্টমেন্টের ডিউটি ও আপ্যায়ন ব্যয়ের রিয়েল-টাইম সারসংক্ষেপ।
+          জনতা ব্যাংক পিএলসি. এর অনলাইন ব্যাংকিং ডিপার্টমেন্টের লেট সিটিং, ছুটির দিন, রাত্রীকালীন ডিউটি, ছুটি ও অফিস অটোমেশনের রিয়েল-টাইম সারসংক্ষেপ।
         </p>
 
         {/* Navigation Intelligence Layer (Recently Visited) */}
@@ -28,7 +36,7 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
               <Link 
                 key={idx} 
                 href={mod.url}
-                className="px-2.5 py-1 bg-slate-50 dark:bg-slate-850/60 hover:bg-indigo-55/60 hover:text-indigo-600 dark:hover:bg-indigo-950/20 dark:hover:text-indigo-400 border border-slate-200/50 dark:border-slate-800/70 rounded-xl transition-all font-semibold"
+                className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50/70 hover:text-[#0B5E9E] dark:hover:bg-sky-950/30 dark:hover:text-sky-400 border border-slate-200/50 dark:border-slate-800/70 rounded-xl transition-all font-semibold"
               >
                 {mod.title}
               </Link>

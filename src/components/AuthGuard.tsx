@@ -342,10 +342,10 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             {/* Top: Janata Bank Logo & Header — Large matching user specification */}
             <div className="flex items-center justify-center gap-3.5 pt-1">
               <Image
-                src="/janata-bank-logo-real.svg"
-                alt="Janata Bank Logo"
-                width={56}
-                height={56}
+                src="/janata-bank-logo-automation.svg"
+                alt="JB Automation Portal Logo"
+                width={58}
+                height={58}
                 priority
                 className="shrink-0 object-contain drop-shadow-sm"
               />
@@ -361,12 +361,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
             {/* Portal Branding Title & Tags */}
             <div className="text-center space-y-1.5">
-              <h2 className="text-base sm:text-[17px] font-black text-[#0B5E9E] dark:text-sky-400 tracking-wide leading-snug font-sans">
-                লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি ছুটির আবেদন পোর্টাল
+              <h2 className="text-lg sm:text-[19px] font-black text-[#0B5E9E] dark:text-sky-400 tracking-wide leading-snug font-sans">
+                JB Automation Portal
               </h2>
 
               <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-sans">
-                অটোমেটিক অর্ডার, বিল ও অফিস ফরম জেনারেটর
+                অটোমেটিক অর্ডার, বিল, ছুটি ও অফিস ফরম জেনারেটর
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
@@ -759,7 +759,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Footer */}
-        <footer className="w-full max-w-[420px] mx-auto text-center space-y-0.5 text-slate-500 select-none no-print print:hidden font-sans pb-2 sm:pb-3 z-10 px-4">
+        <footer className="w-full max-w-[468px] mx-auto text-center space-y-0.5 text-slate-500 select-none no-print print:hidden font-sans pb-2 sm:pb-3 z-10 px-4">
           <div className="flex flex-col gap-0.5 text-[10px] font-bold">
             <span>ডিজাইন ও ডেভেলপমেন্ট: অনলাইন ব্যাংকিং ডিপার্টমেন্ট | সংস্করণ ১.০.০</span>
           </div>
@@ -768,7 +768,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         {/* CSS Keyframe Animations for Fade-In & Shake */}
         <style>{`
           .login-box {
-            max-width: 420px !important;
+            max-width: 468px !important;
             width: 100% !important;
             margin-left: auto !important;
             margin-right: auto !important;

@@ -159,7 +159,7 @@ export default function Navbar() {
     if (!item) {
       return (
         <span className="text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm" style={{ letterSpacing: 'normal' }}>
-          লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি পোর্টাল
+          JB Automation Portal
         </span>
       );
     }
@@ -253,7 +253,7 @@ export default function Navbar() {
             className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer border border-slate-100 dark:border-slate-800/80 shadow-xs"
           >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50/80 dark:bg-blue-950/20 flex items-center justify-center overflow-hidden shrink-0 border border-blue-100 dark:border-blue-900/30">
-              <Image src="/janata-bank-logo-real.svg" alt="JB Brand Avatar" width={22} height={22} className="object-contain" />
+              <Image src="/janata-bank-logo-automation.svg" alt="JB Automation Portal Avatar" width={24} height={24} className="object-contain" />
             </div>
             <span className="hidden md:inline text-xs font-bold text-slate-700 dark:text-slate-200 max-w-[200px] lg:max-w-[280px] truncate">{userDisplayName}</span>
           </button>
@@ -264,7 +264,7 @@ export default function Navbar() {
               {/* Dropdown Profile Header */}
               <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50/80 dark:bg-blue-950/20 flex items-center justify-center overflow-hidden shrink-0 border border-blue-100 dark:border-blue-900/30">
-                  <Image src="/janata-bank-logo-real.svg" alt="JB Brand Avatar" width={32} height={32} className="object-contain" />
+                  <Image src="/janata-bank-logo-automation.svg" alt="JB Automation Portal Avatar" width={34} height={34} className="object-contain" />
                 </div>
                 <div className="leading-tight flex-1 min-w-0">
                   <h4 className="font-extrabold text-slate-900 dark:text-slate-50 text-sm whitespace-normal break-words">{userDisplayName}</h4>
