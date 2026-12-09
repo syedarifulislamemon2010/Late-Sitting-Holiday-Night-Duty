@@ -336,7 +336,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         <div className="flex-1 flex items-center justify-center w-full z-10 py-1 min-h-0 px-4">
           <div 
             className="login-box w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_rgba(21,101,192,0.14)] border border-white/80 dark:border-slate-800 px-6 py-4 sm:px-7 sm:py-5 space-y-3 animate-fade-in"
-            style={{ maxWidth: '420px', width: '100%', margin: '0 auto' }}
+            style={{ maxWidth: '468px', width: '100%', margin: '0 auto' }}
           >
             
             {/* Top: Janata Bank Logo & Header — Large matching user specification */}
@@ -360,19 +360,25 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* Portal Branding Title & Tags */}
-            <div className="text-center space-y-1">
+            <div className="text-center space-y-1.5">
               <h2 className="text-base sm:text-[17px] font-black text-[#0B5E9E] dark:text-sky-400 tracking-wide leading-snug font-sans">
                 লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি ছুটির আবেদন পোর্টাল
               </h2>
-              
+
+              <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-sans">
+                অটোমেটিক অর্ডার, বিল ও অফিস ফরম জেনারেটর
+              </p>
+
               <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                <span className="px-2 py-0.5 bg-[#0b5e9e]/10 dark:bg-sky-950/50 text-[#0b5e9e] dark:text-sky-300 text-[10px] font-extrabold rounded-full border border-[#0b5e9e]/20 dark:border-sky-700/50">Automatic Order &amp; Bill Generator</span>
                 <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold rounded-full border border-indigo-100 dark:border-indigo-800">Late Sitting</span>
-                <span className="text-slate-300 dark:text-slate-600 text-[10px]">•</span>
                 <span className="px-2 py-0.5 bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 text-[10px] font-bold rounded-full border border-sky-100 dark:border-sky-800">Holiday</span>
-                <span className="text-slate-300 dark:text-slate-600 text-[10px]">•</span>
                 <span className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full border border-emerald-100 dark:border-emerald-800">Night Duty</span>
-                <span className="text-slate-300 dark:text-slate-600 text-[10px]">•</span>
                 <span className="px-2 py-0.5 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 text-[10px] font-bold rounded-full border border-purple-100 dark:border-purple-800">Leave Application</span>
+                <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold rounded-full border border-amber-100 dark:border-amber-800">Lunch Bill</span>
+                <span className="px-2 py-0.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-full border border-rose-100 dark:border-rose-800">Closing Bill</span>
+                <span className="px-2 py-0.5 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-[10px] font-bold rounded-full border border-teal-100 dark:border-teal-800">TAZ Committee Form</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700">Hardware Requisition</span>
               </div>
             </div>
 
