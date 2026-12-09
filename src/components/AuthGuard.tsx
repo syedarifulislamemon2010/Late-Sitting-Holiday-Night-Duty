@@ -360,14 +360,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* Portal Branding Title & Tags */}
-            <div className="text-center space-y-1.5">
-              <h2 className="text-lg sm:text-[19px] font-black text-[#0B5E9E] dark:text-sky-400 tracking-wide leading-snug font-sans">
+            <div className="text-center space-y-2.5">
+              <h2
+                style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
+                className="text-[24px] sm:text-[28px] font-extrabold text-[#0B5E9E] dark:text-sky-400 tracking-tight leading-tight"
+              >
                 JB Automation Portal
               </h2>
-
-              <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-sans">
-                অটোমেটিক অর্ডার, বিল, ছুটি ও অফিস ফরম জেনারেটর
-              </p>
 
               <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
                 <span className="px-2 py-0.5 bg-[#0b5e9e]/10 dark:bg-sky-950/50 text-[#0b5e9e] dark:text-sky-300 text-[10px] font-extrabold rounded-full border border-[#0b5e9e]/20 dark:border-sky-700/50">Automatic Order &amp; Bill Generator</span>
