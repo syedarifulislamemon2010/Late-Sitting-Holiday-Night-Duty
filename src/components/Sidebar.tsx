@@ -176,13 +176,13 @@ export default function Sidebar() {
           }}
           className="flex items-center gap-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary rounded-lg min-w-0"
         >
-          <Image src="/janata-bank-logo-real.svg" alt="Janata Bank Logo" width={34} height={34} priority className="shrink-0 object-contain" />
+          <Image src="/janata-bank-logo-automation.svg" alt="JB Automation Portal Logo" width={36} height={36} priority className="shrink-0 object-contain" />
           <div className="flex flex-col min-w-0">
             <span className="font-black text-slate-900 dark:text-slate-100 text-[13px] leading-tight truncate font-sans">
               জনতা ব্যাংক পিএলসি.
             </span>
-            <span className="font-bold text-[#0B5E9E] dark:text-sky-400 text-[10px] leading-tight truncate">
-              {isEn ? 'Late Sitting, Holiday & Night Duty Leave Portal' : 'লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি ছুটির আবেদন পোর্টাল'}
+            <span className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[10.5px] leading-tight truncate">
+              JB Automation Portal
             </span>
           </div>
         </Link>
@@ -246,27 +246,27 @@ export default function Sidebar() {
               className="group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl w-full"
             >
               {isMounted && isCollapsed ? (
-                /* Collapsed View: Large Centered JB Logo */
+                /* Collapsed View: Large Centered JB Automation Logo */
                 <div className="flex justify-center w-full py-1">
                   <Image 
-                    src="/janata-bank-logo-real.svg" 
-                    alt="Janata Bank Logo" 
-                    width={40}
-                    height={40}
+                    src="/janata-bank-logo-automation.svg" 
+                    alt="JB Automation Portal Logo" 
+                    width={42}
+                    height={42}
                     priority
                     className="shrink-0 object-contain transition-transform group-hover:scale-105" 
                   />
                 </div>
               ) : (
-                /* Expanded View: Exactly matching user screenshot */
+                /* Expanded View */
                 <div className="flex flex-col gap-2">
                   {/* Top Row: Large Logo + Janata Bank Name */}
                   <div className="flex items-center gap-3">
                     <Image 
-                      src="/janata-bank-logo-real.svg" 
-                      alt="Janata Bank Logo" 
-                      width={44}
-                      height={44}
+                      src="/janata-bank-logo-automation.svg" 
+                      alt="JB Automation Portal Logo" 
+                      width={46}
+                      height={46}
                       priority
                       className="shrink-0 object-contain transition-transform group-hover:scale-105" 
                     />
@@ -280,11 +280,11 @@ export default function Sidebar() {
                     </div>
                   </div>
 
-                  {/* Bottom Row: Portal Name in Blue Accent (As in screenshot) */}
+                  {/* Bottom Row: Portal Name in Blue Accent */}
                   <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/50 text-left">
-                    <h1 className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[12px] sm:text-[12.5px] leading-snug font-sans">
-                      {isEn ? 'Late Sitting, Holiday & Night Duty Leave Portal' : 'লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি ছুটির আবেদন পোর্টাল'}
-                    </h1>
+                    <div className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[13px] sm:text-[13.5px] leading-snug font-sans tracking-wide">
+                      JB Automation Portal
+                    </div>
                   </div>
                 </div>
               )}

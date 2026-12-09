@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Janata Bank LHN Duty Management Portal',
-    short_name: 'JB LHN Portal',
-    description: 'Janata Bank PLC Late Sitting, Holiday & Night Duty Management System',
+    name: 'JB Automation Portal — Janata Bank PLC',
+    short_name: 'JB Automation Portal',
+    description: 'Janata Bank PLC Automation Portal — Duty Orders, Bills, Leaves, Lunch & Closing Bills, TAZ Committee & Hardware Requisition',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     icons: [
       {
-        src: '/janata-bank-logo-real.svg',
+        src: '/janata-bank-logo-automation.svg',
         sizes: '512x512',
         type: 'image/svg+xml',
       },

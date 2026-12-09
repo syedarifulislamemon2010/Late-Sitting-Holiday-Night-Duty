@@ -34,10 +34,10 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি ছুটির আবেদন পোর্টাল - জনতা ব্যাংক পিএলসি.",
-  description: "জনতা ব্যাংক পিএলসি. - লেট সিটিং, ছুটির দিনে ও রাত্রীকালীন ডিউটি এবং ছুটির আবেদন পোর্টাল",
+  title: "JB Automation Portal - জনতা ব্যাংক পিএলসি. (Janata Bank PLC)",
+  description: "জনতা ব্যাংক পিএলসি. (Janata Bank PLC) - JB Automation Portal: Late Sitting, Holiday, Night Duty, Leave, Lunch & Closing Bill, TAZ Committee & Hardware Requisition",
   icons: {
-    icon: "/janata-bank-logo-real.svg",
+    icon: "/janata-bank-logo-automation.svg",
   }
 };
 

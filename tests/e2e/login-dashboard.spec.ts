@@ -23,7 +23,7 @@ export async function testLoginAndDashboardFlow(page: Page) {
   
   // 4. Verify Dashboard key sections render properly
   const title = await page.textContent('h1');
-  if (!title?.includes('লেট সিটিং')) {
+  if (!title?.includes('JB Automation Portal')) {
     throw new Error('Dashboard title did not match expected');
   }
 }

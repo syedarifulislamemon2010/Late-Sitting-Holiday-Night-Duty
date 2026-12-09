@@ -1,9 +1,9 @@
 {
-  "short_name": "JB LHN Portal",
-  "name": "Janata Bank LHN Duty Management Portal",
+  "short_name": "JB Automation Portal",
+  "name": "JB Automation Portal — Janata Bank PLC",
   "icons": [
     {
-      "src": "/janata-bank-logo-real.svg",
+      "src": "/janata-bank-logo-automation.svg",
       "type": "image/svg+xml",
       "sizes": "512x512"
     }

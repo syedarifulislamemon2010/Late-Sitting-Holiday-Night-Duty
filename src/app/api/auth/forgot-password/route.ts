@@ -103,7 +103,7 @@ export async function POST(request: Request) {
       }
 
       const { otp } = issueOtp(cleanBankId, registeredMobile);
-      const smsMessage = `Dear User, Your JB Portal OTP is ${otp} for password reset. OTP will be timed out after 5 minutes.`;
+      const smsMessage = `Dear User, Your JB Automation Portal OTP is ${otp} for password reset. OTP will be timed out after 5 minutes.`;
 
       const smsResult = await sendJanataSms(registeredMobile, smsMessage);
       if (!smsResult.success) {
