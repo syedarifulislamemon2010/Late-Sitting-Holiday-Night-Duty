@@ -1,12 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import logger from '@/lib/logger';
-import { DEFAULT_2026_HOLIDAYS } from '@/constants/holidays';
 import { useToast } from '@/context/ToastContext';
-import { Holiday, MONTH_NAMES, DAYS_IN_MONTH, MONTH_START_DAYS, CalendarSlot, DashboardDuty, DashboardEmployee } from '../types';
+import { Holiday, MONTH_NAMES, DashboardDuty, DashboardEmployee } from '../types';
+import {
+  buildCalendarSlots,
+  buildUpcomingHolidays,
+  formatLocalDateIso,
+  isWorkingDayOverride,
+  mergeHolidaysWithDb,
+  parseIsoDateLocal,
+} from '../calendar-utils';
 
 export function useDashboardData() {
   const { showToast } = useToast();
-  
+
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [loading, setLoading] = useState(true);
   const [employee, setEmployee] = useState<DashboardEmployee | null>(null);
@@ -27,10 +34,16 @@ export function useDashboardData() {
   const [formDutyType, setFormDutyType] = useState('LATE_SITTING');
   const [savingDuties, setSavingDuties] = useState(false);
   const [entryError, setEntryError] = useState<string | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState<number>(() => {
-    const today = new Date();
-    return today.getFullYear() === 2026 ? today.getMonth() : 0;
-  });
+
+  const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
+  const [selectedYear, setSelectedYearState] = useState<number>(() => new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState<number>(() => new Date().getMonth());
+  const hasManualYearChangeRef = useRef(false);
+
+  const setSelectedYear = (year: number) => {
+    hasManualYearChangeRef.current = true;
+    setSelectedYearState(year);
+  };
 
   const [activeChart, setActiveChart] = useState<'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT' | null>(null);
   const [cellWiseData, setCellWiseData] = useState<{ name: string; count: number }[]>([]);
@@ -66,7 +79,7 @@ export function useDashboardData() {
         const res = await fetch(`/api/duties?type=${activeChart}`);
         if (res.ok) {
           const list = await res.json();
-          
+
           const cellsMap: Record<string, number> = {};
           const monthlyCounts = Array(12).fill(0);
 
@@ -123,6 +136,15 @@ export function useDashboardData() {
             setMyDuties(portalData.duties);
           }
         }
+
+        // Sync calendar year with live client clock in case static HTML came from an earlier year
+        const now = new Date();
+        const liveYear = now.getFullYear();
+        setCurrentYear(liveYear);
+        if (!hasManualYearChangeRef.current && liveYear !== selectedYear) {
+          setSelectedYearState(liveYear);
+          setSelectedMonth(now.getMonth());
+        }
       } catch (err) {
         logger.error('Error fetching dashboard stats:', err);
       } finally {
@@ -132,81 +154,34 @@ export function useDashboardData() {
     loadStats();
   }, []);
 
-  // Combine default 2026 holidays with any user-configured database holidays
-  let allHolidays = [...DEFAULT_2026_HOLIDAYS];
-  holidays.forEach((h: Holiday) => {
-    if (h.isWorkingDay) {
-      allHolidays = allHolidays.filter(dh => dh.date !== h.date);
-    } else {
-      if (h.date.startsWith('2026') && !allHolidays.some(dh => dh.date === h.date)) {
-        allHolidays.push({ date: h.date, name: h.name });
-      }
+  const todayStr = formatLocalDateIso(new Date());
+  const allHolidays = mergeHolidaysWithDb(holidays, selectedYear);
+  const allYearHolidaysMerged = mergeHolidaysWithDb(holidays);
+  const finalUpcomingHolidays = buildUpcomingHolidays(selectedYear, currentYear, todayStr, holidays, 12);
+  const slots = buildCalendarSlots(selectedYear, selectedMonth, allHolidays, holidays);
+
+  // Quick-select year buttons: always show 2026, currentYear, currentYear + 1 (plus any configured holiday years)
+  const yearSet = new Set<number>([2026, currentYear, currentYear + 1]);
+  holidays.forEach(h => {
+    const parsedYear = parseInt(h.date.slice(0, 4), 10);
+    if (!isNaN(parsedYear) && parsedYear >= 2026) {
+      yearSet.add(parsedYear);
     }
   });
-  allHolidays.sort((a, b) => a.date.localeCompare(b.date));
-
-  // Determine upcoming holidays relative to today's date
-  const todayStr = new Date().toISOString().split('T')[0];
-  const upcomingHolidaysList = allHolidays.filter(h => h.date >= todayStr).slice(0, 12);
-  const finalUpcomingHolidays = upcomingHolidaysList.length > 0 ? upcomingHolidaysList : allHolidays.slice(0, 12);
-
-  // Calculate calendar elements for the selected month of 2026
-  const daysInMonth = DAYS_IN_MONTH[selectedMonth];
-  const startDay = MONTH_START_DAYS[selectedMonth];
-  
-  const slots: CalendarSlot[] = [];
-  
-  // Empty padding cells before the 1st of the month
-  for (let i = 0; i < startDay; i++) {
-    slots.push({ day: null, dateStr: null, isHoliday: false, holidayName: null, isWeekend: false });
-  }
-  
-  // Fill in active calendar slots
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = `2026-${(selectedMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-    
-    // Check if weekend (Friday=5, Saturday=6 in Bangladesh)
-    const d = new Date(2026, selectedMonth, day);
-    const dayOfWeek = d.getDay();
-    
-    // Default weekends in Bangladesh (Friday and Saturday)
-    let isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
-    
-    // Override May 23rd & Oct 17th (Saturdays) to be working days (not weekend)
-    if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
-      isWeekend = false;
-    }
-    
-    // Override weekend if marked as working day in the database
-    const dbHol = holidays.find(h => h.date === dateStr);
-    if (dbHol && dbHol.isWorkingDay) {
-      isWeekend = false;
-    }
-    
-    const hol = allHolidays.find(h => h.date === dateStr);
-    const isHoliday = !!hol;
-    const holidayName = hol ? hol.name : null;
-    
-    slots.push({ day, dateStr, isHoliday, holidayName, isWeekend });
-  }
+  const availableYears = Array.from(yearSet).sort((a, b) => a - b);
 
   const checkIsHolidayOrWeekend = (dateStr: string): boolean => {
     const foundSlot = slots.find(s => s.dateStr === dateStr);
     if (foundSlot) {
       return foundSlot.isHoliday || foundSlot.isWeekend;
     }
-    const [y, m, d] = dateStr.split('-').map(Number);
-    const dateObj = new Date(y, m - 1, d);
+    const dateObj = parseIsoDateLocal(dateStr);
     const dayOfWeek = dateObj.getDay();
     let isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
-    if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
+    if (isWorkingDayOverride(dateStr, holidays)) {
       isWeekend = false;
     }
-    const dbHol = holidays.find(h => h.date === dateStr);
-    if (dbHol && dbHol.isWorkingDay) {
-      isWeekend = false;
-    }
-    const hol = allHolidays.some(h => h.date === dateStr);
+    const hol = allYearHolidaysMerged.some(h => h.date === dateStr);
     return isWeekend || hol;
   };
 
@@ -214,7 +189,7 @@ export function useDashboardData() {
     if (selectedDates.length > 0) {
       const isLateSittingDisabled = selectedDates.some(date => checkIsHolidayOrWeekend(date));
       const isHolidayDisabled = selectedDates.some(date => !checkIsHolidayOrWeekend(date));
-      
+
       setFormDutyType(prev => {
         if (prev === 'LATE_SITTING' && isLateSittingDisabled) {
           return isHolidayDisabled ? 'NIGHT_SHIFT' : 'HOLIDAY';
@@ -250,7 +225,6 @@ export function useDashboardData() {
       const dutiesToDelete = existing.map(d => d.id);
 
       if (selectedOption === 'DELETE') {
-        // Delete all existing duties on this date
         for (const dId of dutiesToDelete) {
           const res = await fetch(`/api/duties/${dId}`, { method: 'DELETE' });
           if (!res.ok) {
@@ -260,7 +234,6 @@ export function useDashboardData() {
         }
         showToast('ডিউটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');
       } else {
-        // Prepare assignments based on option
         let assignments: Array<{ employeeId: number; date: string; type: string }> = [];
         if (selectedOption === 'LATE_SITTING') {
           assignments = [{ employeeId: employee.id, date: dateStr, type: 'LATE_SITTING' }];
@@ -291,10 +264,9 @@ export function useDashboardData() {
         showToast('ডিউটি সফলভাবে সংরক্ষণ করা হয়েছে!', 'success');
       }
 
-      setSelectedDates([]); // Close modal
+      setSelectedDates([]);
       setEntryError(null);
-      
-      // Refresh local states
+
       const portalRes = await fetch('/api/my-portal', { cache: 'no-store' });
       if (portalRes.ok) {
         const portalData = await portalRes.json();
@@ -312,10 +284,10 @@ export function useDashboardData() {
     }
   };
 
-  // Filter holidays of the active month
+  // Filter holidays of the active year & month
   const selectedMonthHolidays = allHolidays.filter(h => {
     const parts = h.date.split('-');
-    return parts[0] === '2026' && parseInt(parts[1], 10) === (selectedMonth + 1);
+    return parseInt(parts[0], 10) === selectedYear && parseInt(parts[1], 10) === (selectedMonth + 1);
   });
 
   return {
@@ -333,6 +305,10 @@ export function useDashboardData() {
     setFormDutyType,
     savingDuties,
     entryError,
+    currentYear,
+    selectedYear,
+    setSelectedYear,
+    availableYears,
     selectedMonth,
     setSelectedMonth,
     activeChart,

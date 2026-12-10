@@ -31,6 +31,10 @@ export default function DashboardPage() {
     setSelectedDates,
     savingDuties,
     entryError,
+    currentYear,
+    selectedYear,
+    setSelectedYear,
+    availableYears,
     selectedMonth,
     setSelectedMonth,
     activeChart,
@@ -76,6 +80,9 @@ export default function DashboardPage() {
         {/* Left Section (Interactive Calendar & Month Picker) - Spans 2 columns */}
         <div className="xl:col-span-2 flex flex-col">
           <CalendarGridCard
+            selectedYear={selectedYear}
+            setSelectedYear={setSelectedYear}
+            availableYears={availableYears}
             selectedMonth={selectedMonth}
             setSelectedMonth={setSelectedMonth}
             formatMonthYear={formatMonthYear}
@@ -93,7 +100,11 @@ export default function DashboardPage() {
 
         {/* Right Section (Upcoming Holidays) - Spans 1 column */}
         <div className="flex flex-col">
-          <UpcomingHolidaysCard finalUpcomingHolidays={finalUpcomingHolidays} />
+          <UpcomingHolidaysCard
+            finalUpcomingHolidays={finalUpcomingHolidays}
+            selectedYear={selectedYear}
+            currentYear={currentYear}
+          />
         </div>
       </div>
 
