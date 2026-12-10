@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/context/ThemeProvider";
 import { ToastProvider } from "@/context/ToastContext";
 import PageTransition from "@/components/PageTransition";
 import SessionExpiryWarning from "@/components/SessionExpiryWarning";
+import { PortalFooterText } from "@/components/PortalFooterText";
 
 const notoSansBengali = localFont({
   src: [
@@ -369,7 +370,7 @@ export default function RootLayout({
                     
                     {/* Premium Dashboard Footer */}
                     <footer className="no-print print:hidden py-4 mt-auto text-slate-400 text-center app-footer-text text-xs font-sans">
-                      ডিজাইন ও ডেভেলপমেন্ট: অনলাইন ব্যাংকিং ডিপার্টমেন্ট | সংস্করণ ১.০.০
+                      <PortalFooterText />
                     </footer>
                   </div>
                   </main>
