@@ -5,6 +5,7 @@ import logger from '@/lib/logger';
 import { UserProfile } from '@/context/ProfileContext';
 import { User, Cell, Employee, AuditLog } from '../types';
 import { normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
+import { resolveUserNameFields } from '@/lib/bilingual-name-helper';
 
 export function useUsersData(currentUser: UserProfile | null | undefined, refetchProfile?: () => Promise<void>) {
   const [users, setUsers] = useState<User[]>([]);
@@ -22,6 +23,8 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [name, setName] = useState('');
+  const [nameEn, setNameEn] = useState('');
+  const [primaryScript, setPrimaryScript] = useState<'bn' | 'en'>('bn');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [mobile, setMobile] = useState('');
@@ -31,6 +34,8 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
 
   // Profile tab state
   const [profileName, setProfileName] = useState('');
+  const [profileNameEn, setProfileNameEn] = useState('');
+  const [profilePrimaryScript, setProfilePrimaryScript] = useState<'bn' | 'en'>('bn');
   const [profileMobile, setProfileMobile] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -46,7 +51,10 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
   // Sync profile fields from currentUser
   useEffect(() => {
     if (currentUser) {
-      setProfileName(currentUser.name || '');
+      const resolved = resolveUserNameFields(currentUser);
+      setProfileName(resolved.nameBn);
+      setProfileNameEn(resolved.nameEn);
+      setProfilePrimaryScript(resolved.primaryScript);
       setProfileMobile(currentUser.mobile || '');
     }
   }, [currentUser]);
@@ -111,6 +119,8 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
   const handleOpenAddModal = () => {
     setEditingUser(null);
     setName('');
+    setNameEn('');
+    setPrimaryScript('bn');
     setUsername('');
     setPassword('');
     setMobile('');
@@ -122,8 +132,11 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
   };
 
   const handleOpenEditModal = (user: User) => {
+    const resolved = resolveUserNameFields(user);
     setEditingUser(user);
-    setName(user.name);
+    setName(resolved.nameBn);
+    setNameEn(resolved.nameEn);
+    setPrimaryScript(resolved.primaryScript);
     setUsername(normalizeBankId(user.username) || user.username);
     setPassword('');
     setMobile(normalizeMobile(user.mobile) || user.mobile || '');
@@ -147,9 +160,15 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
     e.preventDefault();
     setError('');
 
+    if (!name.trim() && !nameEn.trim()) {
+      setError('বাংলা অথবা ইংরেজি নাম পূরণ করা আবশ্যক।');
+      return;
+    }
+
     try {
       const payload: {
         name: string;
+        nameEn: string | null;
         username: string;
         role: string;
         cellIds: number[];
@@ -157,7 +176,8 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
         cellDuties: string;
         password?: string;
       } = {
-        name,
+        name: name.trim(),
+        nameEn: nameEn.trim() || null,
         username: normalizeBankId(username) || username,
         role,
         cellIds: selectedCellIds,
@@ -182,10 +202,13 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
         setSuccess(editingUser ? 'ব্যবহারকারী সফলভাবে আপডেট হয়েছে!' : 'নতুন ব্যবহারকারী সফলভাবে তৈরি হয়েছে!');
         setIsModalOpen(false);
         setTimeout(() => setSuccess(''), 3000);
-        loadData();
+        await loadData();
+        if (editingUser && currentUser && editingUser.id === currentUser.id && refetchProfile) {
+          await refetchProfile();
+        }
       } else {
         const data = await res.json();
-        setError(data.error || 'সংরক্ষণ ব্যর্থ হয়েছে।');
+        setError(data.message || data.error || 'সংরক্ষণ ব্যর্থ হয়েছে।');
       }
     } catch (err) {
       logger.error('Error saving user:', err);
@@ -214,7 +237,7 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
         loadData();
       } else {
         const data = await res.json();
-        setError(data.error || 'মুছে ফেলতে ব্যর্থ হয়েছে।');
+        setError(data.message || data.error || 'মুছে ফেলতে ব্যর্থ হয়েছে।');
       }
     } catch (err) {
       logger.error('Error deleting user:', err);
@@ -230,6 +253,11 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
     setProfileError('');
     setProfileSuccess('');
 
+    if (!profileName.trim() && !profileNameEn.trim()) {
+      setProfileError('বাংলা অথবা ইংরেজি নাম পূরণ করা আবশ্যক।');
+      return;
+    }
+
     if (newPassword && newPassword !== confirmPassword) {
       setProfileError('নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মিলছে না।');
       return;
@@ -239,10 +267,12 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
       setUpdatingProfile(true);
       const payload: {
         name: string;
+        nameEn: string | null;
         mobile: string;
         password?: string;
       } = {
-        name: profileName,
+        name: profileName.trim(),
+        nameEn: profileNameEn.trim() || null,
         mobile: profileMobile
       };
       if (newPassword) {
@@ -265,7 +295,7 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
         setTimeout(() => setProfileSuccess(''), 4000);
       } else {
         const data = await res.json();
-        setProfileError(data.error || 'প্রোফাইল আপডেট করতে ব্যর্থ হয়েছে।');
+        setProfileError(data.message || data.error || 'প্রোফাইল আপডেট করতে ব্যর্থ হয়েছে।');
       }
     } catch (err) {
       logger.error('Error updating profile:', err);
@@ -291,6 +321,9 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
     editingUser,
     name,
     setName,
+    nameEn,
+    setNameEn,
+    primaryScript,
     username,
     setUsername,
     password,
@@ -305,6 +338,9 @@ export function useUsersData(currentUser: UserProfile | null | undefined, refetc
     setCellRoles,
     profileName,
     setProfileName,
+    profileNameEn,
+    setProfileNameEn,
+    profilePrimaryScript,
     profileMobile,
     setProfileMobile,
     newPassword,

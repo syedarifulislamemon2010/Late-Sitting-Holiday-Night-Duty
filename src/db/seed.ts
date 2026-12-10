@@ -77,6 +77,7 @@ async function main() {
       username: u.username,
       password: u.password,
       name: u.name,
+      nameEn: (u as { nameEn?: string | null }).nameEn || null,
       role: u.role,
       mobile: u.mobile,
       cellDuties: u.cellDuties || null,

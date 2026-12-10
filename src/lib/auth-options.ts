@@ -10,6 +10,7 @@ import { toEnglishDigits } from '@/lib/bengali-converter';
 import { verifyPassword, hashPassword } from '@/lib/password';
 import { getLoginAttempt, recordFailedAttempt, clearLoginAttempt, MAX_ATTEMPTS } from '@/lib/login-lockout';
 import { getBankIdSearchCandidates, normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
+import { ensureUserNameEnColumn } from '@/lib/bilingual-name-helper';
 
 // Validate NEXTAUTH_SECRET on startup
 // STRICT SECURITY CHECK: Detect compile-time build phases only, never trust CI flag at runtime
@@ -71,6 +72,8 @@ export const authOptions: NextAuthOptions = {
           logger.warn(`[Auth Lockout] Login blocked for ${username} from ${ipAddress}. Locked for ${remainingMin} more minutes.`);
           throw new Error(`অতিরিক্ত ব্যর্থ প্রচেষ্টার কারণে সাময়িকভাবে লগইন স্থগিত রয়েছে। ${remainingMin} মিনিট পর পুনরায় চেষ্টা করুন।`);
         }
+
+        await ensureUserNameEnColumn(db);
 
         // Query user using candidates (supports both 6-digit padded '034269' and unpadded '34269')
         const candidates = getBankIdSearchCandidates(username);

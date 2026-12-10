@@ -264,7 +264,9 @@ export class EmployeeService {
 
     const newEmp = await EmployeeRepository.create({
       name: validated.name,
+      nameEn: validated.nameEn?.trim() || null,
       designation: validated.designation,
+      designationEn: validated.designationEn?.trim() || null,
       bankId: validated.bankId,
       fileNo: validated.fileNo,
       mobile: validated.mobile,
@@ -272,9 +274,10 @@ export class EmployeeService {
     });
 
     if (newEmp.bankId) {
-      const userSyncData: { mobile?: string | null; name?: string } = {};
+      const userSyncData: { mobile?: string | null; name?: string; nameEn?: string | null } = {};
       if (newEmp.mobile !== undefined) userSyncData.mobile = newEmp.mobile;
       if (newEmp.name !== undefined && newEmp.name.trim()) userSyncData.name = newEmp.name.trim();
+      if (newEmp.nameEn !== undefined) userSyncData.nameEn = newEmp.nameEn?.trim() || null;
 
       const matchingUsers = await db.select().from(users).where(eq(sql`LOWER(TRIM(${users.username}))`, newEmp.bankId.trim().toLowerCase()));
       const matchingUser = matchingUsers[0];
@@ -341,7 +344,9 @@ export class EmployeeService {
 
     const updatedData: {
       name?: string;
+      nameEn?: string | null;
       designation?: string;
+      designationEn?: string | null;
       bankId?: string | null;
       fileNo?: string | null;
       mobile?: string | null;
@@ -351,7 +356,9 @@ export class EmployeeService {
       mobile: validated.mobile !== undefined ? (validated.mobile?.trim() || '') : existingEmployee.mobile
     };
 
+    if (validated.nameEn !== undefined) updatedData.nameEn = validated.nameEn?.trim() || null;
     if (validated.designation !== undefined) updatedData.designation = validated.designation.trim();
+    if (validated.designationEn !== undefined) updatedData.designationEn = validated.designationEn?.trim() || null;
     if (validated.bankId !== undefined) updatedData.bankId = validated.bankId?.trim() || null;
     if (validated.fileNo !== undefined) updatedData.fileNo = validated.fileNo?.trim() || null;
     if (validated.cellId !== undefined) updatedData.cellId = validated.cellId;
@@ -369,11 +376,12 @@ export class EmployeeService {
 
     const updatedEmp = await EmployeeRepository.update(id, updatedData);
 
-    // Synchronize name, mobile, and userCells if employee bankId corresponds to a user's username
+    // Synchronize name, nameEn, mobile, and userCells if employee bankId corresponds to a user's username
     if (updatedEmp.bankId) {
-      const userSyncData: { mobile?: string | null; name?: string } = {};
+      const userSyncData: { mobile?: string | null; name?: string; nameEn?: string | null } = {};
       if (updatedEmp.mobile !== undefined) userSyncData.mobile = updatedEmp.mobile;
       if (updatedEmp.name !== undefined && updatedEmp.name.trim()) userSyncData.name = updatedEmp.name.trim();
+      if (validated.nameEn !== undefined) userSyncData.nameEn = updatedEmp.nameEn?.trim() || null;
 
       const matchingUsers = await db.select().from(users).where(eq(sql`LOWER(TRIM(${users.username}))`, updatedEmp.bankId.trim().toLowerCase()));
       const matchingUser = matchingUsers[0];

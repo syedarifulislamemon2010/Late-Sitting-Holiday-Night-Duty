@@ -22,6 +22,7 @@ import NotificationCenter from '@/components/NotificationCenter';
 interface UserSession {
   id: number;
   name: string;
+  nameEn?: string | null;
   username: string;
   role: 'ADMIN' | 'USER' | 'EMPLOYEE';
   cells: { id: number; name: string }[];
@@ -194,7 +195,13 @@ export default function Navbar() {
   };
 
   const { lang, toggleLang } = useLanguage();
-  const userDisplayName = (currentUser?.name || '').replace(/^(জনাব|জনাবা)\s+/, '').trim();
+  const bnDisplayName = (currentUser?.name || '').replace(/^(জনাব|জনাবা)\s+/, '').trim();
+  const enDisplayName = (currentUser?.nameEn || '').trim();
+  const userDisplayName = lang === 'en' && enDisplayName ? enDisplayName : (bnDisplayName || enDisplayName);
+  const secondaryDisplayName =
+    lang === 'en'
+      ? (bnDisplayName && bnDisplayName !== userDisplayName ? bnDisplayName : '')
+      : (enDisplayName && enDisplayName !== userDisplayName ? enDisplayName : '');
 
   return (
     <header role="banner" className="no-print relative lg:sticky lg:top-0 z-30 lg:z-40 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between px-2.5 sm:px-4 h-14 font-sans select-none gap-2">
@@ -268,6 +275,9 @@ export default function Navbar() {
                 </div>
                 <div className="leading-tight flex-1 min-w-0">
                   <h4 className="font-extrabold text-slate-900 dark:text-slate-50 text-sm whitespace-normal break-words">{userDisplayName}</h4>
+                  {secondaryDisplayName && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">{secondaryDisplayName}</p>
+                  )}
                   <p className="text-[10px] text-slate-400 font-semibold truncate mt-0.5">
                     {currentUser?.role === 'ADMIN' ? 'সিস্টেম অ্যাডমিনিস্ট্রেটর' : 'ডিপার্টমেন্টাল ইউজার'}
                   </p>

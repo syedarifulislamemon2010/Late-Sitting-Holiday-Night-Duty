@@ -1,12 +1,13 @@
 import { auditRbacRequest } from '@/lib/rbac-audit';
 import logger from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth-wrapper';
+import { getCurrentUser, invalidateUserCache } from '@/lib/auth-wrapper';
 import { db } from '@/lib/db';
 import { users, employees } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { logActivity } from '@/lib/audit';
+import { ensureUserNameEnColumn, normalizeUserBilingualNames } from '@/lib/bilingual-name-helper';
 
 export async function GET() {
   try {
@@ -46,14 +47,26 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'unauthorized', message: 'অননুমোদিত প্রবেশ। অনুগ্রহ করে লগইন করুন।' }, { status: 401 });
     }
 
+    await ensureUserNameEnColumn(db);
+
     const body = await req.json();
-    const { name, mobile, password, newPassword } = body;
+    const { name, nameEn, mobile, password, newPassword } = body;
     const targetPassword = newPassword || password;
 
-    const updateFields: { name?: string; mobile?: string | null; password?: string } = {};
+    const updateFields: { name?: string; nameEn?: string | null; mobile?: string | null; password?: string } = {};
 
-    if (name && typeof name === 'string' && name.trim()) {
-      updateFields.name = name.trim();
+    if (
+      (typeof name === 'string' && name.trim()) ||
+      (typeof nameEn === 'string' && nameEn.trim())
+    ) {
+      const normalizedNames = normalizeUserBilingualNames(
+        { name, nameEn },
+        { name: currentUser.name, nameEn: currentUser.nameEn }
+      );
+      if (normalizedNames.name) {
+        updateFields.name = normalizedNames.name;
+        updateFields.nameEn = normalizedNames.nameEn;
+      }
     }
 
     if (mobile !== undefined) {
@@ -77,10 +90,11 @@ export async function PUT(req: NextRequest) {
     // 1. Update users table
     await db.update(users).set(updateFields).where(eq(users.id, currentUser.id));
 
-    // 2. Synchronize name and mobile in employees table if exists
+    // 2. Synchronize name, nameEn, and mobile in employees table if exists
     if (currentUser.username) {
-      const empUpdateFields: { name?: string; mobile?: string | null } = {};
+      const empUpdateFields: { name?: string; nameEn?: string | null; mobile?: string | null } = {};
       if (updateFields.name) empUpdateFields.name = updateFields.name;
+      if (updateFields.nameEn !== undefined) empUpdateFields.nameEn = updateFields.nameEn;
       if (updateFields.mobile !== undefined) empUpdateFields.mobile = updateFields.mobile;
 
       if (Object.keys(empUpdateFields).length > 0) {
@@ -103,6 +117,8 @@ export async function PUT(req: NextRequest) {
       userAgent,
       details: `${currentUser.name} (@${currentUser.username}) নিজের প্রোফাইল তথ্য${passwordChanged ? ' ও পাসওয়ার্ড' : ''} সফলভাবে আপডেট করেছেন।`,
     });
+
+    invalidateUserCache(currentUser.id);
 
     return NextResponse.json({
       success: true,
