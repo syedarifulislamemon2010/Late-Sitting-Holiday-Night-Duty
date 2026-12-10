@@ -4,11 +4,13 @@ import { users, cells, userCells, employees } from '../db/schema';
 import { eq, ilike } from 'drizzle-orm';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from './auth-options';
+import { ensureUserNameEnColumn } from './bilingual-name-helper';
 
 export interface UserSessionData {
   id: number;
   username: string;
   name: string;
+  nameEn?: string | null;
   role: 'USER' | 'ADMIN' | 'EMPLOYEE';
   mobile: string | null;
   cells: { id: number; name: string }[];
@@ -40,6 +42,8 @@ export async function getCurrentUser(): Promise<UserSessionData | null> {
         if (cached && cached.expiresAt > Date.now()) {
           return cached.data;
         }
+
+        await ensureUserNameEnColumn(db);
 
         // Query user details with cells
         const userList = await db.select().from(users).where(eq(users.id, nextAuthUserId));
@@ -96,6 +100,7 @@ export async function getCurrentUser(): Promise<UserSessionData | null> {
             id: user.id,
             username: user.username,
             name: user.name,
+            nameEn: user.nameEn ?? null,
             role: user.role as 'USER' | 'ADMIN' | 'EMPLOYEE',
             mobile: user.mobile,
             cells: assignedCells,

@@ -8,6 +8,7 @@ export interface User {
   id: number;
   username: string;
   name: string;
+  nameEn?: string | null;
   role: string;
   cells: { id: number; name: string }[];
   mobile?: string | null;
@@ -17,6 +18,7 @@ export interface User {
 export interface Employee {
   id: number;
   name: string;
+  nameEn?: string | null;
   designation: string;
   bankId: string | null;
   fileNo: string | null;
@@ -75,13 +77,14 @@ export const extractNickname = (nameStr: string): string => {
   if (parts.length === 0) return 'ইউজার';
   
   const prefixes = [
-    'জনাব', 'জনাবা', 'মুhammad', 'muhammad', 'মুহাম্মদ', 'মোহাম্মদ', 'মোহাম্মাদ', 'মো', 'মোঃ', 'মোহা', 'শ্রী', 'ডা', 'ডাঃ', 'ড', 'ডক্টর', 'মহম্মদ', 'মিসেস', 'মিস', 'এসএম', 'সৈয়দ', 'সৈয়দ'
+    'জনাব', 'জনাবা', 'মুhammad', 'muhammad', 'মুহাম্মদ', 'মোহাম্মদ', 'মোহাম্মাদ', 'মো', 'মোঃ', 'মোহা', 'শ্রী', 'ডা', 'ডাঃ', 'ড', 'ডক্টর', 'মহম্মদ', 'মিসেস', 'মিস', 'এসএম', 'সৈয়দ', 'সৈয়দ',
+    'mr', 'mrs', 'ms', 'md', 'mohammad', 'muhammad', 'dr', 'syed', 'system'
   ];
-  
+
   for (let i = 0; i < parts.length; i++) {
     const word = parts[i];
     const cleanedWord = word.replace(/[.,:;ঃ()]/g, '').trim();
-    if (!prefixes.includes(cleanedWord) && cleanedWord.length > 0) {
+    if (!prefixes.includes(cleanedWord.toLowerCase()) && cleanedWord.length > 0) {
       return cleanedWord;
     }
   }

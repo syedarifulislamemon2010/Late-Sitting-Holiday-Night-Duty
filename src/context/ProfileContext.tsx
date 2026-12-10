@@ -11,6 +11,7 @@ export interface UserCell {
 export interface UserProfile {
   id: number;
   name: string;
+  nameEn?: string | null;
   username: string;
   role: 'ADMIN' | 'USER' | 'EMPLOYEE';
   mobile?: string | null;
@@ -42,6 +43,10 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         if (data.authenticated && data.user) {
           setCurrentUser(data.user);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('currentUser', JSON.stringify(data.user));
+            window.dispatchEvent(new Event('storage'));
+          }
         } else {
           setCurrentUser(null);
         }

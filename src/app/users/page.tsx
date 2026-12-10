@@ -107,6 +107,9 @@ export default function UserManagementPage() {
           currentUser={currentUser}
           profileName={data.profileName}
           setProfileName={data.setProfileName}
+          profileNameEn={data.profileNameEn}
+          setProfileNameEn={data.setProfileNameEn}
+          profilePrimaryScript={data.profilePrimaryScript}
           profileMobile={data.profileMobile}
           setProfileMobile={data.setProfileMobile}
           newPassword={data.newPassword}
@@ -148,6 +151,9 @@ export default function UserManagementPage() {
         editingUser={data.editingUser}
         name={data.name}
         setName={data.setName}
+        nameEn={data.nameEn}
+        setNameEn={data.setNameEn}
+        primaryScript={data.primaryScript}
         username={data.username}
         setUsername={data.setUsername}
         password={data.password}

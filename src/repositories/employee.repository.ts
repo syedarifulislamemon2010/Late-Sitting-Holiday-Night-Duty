@@ -41,12 +41,31 @@ export class EmployeeRepository {
     return db.select().from(employees).where(conditions);
   }
 
-  static async listAllWithCell(conditions?: SQL | undefined) {
+  static async listAllWithCell(conditions?: SQL | undefined): Promise<{
+    id: number;
+    name: string;
+    nameEn?: string | null;
+    designation: string;
+    designationEn?: string | null;
+    bankId: string | null;
+    fileNo: string | null;
+    mobile: string | null;
+    cellId: number;
+    createdAt: Date;
+    cell: {
+      id: number;
+      name: string;
+      description: string | null;
+      createdAt: Date;
+    };
+  }[]> {
     return db
       .select({
         id: employees.id,
         name: employees.name,
+        nameEn: employees.nameEn,
         designation: employees.designation,
+        designationEn: employees.designationEn,
         bankId: employees.bankId,
         fileNo: employees.fileNo,
         mobile: employees.mobile,
@@ -66,7 +85,9 @@ export class EmployeeRepository {
 
   static async create(data: {
     name: string;
+    nameEn?: string | null;
     designation: string;
+    designationEn?: string | null;
     bankId?: string | null;
     fileNo?: string | null;
     mobile?: string | null;
@@ -78,7 +99,9 @@ export class EmployeeRepository {
 
   static async update(id: number, data: {
     name?: string;
+    nameEn?: string | null;
     designation?: string;
+    designationEn?: string | null;
     bankId?: string | null;
     fileNo?: string | null;
     mobile?: string | null;

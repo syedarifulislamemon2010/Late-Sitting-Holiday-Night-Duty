@@ -1,10 +1,11 @@
 import { auditRbacRequest } from '@/lib/rbac-audit';
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth-wrapper';
+import { getCurrentUser, invalidateUserCache } from '@/lib/auth-wrapper';
 import { db } from '@/lib/db';
 import { users, userCells, cells, employees } from '@/db/schema';
 import { eq, sql, and, ne } from 'drizzle-orm';
 import { normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
+import { ensureUserNameEnColumn, normalizeUserBilingualNames } from '@/lib/bilingual-name-helper';
 import { logActivity } from '@/lib/audit';
 import { hashPassword } from '@/lib/password';
 
@@ -34,17 +35,21 @@ export async function PUT(
       return NextResponse.json({ error: 'unauthorized', message: 'অন্য ইউজারের প্রোফাইল এডিট করার অনুমতি নেই।' }, { status: 403 });
     }
 
+    await ensureUserNameEnColumn(db);
+
     const body = await request.json();
     const parseResult = userUpdateSchema.safeParse(body);
     if (!parseResult.success) {
       return handleApiError(parseResult.error);
     }
     const validated = parseResult.data;
-    const { name, username, password, role, cellIds } = validated;
+    const { name, nameEn, username, password, role, cellIds } = validated;
     const { cellDuties, mobile } = body;
 
-    if (!name) {
-      return NextResponse.json({ error: 'name_required', message: 'নাম পূরণ করা আবশ্যক।' }, { status: 400 });
+    const hasNameInput = typeof name === 'string' && name.trim().length > 0;
+    const hasNameEnInput = typeof nameEn === 'string' && nameEn.trim().length > 0;
+    if (!hasNameInput && !hasNameEnInput) {
+      return NextResponse.json({ error: 'name_required', message: 'বাংলা অথবা ইংরেজি নাম পূরণ করা আবশ্যক।' }, { status: 400 });
     }
 
     const targetUserList = await db.select().from(users).where(eq(users.id, userId));
@@ -56,7 +61,7 @@ export async function PUT(
 
     // Enforce parameter security for standard USER role
     const finalRole = currentUser.role === 'ADMIN' ? (role || targetUser.role) : targetUser.role;
-    
+
     // Clear and connect cells ONLY if ADMIN. Standard users cannot change their cell assignments
     if (currentUser.role === 'ADMIN') {
       await db.delete(userCells).where(eq(userCells.B, userId));
@@ -70,15 +75,19 @@ export async function PUT(
       }
     }
 
+    const normalizedNames = normalizeUserBilingualNames({ name, nameEn }, targetUser);
+
     const updatedFields: {
       name: string;
+      nameEn: string | null;
       role: string;
       username?: string;
       cellDuties?: string | null;
       mobile?: string | null;
       password?: string;
     } = {
-      name: name.trim(),
+      name: normalizedNames.name,
+      nameEn: normalizedNames.nameEn,
       role: finalRole,
     };
     if (currentUser.role === 'ADMIN' && username) {
@@ -108,9 +117,10 @@ export async function PUT(
       .returning();
     const updatedUser = updatedUserList[0];
 
-    // Synchronize name, mobile, and primary cellId to the Employee table if username corresponds to an employee's bankId
-    const employeeSyncData: { name?: string; mobile?: string | null; cellId?: number; bankId?: string } = {};
+    // Synchronize name, nameEn, mobile, and primary cellId to the Employee table if username corresponds to an employee's bankId
+    const employeeSyncData: { name?: string; nameEn?: string | null; mobile?: string | null; cellId?: number; bankId?: string } = {};
     if (updatedUser.name) employeeSyncData.name = updatedUser.name.trim();
+    if (nameEn !== undefined) employeeSyncData.nameEn = updatedUser.nameEn;
     if (updatedFields.username) employeeSyncData.bankId = updatedFields.username;
     if (mobile !== undefined) employeeSyncData.mobile = normalizeMobile(mobile);
     if (currentUser.role === 'ADMIN' && Array.isArray(cellIds) && cellIds.length > 0) {
@@ -139,12 +149,14 @@ export async function PUT(
       id: updatedUser.id,
       username: updatedUser.username,
       name: updatedUser.name,
+      nameEn: updatedUser.nameEn,
       role: updatedUser.role,
       mobile: updatedUser.mobile,
       cellDuties: updatedUser.cellDuties,
       createdAt: updatedUser.createdAt,
       cells: assignedCells,
     };
+
     // Logging the update activity
     const isPasswordChange = !!(password && password.trim());
     const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '127.0.0.1';
@@ -162,6 +174,7 @@ export async function PUT(
         : `${currentUser.name} (@${currentUser.username}) ইউজার @${result.username} এর তথ্য আপডেট করেছেন ${isPasswordChange ? '(নতুন পাসওয়ার্ড সেটসহ)' : ''}।`
     });
 
+    invalidateUserCache(userId);
     return NextResponse.json(result);
   } catch (error) {
     return handleApiError(error);
@@ -218,6 +231,7 @@ export async function DELETE(
       details: `${currentUser.name} (@${currentUser.username}) ইউজার "${userToDelete.name}" (@${userToDelete.username}) কে সিস্টেম থেকে মুছে ফেলেছেন।`
     });
 
+    invalidateUserCache(userId);
     return NextResponse.json({ success: true, message: 'User deleted successfully' });
   } catch (error) {
     return handleApiError(error);

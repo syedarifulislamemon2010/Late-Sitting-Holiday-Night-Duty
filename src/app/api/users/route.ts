@@ -10,6 +10,7 @@ import { hashPassword } from '@/lib/password';
 import { userCreateSchema } from '@/validations/user.schema';
 import { handleApiError } from '@/lib/errors';
 import { normalizeBankId, normalizeMobile, repairBankIdsAndMobilesInDb } from '@/lib/bank-id-helper';
+import { ensureUserNameEnColumn, normalizeUserBilingualNames } from '@/lib/bilingual-name-helper';
 
 export async function GET() {
   try {
@@ -19,7 +20,8 @@ export async function GET() {
       return NextResponse.json({ error: 'unauthorized', message: 'শুধুমাত্র এডমিন এই ইউজার তালিকা দেখতে পারবেন।' }, { status: 403 });
     }
 
-    // Run self-healing repair on bank IDs and mobile numbers in DB
+    // Ensure schema column exists & run self-healing repair on bank IDs and mobile numbers in DB
+    await ensureUserNameEnColumn(db);
     await repairBankIdsAndMobilesInDb(db);
 
     // 1. Fetch all employees with a bank ID
@@ -41,6 +43,7 @@ export async function GET() {
             username: finalBankId,
             password: hashedDefaultPassword,
             name: emp.name.trim(),
+            nameEn: emp.nameEn?.trim() || null,
             role: 'USER',
             mobile: normalizeMobile(emp.mobile),
           }).returning();
@@ -56,9 +59,18 @@ export async function GET() {
       }
     }
 
+    // Map employees by normalized bankId so users inherit bilingual nameEn when linked
+    const empByBankId = new Map<string, typeof employees.$inferSelect>();
+    for (const emp of emps) {
+      if (emp.bankId) {
+        const normKey = (normalizeBankId(emp.bankId) || emp.bankId).trim().toLowerCase();
+        empByBankId.set(normKey, emp);
+      }
+    }
+
     // 4. Fetch the users list as normal
     const allUsersList = await db.select().from(users).orderBy(users.name);
-    
+
     // Fetch cell mappings
     const allUserCells = await db
       .select({
@@ -77,10 +89,14 @@ export async function GET() {
           name: uc.cellName
         }));
 
+      const normUsername = (normalizeBankId(u.username) || u.username).trim().toLowerCase();
+      const matchedEmp = empByBankId.get(normUsername);
+
       return {
         id: u.id,
         username: u.username,
         name: u.name,
+        nameEn: u.nameEn || matchedEmp?.nameEn?.trim() || null,
         role: u.role,
         mobile: u.mobile,
         cellDuties: u.cellDuties,
@@ -104,13 +120,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'unauthorized', message: 'শুধুমাত্র এডমিন নতুন ইউজার তৈরি করতে পারবেন।' }, { status: 403 });
     }
 
+    await ensureUserNameEnColumn(db);
+
     const body = await request.json();
     const parseResult = userCreateSchema.safeParse(body);
     if (!parseResult.success) {
       return handleApiError(parseResult.error);
     }
     const validated = parseResult.data;
-    const { username, password, name, role, cellIds } = validated;
+    const { username, password, name, nameEn, role, cellIds } = validated;
     const { cellDuties, mobile } = body;
 
     const existingList = await db.select().from(users).where(eq(users.username, username.trim()));
@@ -121,21 +139,30 @@ export async function POST(request: Request) {
     }
 
     const hashedPassword = await hashPassword(password.trim());
+    const normalizedNames = normalizeUserBilingualNames({ name, nameEn });
 
     const newUsers = await db.insert(users).values({
       username: username.trim(),
       password: hashedPassword,
-      name: name.trim(),
+      name: normalizedNames.name,
+      nameEn: normalizedNames.nameEn,
       role: role || 'USER',
       cellDuties: cellDuties ? JSON.stringify(cellDuties) : null,
       mobile: normalizeMobile(mobile),
     }).returning();
     const user = newUsers[0];
 
-    // Synchronize the mobile number to the Employee table if username corresponds to an employee's bankId
+    // Synchronize mobile number and nameEn to the Employee table if username corresponds to an employee's bankId
+    const empSyncFields: { mobile?: string | null; nameEn?: string | null } = {};
     if (mobile !== undefined && mobile !== null) {
+      empSyncFields.mobile = mobile.trim() || null;
+    }
+    if (normalizedNames.nameEn) {
+      empSyncFields.nameEn = normalizedNames.nameEn;
+    }
+    if (Object.keys(empSyncFields).length > 0) {
       await db.update(employees)
-        .set({ mobile: mobile.trim() || null })
+        .set(empSyncFields)
         .where(eq(sql`LOWER(TRIM(${employees.bankId}))`, username.trim().toLowerCase()));
     }
 
@@ -161,6 +188,7 @@ export async function POST(request: Request) {
       id: user.id,
       username: user.username,
       name: user.name,
+      nameEn: user.nameEn,
       role: user.role,
       mobile: user.mobile,
       cellDuties: user.cellDuties,

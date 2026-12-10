@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { User, Cell, getPalette, extractNickname } from '../types';
 import { Edit3, Trash2, UserPlus, Users as UsersIcon } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { resolveUserNameFields } from '@/lib/bilingual-name-helper';
 
 interface UsersTableProps {
   users: User[];
@@ -47,7 +48,10 @@ export default function UsersTable({
         {users.map(user => {
           const primaryCellId = user.cells && user.cells.length > 0 ? user.cells[0].id : 1;
           const palette = getPalette(primaryCellId);
-          const nickname = extractNickname(user.name);
+          const { nameBn, nameEn, primaryScript } = resolveUserNameFields(user);
+          const nickname = extractNickname(nameBn || nameEn || user.name);
+          const primaryLabel = primaryScript === 'en' ? (nameEn || nameBn || user.name) : (nameBn || nameEn || user.name);
+          const secondaryLabel = primaryScript === 'en' ? nameBn : nameEn;
 
           return (
             <Card
@@ -62,8 +66,25 @@ export default function UsersTable({
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-tight truncate">
-                        {user.name}
+                        {primaryLabel}
                       </h4>
+                      {secondaryLabel ? (
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {secondaryLabel}
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onOpenEditModal(user)}
+                          className={`text-[11px] font-semibold mt-0.5 hover:underline cursor-pointer ${
+                            primaryScript === 'en'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-sky-600 dark:text-sky-400'
+                          }`}
+                        >
+                          {primaryScript === 'en' ? '+ বাংলা নাম যোগ করুন' : '+ ইংরেজি নাম যোগ করুন'}
+                        </button>
+                      )}
                       <p className="text-xs font-mono text-slate-400 mt-0.5">
                         ID: {user.username}
                       </p>

@@ -10,6 +10,9 @@ interface UserProfileTabProps {
   currentUser: UserProfile | null | undefined;
   profileName: string;
   setProfileName: (v: string) => void;
+  profileNameEn: string;
+  setProfileNameEn: (v: string) => void;
+  profilePrimaryScript: 'bn' | 'en';
   profileMobile: string;
   setProfileMobile: (v: string) => void;
   newPassword: string;
@@ -26,6 +29,9 @@ export default function UserProfileTab({
   currentUser,
   profileName,
   setProfileName,
+  profileNameEn,
+  setProfileNameEn,
+  profilePrimaryScript,
   profileMobile,
   setProfileMobile,
   newPassword,
@@ -37,6 +43,50 @@ export default function UserProfileTab({
   updatingProfile,
   onUpdateProfile
 }: UserProfileTabProps) {
+  const isEnPrimary = profilePrimaryScript === 'en';
+
+  const banglaField = (
+    <div key="profile-bn-name">
+      <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        <span>বাংলা নাম (Name in Bangla){!isEnPrimary ? '*' : ''}</span>
+        {isEnPrimary && (
+          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">
+            অতিরিক্ত ফিল্ড (বাংলা)
+          </span>
+        )}
+      </label>
+      <input
+        type="text"
+        required={!profileNameEn.trim()}
+        value={profileName}
+        onChange={e => setProfileName(e.target.value)}
+        placeholder="যেমন: জনাব দেবাশীষ কুমার দে"
+        className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:ring-1 focus:ring-indigo-500"
+      />
+    </div>
+  );
+
+  const englishField = (
+    <div key="profile-en-name">
+      <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        <span>ইংরেজি নাম (Name in English){isEnPrimary ? '*' : ''}</span>
+        {!isEnPrimary && (
+          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-[10px] font-bold border border-sky-200 dark:border-sky-800">
+            অতিরিক্ত ফিল্ড (English)
+          </span>
+        )}
+      </label>
+      <input
+        type="text"
+        required={!profileName.trim()}
+        value={profileNameEn}
+        onChange={e => setProfileNameEn(e.target.value)}
+        placeholder="e.g. Debashish Kumar Dey"
+        className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:ring-1 focus:ring-indigo-500"
+      />
+    </div>
+  );
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {profileSuccess && (
@@ -88,20 +138,19 @@ export default function UserProfileTab({
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                পূর্ণ নাম (Full Name)*
-              </label>
-              <input
-                type="text"
-                required
-                value={profileName}
-                onChange={e => setProfileName(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:ring-1 focus:ring-indigo-500"
-              />
-            </div>
+            {isEnPrimary ? (
+              <>
+                {englishField}
+                {banglaField}
+              </>
+            ) : (
+              <>
+                {banglaField}
+                {englishField}
+              </>
+            )}
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                 মোবাইল নম্বর (Mobile No.)
               </label>

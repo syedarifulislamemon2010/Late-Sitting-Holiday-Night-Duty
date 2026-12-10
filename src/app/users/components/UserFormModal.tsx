@@ -5,6 +5,7 @@ import { User, Cell, Employee } from '../types';
 import { X, Save, CheckSquare, Square, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
+import { resolveUserNameFields } from '@/lib/bilingual-name-helper';
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -12,6 +13,9 @@ interface UserFormModalProps {
   editingUser: User | null;
   name: string;
   setName: (v: string) => void;
+  nameEn: string;
+  setNameEn: (v: string) => void;
+  primaryScript: 'bn' | 'en';
   username: string;
   setUsername: (v: string) => void;
   password: string;
@@ -36,6 +40,9 @@ export default function UserFormModal({
   editingUser,
   name,
   setName,
+  nameEn,
+  setNameEn,
+  primaryScript,
   username,
   setUsername,
   password,
@@ -74,7 +81,9 @@ export default function UserFormModal({
     if (!empIdStr) return;
     const emp = employees.find(e => e.id.toString() === empIdStr);
     if (emp) {
-      setName(emp.name);
+      const resolved = resolveUserNameFields(emp);
+      setName(resolved.nameBn);
+      setNameEn(resolved.nameEn);
       if (emp.bankId) {
         setUsername(normalizeBankId(emp.bankId) || emp.bankId);
       }
@@ -86,6 +95,50 @@ export default function UserFormModal({
       }
     }
   };
+
+  const isEnPrimary = editingUser ? primaryScript === 'en' : false;
+
+  const banglaField = (
+    <div key="bn-name-field">
+      <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <span>বাংলা নাম (Name in Bangla){!isEnPrimary ? '*' : ''}</span>
+        {isEnPrimary && (
+          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">
+            অতিরিক্ত ফিল্ড (বাংলা)
+          </span>
+        )}
+      </label>
+      <input
+        type="text"
+        required={!nameEn.trim()}
+        value={name}
+        onChange={e => setName(e.target.value)}
+        placeholder="যেমন: জনাব মোঃ আরিফুল ইসলাম ইমন"
+        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
+      />
+    </div>
+  );
+
+  const englishField = (
+    <div key="en-name-field">
+      <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+        <span>ইংরেজি নাম (Name in English){isEnPrimary ? '*' : ''}</span>
+        {!isEnPrimary && (
+          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-[10px] font-bold border border-sky-200 dark:border-sky-800">
+            অতিরিক্ত ফিল্ড (English)
+          </span>
+        )}
+      </label>
+      <input
+        type="text"
+        required={!name.trim()}
+        value={nameEn}
+        onChange={e => setNameEn(e.target.value)}
+        placeholder="e.g. Md. Ariful Islam Emon"
+        className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
+      />
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
@@ -119,7 +172,7 @@ export default function UserFormModal({
                 <option value="">-- কর্মকর্তা নির্বাচন করুন --</option>
                 {employees.map(emp => (
                   <option key={emp.id} value={emp.id.toString()}>
-                    {emp.name} ({emp.designation}) {emp.bankId ? `- ID: ${normalizeBankId(emp.bankId)}` : ''}
+                    {emp.name} {emp.nameEn ? `/ ${emp.nameEn}` : ''} ({emp.designation}) {emp.bankId ? `- ID: ${normalizeBankId(emp.bankId)}` : ''}
                   </option>
                 ))}
               </select>
@@ -127,19 +180,17 @@ export default function UserFormModal({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                পূর্ণ নাম (Full Name)*
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="उदा. মোঃ আরিফুল ইসলাম ইমন"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
-              />
-            </div>
+            {isEnPrimary ? (
+              <>
+                {englishField}
+                {banglaField}
+              </>
+            ) : (
+              <>
+                {banglaField}
+                {englishField}
+              </>
+            )}
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -153,6 +204,20 @@ export default function UserFormModal({
                 onBlur={() => setUsername(normalizeBankId(username) || username)}
                 placeholder="যেমন: 043308"
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                মোবাইল নম্বর
+              </label>
+              <input
+                type="text"
+                value={mobile}
+                onChange={e => setMobile(e.target.value)}
+                onBlur={() => setMobile(normalizeMobile(mobile) || mobile)}
+                placeholder="যেমন: 017XXXXXXXX"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
               />
             </div>
 
@@ -172,31 +237,17 @@ export default function UserFormModal({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                মোবাইল নম্বর
+                ব্যবহারকারীর ভূমিকা (Role)
               </label>
-              <input
-                type="text"
-                value={mobile}
-                onChange={e => setMobile(e.target.value)}
-                onBlur={() => setMobile(normalizeMobile(mobile) || mobile)}
-                placeholder="যেমন: 017XXXXXXXX"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
-              />
+              <select
+                value={role}
+                onChange={e => setRole(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
+              >
+                <option value="USER">সাধারণ ব্যবহারকারী (USER)</option>
+                <option value="ADMIN">সিস্টেম অ্যাডমিন (ADMIN)</option>
+              </select>
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-              ব্যবহারকারীর ভূমিকা (Role)
-            </label>
-            <select
-              value={role}
-              onChange={e => setRole(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
-            >
-              <option value="USER">সাধারণ ব্যবহারকারী (USER)</option>
-              <option value="ADMIN">সিস্টেম অ্যাডমিন (ADMIN)</option>
-            </select>
           </div>
 
           {/* Cell Assignment Section */}

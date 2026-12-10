@@ -44,7 +44,7 @@ export function normalizeOfficerName(name?: string | null): string {
 }
 
 export function buildNotificationViewer(
-  currentUser: { id: number; username: string; name?: string | null },
+  currentUser: { id: number; username: string; name?: string | null; nameEn?: string | null },
   matchedEmployee?: { id: number; name?: string | null; nameEn?: string | null; bankId?: string | null } | null
 ): NotificationViewer {
   const username = (currentUser.username || '').trim().toLowerCase();
@@ -52,6 +52,7 @@ export function buildNotificationViewer(
 
   const rawNames = [
     currentUser.name,
+    currentUser.nameEn,
     matchedEmployee?.name,
     matchedEmployee?.nameEn,
   ];
