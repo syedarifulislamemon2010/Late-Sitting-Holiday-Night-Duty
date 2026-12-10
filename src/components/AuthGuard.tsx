@@ -3,6 +3,7 @@ import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { PortalFooterText } from '@/components/PortalFooterText';
 import { ShieldCheck, AlertCircle, Eye, EyeOff, User, KeyRound, Phone, ArrowLeft, CheckCircle2, RotateCcw, Clock } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -760,7 +761,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         {/* Footer */}
         <footer className="w-full max-w-[468px] mx-auto text-center space-y-0.5 text-slate-500 select-none no-print print:hidden font-sans pb-2 sm:pb-3 z-10 px-4">
           <div className="flex flex-col gap-0.5 text-[10px] font-bold">
-            <span>ডিজাইন ও ডেভেলপমেন্ট: অনলাইন ব্যাংকিং ডিপার্টমেন্ট | সংস্করণ ১.০.০</span>
+            <PortalFooterText />
           </div>
         </footer>
 
