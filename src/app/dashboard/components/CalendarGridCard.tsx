@@ -1,10 +1,14 @@
-import { Calendar } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { Holiday, MONTH_NAMES, CalendarSlot, DashboardDuty } from '../types';
+import { parseIsoDateLocal } from '../calendar-utils';
 
 interface CalendarGridCardProps {
+  selectedYear: number;
+  setSelectedYear: (year: number) => void;
+  availableYears: number[];
   selectedMonth: number;
   setSelectedMonth: (month: number) => void;
   formatMonthYear: (month: number, year: number) => string;
@@ -20,6 +24,9 @@ interface CalendarGridCardProps {
 }
 
 export function CalendarGridCard({
+  selectedYear,
+  setSelectedYear,
+  availableYears,
   selectedMonth,
   setSelectedMonth,
   formatMonthYear,
@@ -33,18 +40,65 @@ export function CalendarGridCard({
   selectedDates,
   handleDateClick
 }: CalendarGridCardProps) {
+  const showCustomActiveYear = !availableYears.includes(selectedYear);
+
   return (
     <Card
       title={
         <span className="flex items-center gap-2">
           <Calendar className="text-primary-600" size={18} />
-          ২০২৬ সালের সরকারি ছুটির ক্যালেন্ডার
+          {isEn
+            ? `${selectedYear} Government Holiday Calendar`
+            : `${toBanglaDigits(selectedYear)} সালের সরকারি ছুটির ক্যালেন্ডার`}
         </span>
       }
       actions={
-        <span className="px-2.5 py-0.5 bg-primary-50 dark:bg-primary-950/20 text-primary-600 dark:text-primary-400 text-[10px] font-bold rounded-full font-sans">
-          ২০২৬ সাল
-        </span>
+        <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 font-sans">
+          <button
+            type="button"
+            onClick={() => setSelectedYear(Math.max(2020, selectedYear - 1))}
+            aria-label={isEn ? 'Previous Year' : 'পূর্ববর্তী সাল'}
+            title={isEn ? 'Previous Year' : 'পূর্ববর্তী সাল'}
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            <ChevronLeft size={13} />
+          </button>
+
+          {availableYears.map((yr) => {
+            const isActive = yr === selectedYear;
+            return (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => setSelectedYear(yr)}
+                aria-pressed={isActive}
+                className={`px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer tabular-nums ${
+                  isActive
+                    ? 'bg-primary-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                }`}
+              >
+                {isEn ? yr : toBanglaDigits(yr)}
+              </button>
+            );
+          })}
+
+          {showCustomActiveYear && (
+            <span className="px-2 py-0.5 text-[11px] font-bold rounded-lg bg-primary-600 text-white shadow-xs tabular-nums">
+              {isEn ? selectedYear : toBanglaDigits(selectedYear)}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setSelectedYear(Math.min(2050, selectedYear + 1))}
+            aria-label={isEn ? 'Next Year' : 'পরবর্তী সাল'}
+            title={isEn ? 'Next Year' : 'পরবর্তী সাল'}
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            <ChevronRight size={13} />
+          </button>
+        </div>
       }
       className="flex-1 flex flex-col justify-between"
     >
@@ -68,7 +122,7 @@ export function CalendarGridCard({
         {/* Month Name and Summary Header */}
         <div className="text-center pb-4">
           <h4 className="text-lg sm:text-xl font-extrabold text-slate-850 dark:text-slate-100 tracking-tight">
-            {formatMonthYear(selectedMonth, 2026)}
+            {formatMonthYear(selectedMonth, selectedYear)}
           </h4>
           <p className="font-sans mt-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 text-xs sm:text-sm">
             <span className="text-rose-600 dark:text-rose-400 font-extrabold">
@@ -148,7 +202,7 @@ export function CalendarGridCard({
                 {slot.isHoliday && !existingDuty && (
                   <span className="absolute bottom-1 w-1 h-1 rounded-full bg-white/80 animate-pulse" />
                 )}
-                
+
                 {/* Hover Tooltip for Holidays */}
                 {slot.isHoliday && slot.holidayName && (
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-36 hidden group-hover:block bg-slate-900 text-white text-[9px] leading-relaxed p-2 rounded-lg text-center z-10 shadow-lg font-sans font-bold">
@@ -171,7 +225,7 @@ export function CalendarGridCard({
               <div key={h.date} className="flex items-center gap-2 p-2 bg-rose-50/30 dark:bg-rose-955/5 border border-rose-100/30 dark:border-rose-950/10 rounded-xl">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                 <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
-                  {toBanglaDigits(new Date(h.date).getDate())} তারিখ: {h.name}
+                  {toBanglaDigits(parseIsoDateLocal(h.date).getDate())} তারিখ: {h.name}
                 </span>
               </div>
             ))}
