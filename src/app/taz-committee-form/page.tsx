@@ -188,7 +188,7 @@ function CalendarDatePicker({ value, onChange, isNonWorkingDay }: CalendarDatePi
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center mb-1 text-[10px] font-bold text-slate-500">
+          <div className="grid grid-cols-7 gap-1.5 text-center mb-1 text-xs font-bold text-slate-500">
             <span>Sun</span>
             <span>Mon</span>
             <span>Tue</span>
@@ -623,7 +623,7 @@ export default function TazCommitteeFormPage() {
                   </div>
                 )}
 
-                <Card className="p-5 space-y-5 border border-slate-200/60 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/50 backdrop-blur-md rounded-3xl">
+                <Card className="p-5 space-y-5 border border-slate-200/60 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl">
                   
                   {/* Date & Ref */}
                   <div className="space-y-4">
@@ -888,7 +888,7 @@ export default function TazCommitteeFormPage() {
                     
                     {/* Search officer dropdown */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-black text-slate-500 block">Search / Select Officer (Optional):</label>
+                      <label className="text-xs font-black text-slate-500 block">Search / Select Officer (Optional):</label>
                       <select
                         onChange={(e) => handleSelectRequesterOfficer(e.target.value)}
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-150 rounded-xl outline-none text-xs font-bold cursor-pointer"
@@ -942,7 +942,7 @@ export default function TazCommitteeFormPage() {
                   <div className="space-y-4 border-t border-slate-100 dark:border-slate-800/80 pt-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-black text-indigo-655 dark:text-indigo-400 uppercase tracking-wider">Implementer Details</h3>
-                      <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">Team: {numTeamMembers}</span>
+                      <span className="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">Team: {numTeamMembers}</span>
                     </div>
 
                     <div className="space-y-3">
@@ -958,7 +958,7 @@ export default function TazCommitteeFormPage() {
 
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div>
-                                <label className="text-[9px] font-bold text-slate-500 block">Select Cell:</label>
+                                <label className="text-xs font-bold text-slate-500 block">Select Cell:</label>
                                 <select
                                   value={implementerCells[idx] || ''}
                                   onChange={(e) => {
@@ -968,7 +968,7 @@ export default function TazCommitteeFormPage() {
                                     handleImplementerChange(idx, 'name', '');
                                     handleImplementerChange(idx, 'designation', '');
                                   }}
-                                  className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-150 rounded-lg outline-none text-[11px] font-semibold cursor-pointer"
+                                  className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-150 rounded-lg outline-none text-xs font-semibold cursor-pointer"
                                 >
                                   <option value="">-- Select Cell --</option>
                                   {cells.map((cell) => (
@@ -980,11 +980,11 @@ export default function TazCommitteeFormPage() {
                               </div>
 
                               <div>
-                                <label className="text-[9px] font-bold text-slate-500 block">Select Officer:</label>
+                                <label className="text-xs font-bold text-slate-500 block">Select Officer:</label>
                                 <select
                                   disabled={!implementerCells[idx]}
                                   onChange={(e) => handleSelectImplementerOfficer(idx, e.target.value)}
-                                  className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-150 rounded-lg outline-none text-[11px] font-semibold cursor-pointer disabled:bg-slate-100 disabled:dark:bg-slate-950"
+                                  className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-150 rounded-lg outline-none text-xs font-semibold cursor-pointer disabled:bg-slate-100 disabled:dark:bg-slate-950"
                                 >
                                   <option value="">-- Select Officer --</option>
                                   {filteredEmps.map((emp) => (
@@ -1003,7 +1003,7 @@ export default function TazCommitteeFormPage() {
                                 value={impl.name}
                                 onChange={(e) => handleImplementerChange(idx, 'name', e.target.value)}
                                 placeholder="Implementer Name"
-                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-[11px] font-bold"
+                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-xs font-bold"
                               />
                               <input 
                                 type="text"
@@ -1011,7 +1011,7 @@ export default function TazCommitteeFormPage() {
                                 value={impl.designation}
                                 onChange={(e) => handleImplementerChange(idx, 'designation', e.target.value)}
                                 placeholder="Designation"
-                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-[11px] font-semibold"
+                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-xs font-semibold"
                               />
                               <input 
                                 type="text"
@@ -1019,7 +1019,7 @@ export default function TazCommitteeFormPage() {
                                 value={impl.organization}
                                 onChange={(e) => handleImplementerChange(idx, 'organization', e.target.value)}
                                 placeholder="Organization"
-                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-[11px] font-semibold"
+                                className="w-full px-2 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-805 dark:text-slate-100 rounded-lg outline-none text-xs font-semibold"
                               />
                             </div>
 
@@ -1063,12 +1063,12 @@ export default function TazCommitteeFormPage() {
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-black text-slate-800 dark:text-slate-200 font-mono">Ref: {form.ref || 'N/A'}</span>
-                            <span className="text-[10px] text-slate-400">ID: #{form.id}</span>
+                            <span className="text-xs text-slate-400">ID: #{form.id}</span>
                           </div>
                           
                           <p className="text-xs font-bold text-indigo-650 dark:text-indigo-400">{form.title}</p>
                           
-                          <div className="text-[10px] text-slate-400 space-y-0.5 font-semibold">
+                          <div className="text-xs text-slate-400 space-y-0.5 font-semibold">
                             <div>📅 Date: {formatDateToDMY(form.formDate)}</div>
                             <div>👥 Team Size: {form.numTeamMembers}</div>
                             <div>👤 Requester: {form.requesterName}</div>
@@ -1107,7 +1107,7 @@ export default function TazCommitteeFormPage() {
                               } catch {}
                               showToast(`Loaded Request #${form.id} in live preview!`, 'success');
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold text-indigo-650 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 dark:hover:bg-indigo-950/20 rounded-lg cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-indigo-650 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 dark:hover:bg-indigo-950/20 rounded-lg cursor-pointer"
                             title="Load in Live Preview"
                           >
                             <Eye size={12} /> Live Preview

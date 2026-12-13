@@ -24,7 +24,7 @@ const AnalyticsCharts = dynamic(
   { 
     ssr: false,
     loading: () => (
-      <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+      <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-bold text-slate-400 dark:text-slate-400">গ্রাফিক্যাল চার্ট লোড হচ্ছে...</p>
@@ -414,7 +414,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট রিলিজ হওয়া বিল</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalReleasedBills.toString())} টি</p>
-                <p className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">সকল সেল ভিত্তিক চূড়ান্ত আদেশ</p>
+                <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold">সকল সেল ভিত্তিক চূড়ান্ত আদেশ</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-xs border border-blue-100 dark:border-blue-900/50 shrink-0">
                 📊
@@ -426,7 +426,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট ডিউটি সম্পন্ন</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalDutiesCompleted.toString())} টি</p>
-                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">লেট, হলিডে ও নাইট ডিউটি</p>
+                <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">লেট, হলিডে ও নাইট ডিউটি</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shadow-xs border border-indigo-100 dark:border-indigo-900/50 shrink-0">
                 ✅
@@ -438,7 +438,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট অনুমোদিত ভাতা খরচ</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">৳ {toBanglaDigits(totalOrgBudget.toLocaleString())}/-</p>
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">বাজেট ও ভাতা ব্যয় বিভাজন</p>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">বাজেট ও ভাতা ব্যয় বিভাজন</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold shadow-xs border border-emerald-100 dark:border-emerald-900/50 shrink-0">
                 ৳
@@ -473,7 +473,7 @@ export default function AnalyticsDashboardPage() {
               {currentUser?.role === 'ADMIN' && (
                 <>
                   <div className="flex items-center gap-1.5 animate-in fade-in">
-                    <label className="text-[10px] text-slate-400 font-bold uppercase font-sans">সেল</label>
+                    <label className="text-xs text-slate-400 font-bold uppercase font-sans">সেল</label>
                     <div className="relative">
                       <select
                         value={selectedCellId}
@@ -499,7 +499,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Duty Type Filter */}
               <div className="flex items-center gap-1.5 animate-in fade-in">
-                <label className="text-[10px] text-slate-450 font-bold uppercase dark:text-slate-400">ডিউটি ধরন</label>
+                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">ডিউটি ধরন</label>
                 <MultiSelect
                   options={DUTY_TYPE_OPTIONS}
                   selectedValues={selectedDutyTypes}
@@ -512,7 +512,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Month Filter */}
               <div className="flex items-center gap-1.5 animate-in fade-in">
-                <label className="text-[10px] text-slate-455 font-bold uppercase dark:text-slate-400">মাস</label>
+                <label className="text-xs text-slate-455 font-bold uppercase dark:text-slate-400">মাস</label>
                 <MultiSelect
                   options={monthsOptions}
                   selectedValues={selectedMonths}
@@ -525,7 +525,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Year Filter */}
               <div className="flex items-center gap-1.5">
-                <label className="text-[10px] text-slate-450 font-bold uppercase dark:text-slate-400">বছর</label>
+                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">বছর</label>
                 <select
                   value={selectedYear}
                   onChange={(e) => {
@@ -548,7 +548,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Bill Release Date Filter */}
               <div className="flex items-center gap-1.5">
-                <label className="text-[10px] text-slate-450 font-bold uppercase font-sans dark:text-slate-400">বিল ছাড়ার তারিখ</label>
+                <label className="text-xs text-slate-450 font-bold uppercase font-sans dark:text-slate-400">বিল ছাড়ার তারিখ</label>
                 <select
                   value={selectedReleaseDate}
                   onChange={(e) => setSelectedReleaseDate(e.target.value)}
@@ -578,7 +578,7 @@ export default function AnalyticsDashboardPage() {
                   <span>রিসেট</span>
                 </button>
               ) : (
-                <span className="text-[11px] text-slate-400 select-none hidden lg:inline font-sans">
+                <span className="text-xs text-slate-400 select-none hidden lg:inline font-sans">
                   ডিফল্ট ফিল্টার
                 </span>
               )}
@@ -590,7 +590,7 @@ export default function AnalyticsDashboardPage() {
 
       {/* 3. Main Data Content Area */}
       {error ? (
-        <div className="p-8 max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-red-100 dark:border-red-950/40 space-y-4 text-center mt-12">
+        <div className="p-8 max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-red-100 dark:border-red-950/40 space-y-4 text-center mt-12">
           <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-red-500 dark:text-red-400 rounded-full flex items-center justify-center mx-auto">
             <AlertCircle size={32} />
           </div>
@@ -600,7 +600,7 @@ export default function AnalyticsDashboardPage() {
       ) : (
         <div className="min-h-[400px] relative z-10">
           {loading ? (
-            <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm animate-pulse">
+            <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm animate-pulse">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
                 <p className="text-xs font-bold text-slate-400 dark:text-slate-400">ডাটা বিশ্লেষণ করা হচ্ছে...</p>

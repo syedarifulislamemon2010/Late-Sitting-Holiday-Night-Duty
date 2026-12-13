@@ -110,55 +110,84 @@ export default function Sidebar() {
     icon: React.ComponentType<{ size?: number; className?: string }>;
   }
 
-  const rawGroups: NavItem[][] = isEmployee ? [
-    [
-      { name: isEn ? 'My Portal' : 'আমার পোর্টাল', href: '/my-portal', icon: LayoutDashboard },
-      { name: isEn ? 'Analytics' : 'অ্যানালিটিক্স', href: '/analytics', icon: TrendingUp }
-    ]
+  interface NavGroup {
+    label: string;
+    items: NavItem[];
+  }
+
+  const rawGroups: NavGroup[] = isEmployee ? [
+    {
+      label: isEn ? 'Portal' : 'আমার পোর্টাল',
+      items: [
+        { name: isEn ? 'My Portal' : 'আমার পোর্টাল', href: '/my-portal', icon: LayoutDashboard },
+        { name: isEn ? 'Analytics' : 'অ্যানালিটিক্স', href: '/analytics', icon: TrendingUp }
+      ]
+    }
   ] : [
     // গ্রুপ ১: ড্যাশবোর্ড, অ্যানালিটিক্স, (অ্যাডমিন হলে সেলসমূহ), কর্মকর্তাবৃন্দ
-    [
-      { name: isEn ? 'Dashboard' : 'ড্যাশবোর্ড', href: '/dashboard', icon: LayoutDashboard },
-      { name: isEn ? 'Analytics' : 'অ্যানালিটিক্স', href: '/analytics', icon: TrendingUp },
-      ...(isAdmin ? [{ name: isEn ? 'Cells' : 'সেলসমূহ', href: '/cells', icon: Building2 }] : []),
-      { name: isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ', href: '/employees', icon: Users }
-    ],
+    {
+      label: isEn ? 'Overview' : 'মূল মেনু',
+      items: [
+        { name: isEn ? 'Dashboard' : 'ড্যাশবোর্ড', href: '/dashboard', icon: LayoutDashboard },
+        { name: isEn ? 'Analytics' : 'অ্যানালিটিক্স', href: '/analytics', icon: TrendingUp },
+        ...(isAdmin ? [{ name: isEn ? 'Cells' : 'সেলসমূহ', href: '/cells', icon: Building2 }] : []),
+        { name: isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ', href: '/employees', icon: Users }
+      ]
+    },
     // গ্রুপ ২: ছুটির আবেদন
-    [
-      { name: isEn ? 'Leave Application' : 'ছুটির আবেদন', href: '/leave', icon: CalendarCheck }
-    ],
+    {
+      label: isEn ? 'Leave' : 'ছুটি ব্যবস্থাপনা',
+      items: [
+        { name: isEn ? 'Leave Application' : 'ছুটির আবেদন', href: '/leave', icon: CalendarCheck }
+      ]
+    },
     // গ্রুপ ৩: লেট হলি নাইট অর্ডার, বিল প্রস্তুতকরণ
-    [
-      { name: isEn ? 'Duty Orders & Roster' : 'লেট হলি নাইট অর্ডার', href: '/roster', icon: CalendarRange },
-      { name: isEn ? 'Bill Preparation' : 'বিল প্রস্তুতকরণ', href: '/billing', icon: Receipt }
-    ],
+    {
+      label: isEn ? 'Duty & Billing' : 'ডিউটি ও বিলিং',
+      items: [
+        { name: isEn ? 'Duty Orders & Roster' : 'লেট হলি নাইট অর্ডার', href: '/roster', icon: CalendarRange },
+        { name: isEn ? 'Bill Preparation' : 'বিল প্রস্তুতকরণ', href: '/billing', icon: Receipt }
+      ]
+    },
     // গ্রুপ ৪: লাঞ্চ বিল শিট
-    [
-      { name: isEn ? 'Lunch Bill Sheet' : 'লাঞ্চ বিল শিট', href: '/lunch-bill', icon: Utensils },
-      ...(showClosingBill ? [{ name: isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট', href: '/closing-bill', icon: CalendarCheck }] : [])
-    ],
+    {
+      label: isEn ? 'Allowance Sheets' : 'বিল শিট',
+      items: [
+        { name: isEn ? 'Lunch Bill Sheet' : 'লাঞ্চ বিল শিট', href: '/lunch-bill', icon: Utensils },
+        ...(showClosingBill ? [{ name: isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট', href: '/closing-bill', icon: CalendarCheck }] : [])
+      ]
+    },
     // গ্রুপ ৫: হার্ডওয়্যার রিকুইজিশন, TAZ কমিটি ফরম
-    [
-      { name: isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন', href: '/hardware-requisition', icon: HardDrive },
-      { name: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', href: '/taz-committee-form', icon: FileCheck }
-    ],
+    {
+      label: isEn ? 'Forms & Requisition' : 'ফরম ও রিকুইজিশন',
+      items: [
+        { name: isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন', href: '/hardware-requisition', icon: HardDrive },
+        { name: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', href: '/taz-committee-form', icon: FileCheck }
+      ]
+    },
     // গ্রুপ ৬: নথিপত্র আর্কাইভ, রিসাইকেল বিন, সাহায্য ও নির্দেশিকা
-    [
-      { name: isEn ? 'Documents Archive' : 'নথিপত্র আর্কাইভ', href: '/documents', icon: FileText },
-      { name: isEn ? 'Recycle Bin' : 'রিসাইকেল বিন', href: '/trash', icon: Trash2 },
-      { name: isEn ? 'Help & Guide' : 'সাহায্য ও নির্দেশিকা', href: '/help', icon: HelpCircle }
-    ],
+    {
+      label: isEn ? 'Archive & Help' : 'আর্কাইভ ও সহায়তা',
+      items: [
+        { name: isEn ? 'Documents Archive' : 'নথিপত্র আর্কাইভ', href: '/documents', icon: FileText },
+        { name: isEn ? 'Recycle Bin' : 'রিসাইকেল বিন', href: '/trash', icon: Trash2 },
+        { name: isEn ? 'Help & Guide' : 'সাহায্য ও নির্দেশিকা', href: '/help', icon: HelpCircle }
+      ]
+    },
     // গ্রুপ ৭: অ্যাডমিন স্পেসিফিক (যদি অ্যাডমিন হন)
     ...(isAdmin ? [
-      [
-        { name: isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল', href: '/executive', icon: Users },
-        { name: isEn ? 'Audit Log' : 'অডিট লগ', href: '/audit', icon: ClipboardList },
-        { name: isEn ? 'Backup & Restore' : 'ব্যাকআপ ও পুনরুদ্ধার', href: '/backup', icon: Database }
-      ]
+      {
+        label: isEn ? 'Administration' : 'অ্যাডমিনিস্ট্রেশন',
+        items: [
+          { name: isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল', href: '/executive', icon: Users },
+          { name: isEn ? 'Audit Log' : 'অডিট লগ', href: '/audit', icon: ClipboardList },
+          { name: isEn ? 'Backup & Restore' : 'ব্যাকআপ ও পুনরুদ্ধার', href: '/backup', icon: Database }
+        ]
+      }
     ] : [])
   ];
 
-  const menuGroups = rawGroups.filter(group => group.length > 0);
+  const menuGroups = rawGroups.filter(group => group.items.length > 0);
 
   return (
     <>
@@ -183,7 +212,7 @@ export default function Sidebar() {
             </span>
             <span
               style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
-              className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[13.5px] leading-tight truncate"
+              className="font-extrabold text-primary text-[13.5px] leading-tight truncate"
             >
               JB Automation Portal
             </span>
@@ -277,7 +306,7 @@ export default function Sidebar() {
                       <span className="font-black text-slate-900 dark:text-slate-50 text-[17px] sm:text-[18px] tracking-tight font-sans">
                         জনতা ব্যাংক পিএলসি.
                       </span>
-                      <span className="text-[11px] font-extrabold text-[#00A2E8] dark:text-[#38BDF8] uppercase tracking-wider mt-0.5 font-sans">
+                      <span className="text-xs font-extrabold text-accent uppercase tracking-wider mt-0.5 font-sans">
                         JANATA BANK PLC
                       </span>
                     </div>
@@ -287,7 +316,7 @@ export default function Sidebar() {
                   <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/50 text-left">
                     <div
                       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
-                      className="font-extrabold text-[#0B5E9E] dark:text-sky-400 text-[17.5px] sm:text-[18.5px] leading-tight tracking-tight whitespace-nowrap"
+                      className="font-extrabold text-primary text-[17.5px] sm:text-[18.5px] leading-tight tracking-tight whitespace-nowrap"
                     >
                       JB Automation Portal
                     </div>
@@ -308,12 +337,12 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Sidebar Navigation Links (No category titles, clean group dividers) */}
+        {/* Sidebar Navigation Links (Clean dividers + category titles when expanded) */}
         <nav 
           role="navigation" 
           aria-label="Main navigation" 
           onScroll={() => setHoveredItem(null)}
-          className={`flex-1 py-3 overflow-y-auto no-scrollbar space-y-1 ${
+          className={`flex-1 py-3 overflow-y-auto no-scrollbar space-y-1.5 ${
           isMounted && isCollapsed ? 'px-2' : 'px-3'
         }`}>
           {menuGroups.map((group, groupIdx) => (
@@ -322,9 +351,16 @@ export default function Sidebar() {
               {groupIdx > 0 && (
                 <div className="my-2 mx-2 border-t border-slate-200/60 dark:border-slate-800/60" />
               )}
+
+              {/* Category label visible when expanded */}
+              {(!isMounted || !isCollapsed) && (
+                <div className="px-3 pt-1 pb-0.5 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 select-none">
+                  {group.label}
+                </div>
+              )}
               
               <div className="space-y-0.5" role="group" aria-expanded={!isCollapsed}>
-                {group.map((item) => {
+                {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
                   return (
@@ -411,7 +447,7 @@ export default function Sidebar() {
       {/* Styled Unsaved Changes Warning Modal */}
       {showWarningModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-5 text-center transform scale-100 transition-all font-sans">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-5 text-center transform scale-100 transition-all font-sans">
             <div className="mx-auto w-14 h-14 bg-amber-500/10 text-amber-600 rounded-2xl flex items-center justify-center">
               <AlertCircle size={28} />
             </div>

@@ -82,7 +82,7 @@ export default function EmployeeSelectCard({
               {formattedName}
             </h4>
             {employee.cell?.name && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0 inline-flex items-center">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0 inline-flex items-center">
                 {employee.cell.name}
               </span>
             )}

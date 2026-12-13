@@ -32,7 +32,7 @@ export default function EmployeeAdvancedFilters({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 p-4 border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-slate-50/60 dark:bg-slate-900/30 animate-in fade-in">
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী (Designation)</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী (Designation)</label>
         <select
           value={filterDesignation}
           onChange={(e) => setFilterDesignation(e.target.value)}
@@ -48,7 +48,7 @@ export default function EmployeeAdvancedFilters({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোবাইল নম্বর (Phone)</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোবাইল নম্বর (Phone)</label>
         <select
           value={filterPhoneStatus}
           onChange={(e) => setFilterPhoneStatus(e.target.value)}
@@ -61,7 +61,7 @@ export default function EmployeeAdvancedFilters({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ব্যাংক আইডি (Bank ID)</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ব্যাংক আইডি (Bank ID)</label>
         <select
           value={filterBankIdStatus}
           onChange={(e) => setFilterBankIdStatus(e.target.value)}
@@ -74,7 +74,7 @@ export default function EmployeeAdvancedFilters({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথি নম্বর (File No)</label>
+        <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথি নম্বর (File No)</label>
         <select
           value={filterFileNoStatus}
           onChange={(e) => setFilterFileNoStatus(e.target.value)}

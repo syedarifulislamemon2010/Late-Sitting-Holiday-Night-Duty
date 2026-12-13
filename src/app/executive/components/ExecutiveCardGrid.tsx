@@ -78,13 +78,13 @@ export function ExecutiveCardGrid({
                     {exec.designation}
                   </p>
                 </div>
-                <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold font-sans ${badgeClass} shrink-0`}>
+                <span className={`px-2.5 py-1 rounded-lg text-xs font-bold font-sans ${badgeClass} shrink-0`}>
                   Executive
                 </span>
               </div>
 
               {(exec.bankId || exec.fileNo) && (
-                <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                   {exec.bankId && (
                     <div className="flex items-center gap-1">
                       <span className="font-bold">আইডি: {exec.bankId}</span>

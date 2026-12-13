@@ -219,7 +219,7 @@ export default function AnalyticsCharts({
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-sans">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-[#0f75b8]" />
                     <span>১ম স্থান</span>
@@ -312,7 +312,7 @@ export default function AnalyticsCharts({
                           <span className="font-sans font-bold text-slate-800 dark:text-slate-200">
                             ৳{toBanglaDigits(item.totalAllowance.toLocaleString())}
                           </span>
-                          <span className="text-[10px] text-slate-400 ml-1 font-mono">
+                          <span className="text-xs text-slate-400 ml-1 font-mono">
                             ({toBanglaDigits(pct)}%)
                           </span>
                         </div>
@@ -421,7 +421,7 @@ export default function AnalyticsCharts({
                       <FileText size={20} />
                     </div>
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                         {formatOrderDate(d.orderDate)}
                       </p>
                       <p className="app-amount-text text-base font-black text-slate-800 dark:text-slate-100">
@@ -431,7 +431,7 @@ export default function AnalyticsCharts({
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium flex items-center gap-1">
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium flex items-center gap-1">
                 <Info size={13} className="shrink-0" />
                 <span>আরও তারিখের বিল যোগ হলে বিস্তারিত বার-চার্ট ট্রেন্ড দেখা যাবে।</span>
               </p>
@@ -492,7 +492,7 @@ export default function AnalyticsCharts({
                   <div key={emp.employeeName} className="space-y-1.5 pb-2 border-b border-slate-100/70 dark:border-slate-800/60 last:border-0">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-5 h-5 flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold rounded-full shrink-0">
+                        <span className="w-5 h-5 flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-full shrink-0">
                           {toBanglaDigits((idx + 1).toString())}
                         </span>
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">

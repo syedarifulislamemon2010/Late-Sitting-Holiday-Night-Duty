@@ -96,7 +96,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
         tabIndex={-1}
-        className={`bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl w-full shadow-2xl overflow-hidden flex flex-col transform transition-all animate-in scale-95 duration-slow ease-premium ${sizeStyles[size]} ${className}`}
+        className={`bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl w-full shadow-2xl overflow-hidden flex flex-col transform transition-all animate-in scale-95 duration-slow ease-premium ${sizeStyles[size]} ${className}`}
         style={{
           maxHeight: '90vh',
         }}

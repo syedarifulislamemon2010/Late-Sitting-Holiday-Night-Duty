@@ -106,7 +106,7 @@ export default function DocumentsHeader({
             >
               <UploadCloud size={14} />
               <span>পিডিএফ ড্রাইভ</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 {toBanglaDigits(filesCount)}
               </span>
             </button>
@@ -122,7 +122,7 @@ export default function DocumentsHeader({
           >
             <FileText size={14} />
             <span>অন্যান্য নথিপত্র</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               {toBanglaDigits(manualDocsCount)}
             </span>
           </button>
@@ -137,7 +137,7 @@ export default function DocumentsHeader({
           >
             <FileText size={14} />
             <span>অফিস আদেশ খতিয়ান</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               {toBanglaDigits(officeOrdersCount)}
             </span>
           </button>
@@ -152,7 +152,7 @@ export default function DocumentsHeader({
           >
             <Receipt size={14} />
             <span>বিল মেমো খতিয়ান</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               {toBanglaDigits(billsCount)}
             </span>
           </button>

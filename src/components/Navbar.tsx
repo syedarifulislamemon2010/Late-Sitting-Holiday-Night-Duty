@@ -134,7 +134,7 @@ export default function Navbar() {
     const cleanPath = pathname.replace(/^\//, '').split('/')[0];
     if (pathname === '/' || cleanPath === 'dashboard' || cleanPath === '') {
       return (
-        <Link href="/dashboard" className="text-slate-800 dark:text-slate-200 font-bold text-sm sm:text-base hover:text-[#0b5e9e] dark:hover:text-sky-400 transition-colors" style={{ letterSpacing: 'normal' }}>
+        <Link href="/dashboard" className="text-slate-800 dark:text-slate-200 font-bold text-sm sm:text-base hover:text-primary transition-colors" style={{ letterSpacing: 'normal' }}>
           ড্যাশবোর্ড
         </Link>
       );
@@ -177,7 +177,7 @@ export default function Navbar() {
       <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 select-none min-w-0 truncate">
         <Link 
           href={sectionUrls[item.section] || '#'} 
-          className="hidden sm:inline hover:text-[#0b5e9e] dark:hover:text-sky-400 transition-colors shrink-0" 
+          className="hidden sm:inline hover:text-primary transition-colors shrink-0" 
           style={{ letterSpacing: 'normal' }}
         >
           {item.section}
@@ -185,7 +185,7 @@ export default function Navbar() {
         <span className="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
         <Link 
           href={pathname} 
-          className="text-slate-800 dark:text-slate-200 font-bold hover:text-[#0b5e9e] dark:hover:text-sky-400 transition-colors truncate" 
+          className="text-slate-800 dark:text-slate-200 font-bold hover:text-primary transition-colors truncate" 
           style={{ letterSpacing: 'normal' }}
         >
           {item.title}
@@ -221,9 +221,9 @@ export default function Navbar() {
         >
           <div className="flex items-center gap-2">
             <Search size={14} className="text-slate-400 dark:text-slate-500" />
-            <span className="font-semibold text-[11px] text-slate-550 dark:text-slate-400">সার্চ করুন...</span>
+            <span className="font-semibold text-xs text-slate-550 dark:text-slate-400">সার্চ করুন...</span>
           </div>
-          <span className="px-1.5 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md font-sans text-[9px] font-bold shadow-xs">Ctrl + K</span>
+          <span className="px-1.5 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md font-sans text-xs font-bold shadow-xs">Ctrl + K</span>
         </button>
       </div>
 
@@ -236,7 +236,7 @@ export default function Navbar() {
           title={lang === 'bn' ? "Switch to English" : "বাংলায় সুইচ করুন"}
         >
           <Languages size={14} className="text-indigo-600 dark:text-indigo-400" />
-          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider">{lang === 'bn' ? 'BN' : 'EN'}</span>
+          <span className="font-mono text-xs uppercase tracking-wider">{lang === 'bn' ? 'BN' : 'EN'}</span>
         </button>
 
         {/* Notification Center Bell Component */}
@@ -276,9 +276,9 @@ export default function Navbar() {
                 <div className="leading-tight flex-1 min-w-0">
                   <h4 className="font-extrabold text-slate-900 dark:text-slate-50 text-sm whitespace-normal break-words">{userDisplayName}</h4>
                   {secondaryDisplayName && (
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">{secondaryDisplayName}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">{secondaryDisplayName}</p>
                   )}
-                  <p className="text-[10px] text-slate-400 font-semibold truncate mt-0.5">
+                  <p className="text-xs text-slate-400 font-semibold truncate mt-0.5">
                     {currentUser?.role === 'ADMIN' ? 'সিস্টেম অ্যাডমিনিস্ট্রেটর' : 'ডিপার্টমেন্টাল ইউজার'}
                   </p>
                 </div>

@@ -264,7 +264,7 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-indigo-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">চলতি মাসের ডিউটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">চলতি মাসের ডিউটি</p>
               <p className="app-metric-hero text-indigo-600 dark:text-indigo-400 mt-1">
                 {toBanglaDigits(currentMonthCount)} টি
               </p>
@@ -274,7 +274,7 @@ export default function MyDutySummaryCard() {
             </span>
           </div>
           
-          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 text-[11px] font-semibold">
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs font-semibold">
             <span className="px-2 py-0.5 bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-400 rounded-md border border-indigo-100/40 dark:border-indigo-900/30">
               লেট সিটিং: {toBanglaDigits(staticLateSittingCount)}
             </span>
@@ -291,7 +291,7 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-amber-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অমীমাংসিত (অ-বিল্ড) ডিউটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অমীমাংসিত (অ-বিল্ড) ডিউটি</p>
               <p className="app-metric-hero text-amber-600 dark:text-amber-400 mt-1">
                 {toBanglaDigits(pendingCount)} টি
               </p>
@@ -301,7 +301,7 @@ export default function MyDutySummaryCard() {
             </span>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1">
               <Banknote size={13} className="text-emerald-500" />
               <span>প্রাক্কলিত ভাতা:</span>
@@ -316,7 +316,7 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-rose-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-[11px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অবশিষ্ট নৈমিত্তিক ছুটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অবশিষ্ট নৈমিত্তিক ছুটি</p>
               <p className="app-metric-hero text-rose-600 dark:text-rose-455 mt-1">
                 {toBanglaDigits(remainingLeave)} দিন
               </p>
@@ -326,7 +326,7 @@ export default function MyDutySummaryCard() {
             </span>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 text-[10px] text-slate-400 dark:text-slate-400 font-semibold leading-normal">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs text-slate-400 dark:text-slate-400 font-semibold leading-normal">
             * স্টেশন ত্যাগ ও ঘটনোত্তর আবেদন এই ছুটির হিসাবের অন্তর্ভুক্ত।
           </div>
         </div>
@@ -346,7 +346,7 @@ export default function MyDutySummaryCard() {
 
           {/* Dynamic Segmented Filter Controls */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/50 dark:border-slate-700/50 text-[11px] font-bold font-sans">
+            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/50 dark:border-slate-700/50 text-xs font-bold font-sans">
               <button
                 type="button"
                 onClick={() => setFilterType('all')}
@@ -400,7 +400,7 @@ export default function MyDutySummaryCard() {
                       ? getBanglaMonthLabel(selectedMonths[0])
                       : `${toBanglaDigits(selectedMonths.length)}টি মাস নির্বাচিত`}
                   </span>
-                  <span className="text-[10px] text-slate-400">▼</span>
+                  <span className="text-xs text-slate-400">▼</span>
                 </button>
 
                 {isDropdownOpen && (
@@ -410,7 +410,7 @@ export default function MyDutySummaryCard() {
                       onClick={() => setIsDropdownOpen(false)}
                     />
                     <div className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-20 p-2.5 flex flex-col gap-1 max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-150">
-                      <div className="flex items-center justify-between px-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-700 text-[10px] font-bold text-slate-400">
+                      <div className="flex items-center justify-between px-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-400">
                         <span>মাস নির্বাচন করুন</span>
                         <button
                           type="button"
@@ -470,7 +470,7 @@ export default function MyDutySummaryCard() {
         {filterType === 'latest_bill' && latestBillDate && (
           <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100/40 dark:border-indigo-900/30 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans animate-fade-in">
             <span>স্মারক রেফারেন্সসমূহ: <span className="font-mono text-indigo-850 dark:text-indigo-300 font-black break-all">{latestBillRefs.join(', ')}</span></span>
-            <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/50 px-2.5 py-0.5 rounded-full font-bold shrink-0">লেটেস্ট বিলের বিবরণী ({toBanglaDigits(latestBillDate)})</span>
+            <span className="text-xs bg-indigo-100 dark:bg-indigo-900/50 px-2.5 py-0.5 rounded-full font-bold shrink-0">লেটেস্ট বিলের বিবরণী ({toBanglaDigits(latestBillDate)})</span>
           </div>
         )}
 

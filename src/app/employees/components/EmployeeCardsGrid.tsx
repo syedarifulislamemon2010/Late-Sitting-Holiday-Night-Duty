@@ -96,10 +96,10 @@ export default function EmployeeCardsGrid({
               </div>
               <div>
                 <h3 className="font-extrabold text-rose-800 dark:text-rose-300 text-sm tracking-wide">নির্বাহী প্যানেল (ডিজিএম ও এজিএম)</h3>
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold mt-0.5">অনলাইন ব্যাংকিং ডিপার্টমেন্টের উপ-মহাব্যবস্থাপক ও সহকারী মহাব্যবস্থাপকগণ।</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-bold mt-0.5">অনলাইন ব্যাংকিং ডিপার্টমেন্টের উপ-মহাব্যবস্থাপক ও সহকারী মহাব্যবস্থাপকগণ।</p>
               </div>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-sans bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40">
               {toBanglaDigits(sortedFilteredExecutives.length)} জন নির্বাহী কর্মকর্তা
             </span>
           </div>
@@ -157,19 +157,19 @@ export default function EmployeeCardsGrid({
                     <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                       <div className="flex items-center gap-1 min-w-0" title="ব্যাংক আইডি">
                         <Hash size={12} className="text-slate-400 shrink-0" />
-                        <span className="text-[11px] font-bold text-slate-400 shrink-0">ব্যাংক আইডি:</span>
+                        <span className="text-xs font-bold text-slate-400 shrink-0">ব্যাংক আইডি:</span>
                         <strong className="tabular-nums truncate min-w-0">{exec.bankId || '-'}</strong>
                       </div>
                       <div className="flex items-center gap-1 min-w-0" title="ব্যক্তিগত নথি নং">
                         <CreditCard size={12} className="text-slate-400 shrink-0" />
-                        <span className="text-[11px] font-bold text-slate-400 shrink-0">ব্যক্তিগত নথি:</span>
+                        <span className="text-xs font-bold text-slate-400 shrink-0">ব্যক্তিগত নথি:</span>
                         <strong className="font-mono truncate min-w-0">{exec.fileNo || '-'}</strong>
                       </div>
                     </div>
 
                     <div className="mt-2 text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-dashed border-slate-100 dark:border-slate-800/80 flex items-center gap-1 min-w-0">
                       <Phone size={12} className="text-slate-400 shrink-0" />
-                      <span className="text-[11px] font-bold text-slate-400 shrink-0">মোবাইল নম্বর:</span>
+                      <span className="text-xs font-bold text-slate-400 shrink-0">মোবাইল নম্বর:</span>
                       <strong className="font-sans tabular-nums truncate min-w-0">{exec.phone ? toBanglaDigits(exec.phone) : 'প্রদান করা হয়নি'}</strong>
                     </div>
                   </div>
@@ -256,15 +256,15 @@ export default function EmployeeCardsGrid({
                                   {isEn && emp.nameEn ? emp.nameEn : emp.name}
                                 </h3>
                                 {emp.dutyType === 'INCHARGE' ? (
-                                  <span className="px-2 py-0.5 bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-800 text-[9px] font-extrabold rounded-md shrink-0">
+                                  <span className="px-2 py-0.5 bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-800 text-xs font-extrabold rounded-md shrink-0">
                                     {isEn ? 'Cell Incharge' : 'সেল ইনচার্জ'}
                                   </span>
                                 ) : emp.dutyType === 'ADDITIONAL' ? (
-                                  <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-[9px] font-extrabold rounded-md shrink-0">
+                                  <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-extrabold rounded-md shrink-0">
                                     {isEn ? 'Additional Duty' : 'অতিরিক্ত দায়িত্ব'}
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[9px] font-extrabold rounded-md shrink-0">
+                                  <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold rounded-md shrink-0">
                                     {isEn ? 'Primary Duty' : 'মূল দায়িত্ব'}
                                   </span>
                                 )}
@@ -289,7 +289,7 @@ export default function EmployeeCardsGrid({
                           <div className="grid grid-cols-2 gap-2">
                             <div className="flex items-center gap-1 min-w-0" title="ব্যাংক আইডি">
                               <Hash size={12} className="text-slate-400 shrink-0" />
-                              <span className="text-[11px] font-bold text-slate-400 shrink-0">ব্যাংক আইডি:</span>
+                              <span className="text-xs font-bold text-slate-400 shrink-0">ব্যাংক আইডি:</span>
                               <div className="min-w-0 flex-1 truncate">
                                 <InlineEdit
                                   value={emp.bankId || ''}
@@ -303,7 +303,7 @@ export default function EmployeeCardsGrid({
 
                             <div className="flex items-center gap-1 min-w-0" title="ব্যক্তিগত নথি নং">
                               <CreditCard size={12} className="text-slate-400 shrink-0" />
-                              <span className="text-[11px] font-bold text-slate-400 shrink-0">নথি নং:</span>
+                              <span className="text-xs font-bold text-slate-400 shrink-0">নথি নং:</span>
                               <div className="min-w-0 flex-1 truncate">
                                 <InlineEdit
                                   value={emp.fileNo || ''}
@@ -318,7 +318,7 @@ export default function EmployeeCardsGrid({
 
                           <div className="flex items-center gap-1 min-w-0 pt-1 border-t border-dashed border-slate-100 dark:border-slate-800/60 overflow-hidden" title="মোবাইল নম্বর">
                             <Phone size={12} className="text-slate-400 shrink-0" />
-                            <span className="text-[11px] font-bold text-slate-400 shrink-0">মোবাইল নম্বর:</span>
+                            <span className="text-xs font-bold text-slate-400 shrink-0">মোবাইল নম্বর:</span>
                             <div className="min-w-0 flex-1 truncate">
                               <InlineEdit
                                 value={emp.mobile || ''}

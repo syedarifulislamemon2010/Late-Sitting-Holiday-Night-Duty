@@ -336,7 +336,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         {/* Centered Main Login Layout (Stable, always visible, zero jitter, zero scroll) */}
         <div className="flex-1 flex items-center justify-center w-full z-10 py-1 min-h-0 px-4">
           <div 
-            className="login-box w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_20px_50px_rgba(21,101,192,0.14)] border border-white/80 dark:border-slate-800 px-6 py-4 sm:px-7 sm:py-5 space-y-3 animate-fade-in"
+            className="login-box w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_rgba(21,101,192,0.14)] border border-white/80 dark:border-slate-800 px-6 py-4 sm:px-7 sm:py-5 space-y-3 animate-fade-in"
             style={{ maxWidth: '468px', width: '100%', margin: '0 auto' }}
           >
             
@@ -364,21 +364,21 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             <div className="text-center space-y-2.5">
               <h2
                 style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
-                className="text-[24px] sm:text-[28px] font-extrabold text-[#0B5E9E] dark:text-sky-400 tracking-tight leading-tight"
+                className="text-[24px] sm:text-[28px] font-extrabold text-primary tracking-tight leading-tight"
               >
                 JB Automation Portal
               </h2>
 
               <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-                <span className="px-2 py-0.5 bg-[#0b5e9e]/10 dark:bg-sky-950/50 text-[#0b5e9e] dark:text-sky-300 text-[10px] font-extrabold rounded-full border border-[#0b5e9e]/20 dark:border-sky-700/50">Automatic Order &amp; Bill Generator</span>
-                <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold rounded-full border border-indigo-100 dark:border-indigo-800">Late Sitting</span>
-                <span className="px-2 py-0.5 bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 text-[10px] font-bold rounded-full border border-sky-100 dark:border-sky-800">Holiday</span>
-                <span className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-full border border-emerald-100 dark:border-emerald-800">Night Duty</span>
-                <span className="px-2 py-0.5 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 text-[10px] font-bold rounded-full border border-purple-100 dark:border-purple-800">Leave Application</span>
-                <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold rounded-full border border-amber-100 dark:border-amber-800">Lunch Bill</span>
-                <span className="px-2 py-0.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-full border border-rose-100 dark:border-rose-800">Closing Bill</span>
-                <span className="px-2 py-0.5 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-[10px] font-bold rounded-full border border-teal-100 dark:border-teal-800">TAZ Committee Form</span>
-                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold rounded-full border border-slate-200 dark:border-slate-700">Hardware Requisition</span>
+                <span className="px-2 py-0.5 bg-primary/10 dark:bg-primary/20 text-primary dark:text-sky-300 text-xs font-extrabold rounded-full border border-primary/20 dark:border-primary/40">Automatic Order &amp; Bill Generator</span>
+                <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold rounded-full border border-indigo-100 dark:border-indigo-800">Late Sitting</span>
+                <span className="px-2 py-0.5 bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 text-xs font-bold rounded-full border border-sky-100 dark:border-sky-800">Holiday</span>
+                <span className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-bold rounded-full border border-emerald-100 dark:border-emerald-800">Night Duty</span>
+                <span className="px-2 py-0.5 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 text-xs font-bold rounded-full border border-purple-100 dark:border-purple-800">Leave Application</span>
+                <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-full border border-amber-100 dark:border-amber-800">Lunch Bill</span>
+                <span className="px-2 py-0.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-full border border-rose-100 dark:border-rose-800">Closing Bill</span>
+                <span className="px-2 py-0.5 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 text-xs font-bold rounded-full border border-teal-100 dark:border-teal-800">TAZ Committee Form</span>
+                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-full border border-slate-200 dark:border-slate-700">Hardware Requisition</span>
               </div>
             </div>
 
@@ -402,9 +402,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Bank ID Input */}
                 <div className="space-y-1 text-left group">
-                  <label htmlFor="username-input" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">ব্যাংক আইডি</label>
+                  <label htmlFor="username-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">ব্যাংক আইডি</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <User size={15} />
                     </span>
                     <input 
@@ -413,7 +413,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="যেমন: 026799"
-                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all"
+                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all"
                       required
                     />
                   </div>
@@ -421,9 +421,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Password Input */}
                 <div className="space-y-1 text-left relative font-sans group">
-                  <label htmlFor="password-input" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">পাসওয়ার্ড</label>
+                  <label htmlFor="password-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">পাসওয়ার্ড</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <KeyRound size={15} />
                     </span>
                     <input 
@@ -432,13 +432,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
+                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1565C0] focus:outline-none focus:text-[#1565C0] focus:ring-2 focus:ring-blue-200 rounded-lg p-1 transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary focus:outline-none focus:text-primary focus:ring-2 focus:ring-blue-200 rounded-lg p-1 transition-colors cursor-pointer"
                       aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"}
                     >
                       {showPassword ? (
@@ -454,7 +454,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-[#1565C0] via-[#0D47A1] to-[#0A2F6C] hover:from-[#0D47A1] hover:to-[#1565C0] focus:outline-none focus:ring-4 focus:ring-blue-100 text-white font-bold text-sm tracking-wide rounded-xl transition-all shadow-md shadow-blue-700/10 hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 focus:outline-none focus:ring-4 focus:ring-blue-100 text-white font-bold text-sm tracking-wide rounded-xl transition-all shadow-md shadow-blue-700/10 hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -476,7 +476,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       setResetSuccess('');
                       setAuthView('FORGOT_PASSWORD_INPUT');
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1565C0] dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 transition-colors cursor-pointer hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary-800 dark:hover:text-sky-300 transition-colors cursor-pointer hover:underline"
                   >
                     পাসওয়ার্ড ভুলে গেছেন?
                   </button>
@@ -490,8 +490,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             {authView === 'FORGOT_PASSWORD_INPUT' && (
               <form onSubmit={handleSendOtp} className="space-y-3 pt-0.5 animate-fade-in">
                 <div className="p-2.5 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/40 rounded-xl text-left space-y-0.5">
-                  <h3 className="text-xs font-black text-[#1565C0] dark:text-sky-400">পাসওয়ার্ড রিসেট (ধাপ ১/২)</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+                  <h3 className="text-xs font-black text-primary">পাসওয়ার্ড রিসেট (ধাপ ১/২)</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                     আপনার ব্যাংক আইডি ও পোর্টালে নিবন্ধিত মোবাইল নম্বর দিন। নম্বরে ৬-ডিজিটের ওটিপি কোড পাঠানো হবে।
                   </p>
                 </div>
@@ -505,9 +505,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Bank ID Input */}
                 <div className="space-y-1 text-left group">
-                  <label htmlFor="reset-bankid" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">ব্যাংক আইডি</label>
+                  <label htmlFor="reset-bankid" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">ব্যাংক আইডি</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <User size={15} />
                     </span>
                     <input 
@@ -516,7 +516,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={resetBankId}
                       onChange={(e) => setResetBankId(e.target.value)}
                       placeholder="যেমন: 026795"
-                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all"
+                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all"
                       required
                     />
                   </div>
@@ -524,9 +524,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Mobile Number Input */}
                 <div className="space-y-1 text-left group">
-                  <label htmlFor="reset-mobile" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নিবন্ধিত মোবাইল নম্বর</label>
+                  <label htmlFor="reset-mobile" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নিবন্ধিত মোবাইল নম্বর</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <Phone size={15} />
                     </span>
                     <input 
@@ -535,7 +535,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={resetMobile}
                       onChange={(e) => setResetMobile(e.target.value)}
                       placeholder="যেমন: 01674057529"
-                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
+                      className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
                       required
                     />
                   </div>
@@ -545,7 +545,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 <button 
                   type="submit" 
                   disabled={resetLoading}
-                  className="w-full py-2.5 bg-gradient-to-r from-[#1565C0] via-[#0D47A1] to-[#0A2F6C] hover:from-[#0D47A1] hover:to-[#1565C0] text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-blue-700/10 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                  className="w-full py-2.5 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-blue-700/10 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-50"
                 >
                   {resetLoading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -566,7 +566,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       setResetError('');
                       setResetSuccess('');
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-[#1565C0] dark:hover:text-sky-400 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors cursor-pointer"
                   >
                     <ArrowLeft size={14} />
                     লগইন পেজে ফিরে যান
@@ -582,7 +582,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
               <form onSubmit={handleVerifyOtpAndReset} className="space-y-3 pt-0.5 animate-fade-in">
                 <div className="p-2.5 bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 rounded-xl text-left space-y-0.5">
                   <h3 className="text-xs font-black text-emerald-800 dark:text-emerald-300">নতুন পাসওয়ার্ড সেট করুন (ধাপ ২/২)</h3>
-                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium leading-relaxed">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium leading-relaxed">
                     আপনার মোবাইলে ({resetMobile.slice(0, 3)}****{resetMobile.slice(-4)}) পাঠানো ৬-ডিজিটের ওটিপি দিন।
                   </p>
                 </div>
@@ -603,8 +603,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 {/* 6-Digit OTP Input */}
                 <div className="space-y-1 text-left group">
                   <div className="flex justify-between items-center px-1">
-                    <label htmlFor="reset-otp" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">৬-ডিজিটের ওটিপি</label>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
+                    <label htmlFor="reset-otp" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">৬-ডিজিটের ওটিপি</label>
+                    <span className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
                       <Clock size={11} />
                       মেয়াদ ৫ মিনিট
                     </span>
@@ -616,7 +616,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     value={resetOtp}
                     onChange={(e) => setResetOtp(e.target.value)}
                     placeholder="123456"
-                    className="w-full text-center tracking-[0.4em] py-2 border-2 border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 rounded-xl text-base font-black outline-none transition-all font-mono"
+                    className="w-full text-center tracking-[0.4em] py-2 border-2 border-indigo-200 dark:border-indigo-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 rounded-xl text-base font-black outline-none transition-all font-mono"
                     required
                     autoFocus
                   />
@@ -624,9 +624,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* New Password Input */}
                 <div className="space-y-1 text-left relative font-sans group">
-                  <label htmlFor="reset-new-password" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নতুন পাসওয়ার্ড</label>
+                  <label htmlFor="reset-new-password" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নতুন পাসওয়ার্ড</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <KeyRound size={15} />
                     </span>
                     <input 
@@ -635,13 +635,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={resetNewPassword}
                       onChange={(e) => setResetNewPassword(e.target.value)}
                       placeholder="কমপক্ষে ৬ অক্ষর"
-                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
+                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetNewPassword(!showResetNewPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1565C0] p-1 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary p-1 cursor-pointer"
                     >
                       {showResetNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -650,9 +650,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Confirm Password Input */}
                 <div className="space-y-1 text-left relative font-sans group">
-                  <label htmlFor="reset-confirm-password" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+                  <label htmlFor="reset-confirm-password" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-[#1565C0] transition-colors">
+                    <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <KeyRound size={15} />
                     </span>
                     <input 
@@ -661,13 +661,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={resetConfirmPassword}
                       onChange={(e) => setResetConfirmPassword(e.target.value)}
                       placeholder="পাসওয়ার্ড পুনরায় লিখুন"
-                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#1565C0] focus:ring-4 focus:ring-blue-100 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
+                      className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 rounded-xl text-sm font-semibold outline-none transition-all font-mono"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetConfirmPassword(!showResetConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1565C0] p-1 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary p-1 cursor-pointer"
                     >
                       {showResetConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -708,7 +708,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     type="button"
                     disabled={cooldownSeconds > 0 || resetLoading}
                     onClick={() => handleSendOtp()}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1565C0] dark:text-sky-400 hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                   >
                     <RotateCcw size={12} className={cooldownSeconds > 0 ? "animate-spin" : ""} />
                     {cooldownSeconds > 0 ? `পুনরায় পাঠান (${cooldownSeconds} সে.)` : 'পুনরায় ওটিপি পাঠান'}
@@ -716,7 +716,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 </div>
 
                 {/* Fallback Support Note */}
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center leading-normal pt-1">
+                <p className="text-xs text-slate-400 dark:text-slate-500 text-center leading-normal pt-1">
                   ওটিপি না পেলে ইনবক্স চেক করুন বা ৬০ সে. পর পুনরায় পাঠান। বারবার সমস্যা হলে সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।
                 </p>
               </form>
@@ -749,7 +749,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     setResetSuccess('');
                     setAuthView('LOGIN');
                   }}
-                  className="w-full py-2.5 bg-gradient-to-r from-[#1565C0] via-[#0D47A1] to-[#0A2F6C] hover:from-[#0D47A1] hover:to-[#1565C0] text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="w-full py-2.5 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   <ShieldCheck size={16} />
                   লগইন পেজে যান
@@ -760,7 +760,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
         {/* Footer */}
         <footer className="w-full max-w-[468px] mx-auto text-center space-y-0.5 text-slate-500 select-none no-print print:hidden font-sans pb-2 sm:pb-3 z-10 px-4">
-          <div className="flex flex-col gap-0.5 text-[10px] font-bold">
+          <div className="flex flex-col gap-0.5 text-xs font-bold">
             <PortalFooterText />
           </div>
         </footer>
@@ -893,7 +893,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
             <form onSubmit={handleForcePasswordChange} className="space-y-3 pt-1 text-left">
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
                   নতুন পাসওয়ার্ড
                 </label>
                 <div className="relative flex items-center">
@@ -920,7 +920,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
                   নতুন পাসওয়ার্ড নিশ্চিত করুন
                 </label>
                 <div className="relative flex items-center">

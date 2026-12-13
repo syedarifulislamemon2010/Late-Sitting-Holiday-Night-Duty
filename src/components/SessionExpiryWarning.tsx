@@ -159,7 +159,7 @@ export default function SessionExpiryWarning() {
       aria-describedby="session-warning-desc"
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 rounded-3xl shadow-2xl p-6 sm:p-7 text-center space-y-4 animate-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 rounded-2xl shadow-2xl p-6 sm:p-7 text-center space-y-4 animate-in zoom-in-95 duration-200">
         {/* Warning Icon Badge */}
         <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-300 dark:border-amber-700/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-inner animate-pulse">
           <Clock size={32} />

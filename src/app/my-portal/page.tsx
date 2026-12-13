@@ -282,7 +282,7 @@ export default function MyPortalPage() {
 
   if (error) {
     return (
-      <div className="p-8 max-w-lg mx-auto bg-white/95 rounded-3xl shadow-xl border border-red-100 space-y-4 text-center mt-12">
+      <div className="p-8 max-w-lg mx-auto bg-white/95 rounded-2xl shadow-xl border border-red-100 space-y-4 text-center mt-12">
         <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
           <AlertCircle size={32} />
         </div>
@@ -290,7 +290,7 @@ export default function MyPortalPage() {
         <p className="text-sm text-slate-500">{error}</p>
         <button 
           onClick={loadData}
-          className="px-5 py-2 bg-[#0b5e9e] hover:bg-[#074778] text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+          className="px-5 py-2 bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
         >
           আবার চেষ্টা করুন
         </button>
@@ -307,11 +307,11 @@ export default function MyPortalPage() {
       
       {/* 1. PROFILE HEADER CARD */}
       {employee && (
-        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50/30 rounded-full blur-3xl -z-10" />
           
           <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#0b5e9e] flex items-center justify-center border border-blue-100">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
               <User size={32} />
             </div>
             <div className="space-y-1">
@@ -320,12 +320,12 @@ export default function MyPortalPage() {
                 {employee.designation} | ব্যাংক আইডি: <span className="font-sans font-bold">@{employee.bankId}</span>
               </p>
               <div className="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
-                <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 bg-[#0b5e9e]/10 text-[#0b5e9e] rounded-full">
+                <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 bg-primary/10 text-primary rounded-full">
                   <Layers size={10} />
                   {employee.cellName}
                 </span>
                 {employee.mobile && (
-                  <span className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-sans">
+                  <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-sans">
                     <Phone size={10} />
                     {toBanglaDigits(employee.mobile)}
                   </span>
@@ -336,11 +336,11 @@ export default function MyPortalPage() {
 
           <div className="flex gap-4 w-full md:w-auto shrink-0 border-t md:border-t-0 pt-4 md:pt-0 border-slate-100">
             <div className="flex-1 md:flex-none text-center px-4 py-2 bg-blue-50/50 rounded-2xl border border-blue-100/50">
-              <p className="text-[10px] text-slate-400 font-bold">ডিউটি সম্পাদন</p>
-              <p className="text-lg font-black text-[#0b5e9e] font-sans mt-0.5">{toBanglaDigits(totalDutiesCount)}টি</p>
+              <p className="text-xs text-slate-400 font-bold">ডিউটি সম্পাদন</p>
+              <p className="text-lg font-black text-primary font-sans mt-0.5">{toBanglaDigits(totalDutiesCount)}টি</p>
             </div>
             <div className="flex-1 md:flex-none text-center px-4 py-2 bg-emerald-50/50 rounded-2xl border border-emerald-100/50">
-              <p className="text-[10px] text-slate-400 font-bold">মোট উপার্জিত ভাতা</p>
+              <p className="text-xs text-slate-400 font-bold">মোট উপার্জিত ভাতা</p>
               <p className="text-lg font-black text-emerald-600 font-sans mt-0.5">৳{toBanglaDigits(totalDutiesAllowance.toLocaleString())}</p>
             </div>
           </div>
@@ -353,7 +353,7 @@ export default function MyPortalPage() {
           onClick={() => setActiveTab('duties')}
           className={`flex items-center gap-2 px-6 py-3 border-b-2 font-bold text-sm transition-all cursor-pointer ${
             activeTab === 'duties'
-              ? 'border-[#0b5e9e] text-[#0b5e9e]'
+              ? 'border-primary text-primary'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -364,7 +364,7 @@ export default function MyPortalPage() {
           onClick={() => setActiveTab('leaves')}
           className={`flex items-center gap-2 px-6 py-3 border-b-2 font-bold text-sm transition-all cursor-pointer ${
             activeTab === 'leaves'
-              ? 'border-[#0b5e9e] text-[#0b5e9e]'
+              ? 'border-primary text-primary'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -375,7 +375,7 @@ export default function MyPortalPage() {
           onClick={() => setActiveTab('allowances')}
           className={`flex items-center gap-2 px-6 py-3 border-b-2 font-bold text-sm transition-all cursor-pointer ${
             activeTab === 'allowances'
-              ? 'border-[#0b5e9e] text-[#0b5e9e]'
+              ? 'border-primary text-primary'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -391,16 +391,16 @@ export default function MyPortalPage() {
         {activeTab === 'duties' && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {dutiesList.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-100 text-slate-400">
+              <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                 <Clock size={48} className="mx-auto mb-2 opacity-50" />
                 <p className="text-sm font-semibold">আপনার কোনো ডিউটি রেকর্ড খুঁজে পাওয়া যায়নি।</p>
               </div>
             ) : (
-              <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100">
+                      <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
                         <th className="p-4 pl-6">ক্রমিক</th>
                         <th className="p-4">তারিখ</th>
                         <th className="p-4">ডিউটির প্রকার</th>
@@ -416,7 +416,7 @@ export default function MyPortalPage() {
                           <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{toBanglaDigits(idx + 1)}</td>
                           <td className="p-4 font-bold text-slate-700">{formatDateBn(duty.date)}</td>
                           <td className="p-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${getDutyTypeBadgeColor(duty.type)}`}>
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${getDutyTypeBadgeColor(duty.type)}`}>
                               {getDutyTypeLabel(duty.type)}
                             </span>
                           </td>
@@ -425,7 +425,7 @@ export default function MyPortalPage() {
                           </td>
                           <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(duty.allowance1)}</td>
                           <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(duty.allowance2)}</td>
-                          <td className="p-4 text-right pr-6 font-sans font-bold text-[#0b5e9e]">৳{toBanglaDigits(duty.totalBill)}</td>
+                          <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{toBanglaDigits(duty.totalBill)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -441,14 +441,14 @@ export default function MyPortalPage() {
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
             
             {/* KPI Cards & Action Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 p-4 rounded-3xl border border-slate-100">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
               <div className="flex items-center gap-4 flex-wrap">
                 <div className="px-4 py-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0b5e9e] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                     <Calendar size={16} />
                   </div>
                   <div>
-                    <p className="text-[9px] text-slate-400 font-bold">মোট নৈমিত্তিক বরাদ্দ</p>
+                    <p className="text-xs text-slate-400 font-bold">মোট নৈমিত্তিক বরাদ্দ</p>
                     <p className="text-sm font-black text-slate-800 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.total || 20)} দিন
                     </p>
@@ -460,7 +460,7 @@ export default function MyPortalPage() {
                     <Clock size={16} />
                   </div>
                   <div>
-                    <p className="text-[9px] text-slate-400 font-bold">ভোগকৃত দিন</p>
+                    <p className="text-xs text-slate-400 font-bold">ভোগকৃত দিন</p>
                     <p className="text-sm font-black text-amber-600 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.used || 0)} দিন
                     </p>
@@ -472,7 +472,7 @@ export default function MyPortalPage() {
                     <CheckCircle2 size={16} />
                   </div>
                   <div>
-                    <p className="text-[9px] text-slate-400 font-bold">অবশিষ্ট ছুটি</p>
+                    <p className="text-xs text-slate-400 font-bold">অবশিষ্ট ছুটি</p>
                     <p className="text-sm font-black text-emerald-600 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.remaining || 0)} দিন
                     </p>
@@ -482,7 +482,7 @@ export default function MyPortalPage() {
 
               <button
                 onClick={() => setShowApplyModal(true)}
-                className="px-5 py-2.5 bg-gradient-to-r from-[#0b5e9e] to-[#074778] hover:from-[#074778] hover:to-[#053256] text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-800 hover:from-primary-700 hover:to-primary-900 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Plus size={16} />
                 নতুন ছুটির আবেদন
@@ -494,16 +494,16 @@ export default function MyPortalPage() {
               <h2 className="text-sm font-bold text-slate-800">আমার ছুটির ইতিহাস</h2>
               
               {leavesList.length === 0 ? (
-                <div className="p-12 text-center bg-white rounded-3xl border border-slate-100 text-slate-400">
+                <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                   <Calendar size={48} className="mx-auto mb-2 opacity-50" />
                   <p className="text-sm font-semibold">আপনার কোনো ছুটির আবেদন রেকর্ড খুঁজে পাওয়া যায়নি।</p>
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100">
+                        <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
                           <th className="p-4 pl-6">ক্রমিক</th>
                           <th className="p-4">আবেদনের তারিখ</th>
                           <th className="p-4">ছুটির প্রকার</th>
@@ -586,7 +586,7 @@ export default function MyPortalPage() {
                             setLeaveType((mapLeaveTypeToCategory(leaveType, 'CL') || 'CASUAL') as LeaveTypeValue);
                           }
                         }}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                         required
                       >
                         <option value="CL">নৈমিত্তিক ছুটি (C/L)</option>
@@ -602,7 +602,7 @@ export default function MyPortalPage() {
                         <select
                           value={leaveType}
                           onChange={(e) => setLeaveType(e.target.value as LeaveTypeValue)}
-                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
+                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                           required
                         >
                           {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
@@ -620,7 +620,7 @@ export default function MyPortalPage() {
                           type="date"
                           value={startDate}
                           onChange={(e) => setStartDate(e.target.value)}
-                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all font-sans"
+                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all font-sans"
                           required
                         />
                       </div>
@@ -630,7 +630,7 @@ export default function MyPortalPage() {
                           type="date"
                           value={endDate}
                           onChange={(e) => setEndDate(e.target.value)}
-                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all font-sans"
+                          className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all font-sans"
                           required
                         />
                       </div>
@@ -644,7 +644,7 @@ export default function MyPortalPage() {
                         value={selectedDistrict}
                         onChange={(e) => setSelectedDistrict(e.target.value)}
                         placeholder="যেমন: কুমিল্লা"
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                       />
                     </div>
 
@@ -654,7 +654,7 @@ export default function MyPortalPage() {
                       <select
                         value={delegateId}
                         onChange={(e) => setDelegateId(e.target.value)}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all"
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                       >
                         <option value="">কর্মকর্তা নির্বাচন করুন (ঐচ্ছিক)</option>
                         {coveringOfficers.map(officer => (
@@ -672,7 +672,7 @@ export default function MyPortalPage() {
                         value={leaveLocation}
                         onChange={(e) => setLeaveLocation(e.target.value)}
                         placeholder="যেমন: গ্রাম- বানিয়াচং, ডাকঘর- বানিয়াচং, জেলা- হবিগঞ্জ।"
-                        className="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all min-h-[60px]"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all min-h-[60px]"
                         required
                       />
                     </div>
@@ -683,7 +683,7 @@ export default function MyPortalPage() {
                         type="text"
                         value={mobileNo}
                         onChange={(e) => setMobileNo(e.target.value)}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-[#0b5e9e] transition-all font-sans"
+                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all font-sans"
                         required
                       />
                     </div>
@@ -692,7 +692,7 @@ export default function MyPortalPage() {
                     <button
                       type="submit"
                       disabled={formSubmitLoading}
-                      className="w-full py-3 bg-[#0b5e9e] hover:bg-[#074778] text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full py-3 bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {formSubmitLoading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -712,7 +712,7 @@ export default function MyPortalPage() {
         {activeTab === 'allowances' && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {monthlyLedger.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-100 text-slate-400">
+              <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                 <Receipt size={48} className="mx-auto mb-2 opacity-50" />
                 <p className="text-sm font-semibold">আপনার কোনো ভাতার ডাটা পাওয়া যায়নি।</p>
               </div>
@@ -721,9 +721,9 @@ export default function MyPortalPage() {
                 
                 {/* Cumulative stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-4 bg-white border border-slate-100 rounded-3xl shadow-sm flex items-center justify-between">
+                  <div className="p-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <p className="text-[10px] text-slate-400 font-bold">মোট আপ্যায়ন ভাতা</p>
+                      <p className="text-xs text-slate-400 font-bold">মোট আপ্যায়ন ভাতা</p>
                       <p className="text-lg font-black text-slate-800 font-sans">
                         ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.allowance1, 0).toLocaleString())}
                       </p>
@@ -733,9 +733,9 @@ export default function MyPortalPage() {
                     </div>
                   </div>
 
-                  <div className="p-4 bg-white border border-slate-100 rounded-3xl shadow-sm flex items-center justify-between">
+                  <div className="p-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <p className="text-[10px] text-slate-400 font-bold">মোট যাতায়াত ভাতা</p>
+                      <p className="text-xs text-slate-400 font-bold">মোট যাতায়াত ভাতা</p>
                       <p className="text-lg font-black text-slate-800 font-sans">
                         ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.allowance2, 0).toLocaleString())}
                       </p>
@@ -745,9 +745,9 @@ export default function MyPortalPage() {
                     </div>
                   </div>
 
-                  <div className="p-4 bg-[#0b5e9e] text-white rounded-3xl shadow-sm flex items-center justify-between border border-[#0b5e9e]">
+                  <div className="p-4 bg-primary-700 text-white rounded-2xl shadow-sm flex items-center justify-between border border-primary-800">
                     <div className="space-y-0.5">
-                      <p className="text-[10px] text-blue-200 font-bold">সর্বমোট উপার্জিত ভাতা</p>
+                      <p className="text-xs text-blue-200 font-bold">সর্বমোট উপার্জিত ভাতা</p>
                       <p className="text-lg font-black font-sans">
                         ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.totalBill, 0).toLocaleString())}
                       </p>
@@ -759,11 +759,11 @@ export default function MyPortalPage() {
                 </div>
 
                 {/* Monthly Ledger Table */}
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-100">
+                        <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
                           <th className="p-4 pl-6">ক্রমিক</th>
                           <th className="p-4">মাস</th>
                           <th className="p-4">আপ্যায়ন ভাতা খরচ</th>
@@ -778,7 +778,7 @@ export default function MyPortalPage() {
                             <td className="p-4 font-bold text-slate-700">{formatMonthBn(row.month)}</td>
                             <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(row.allowance1.toLocaleString())}</td>
                             <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(row.allowance2.toLocaleString())}</td>
-                            <td className="p-4 text-right pr-6 font-sans font-bold text-[#0b5e9e]">৳{toBanglaDigits(row.totalBill.toLocaleString())}</td>
+                            <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{toBanglaDigits(row.totalBill.toLocaleString())}</td>
                           </tr>
                         ))}
                       </tbody>

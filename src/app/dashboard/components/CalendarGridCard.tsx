@@ -72,7 +72,7 @@ export function CalendarGridCard({
                 type="button"
                 onClick={() => setSelectedYear(yr)}
                 aria-pressed={isActive}
-                className={`px-2 py-0.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer tabular-nums ${
+                className={`px-2 py-0.5 text-xs font-bold rounded-lg transition-all cursor-pointer tabular-nums ${
                   isActive
                     ? 'bg-primary-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
@@ -84,7 +84,7 @@ export function CalendarGridCard({
           })}
 
           {showCustomActiveYear && (
-            <span className="px-2 py-0.5 text-[11px] font-bold rounded-lg bg-primary-600 text-white shadow-xs tabular-nums">
+            <span className="px-2 py-0.5 text-xs font-bold rounded-lg bg-primary-600 text-white shadow-xs tabular-nums">
               {isEn ? selectedYear : toBanglaDigits(selectedYear)}
             </span>
           )}
@@ -110,7 +110,7 @@ export function CalendarGridCard({
             onClick={() => setSelectedMonth(idx)}
             variant={selectedMonth === idx ? 'primary' : 'secondary'}
             size="sm"
-            className="flex-1 min-w-0 text-center px-1 py-1.5 text-[11px] sm:text-xs font-bold"
+            className="flex-1 min-w-0 text-center px-1 py-1.5 text-xs font-bold"
           >
             {name}
           </Button>
@@ -118,7 +118,7 @@ export function CalendarGridCard({
       </div>
 
       {/* Interactive Grid Calendar */}
-      <div className="border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-5 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md shadow-sm w-full">
+      <div className="border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-5 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md shadow-sm w-full">
         {/* Month Name and Summary Header */}
         <div className="text-center pb-4">
           <h4 className="text-lg sm:text-xl font-extrabold text-slate-850 dark:text-slate-100 tracking-tight">
@@ -136,7 +136,7 @@ export function CalendarGridCard({
         </div>
 
         {/* Day-of-week Headers */}
-        <div className="grid grid-cols-7 gap-2 text-center font-extrabold text-[11px] uppercase tracking-wider text-slate-400 pb-3 border-b border-slate-100 dark:border-slate-800/60">
+        <div className="grid grid-cols-7 gap-2 text-center font-extrabold text-xs uppercase tracking-wider text-slate-400 pb-3 border-b border-slate-100 dark:border-slate-800/60">
           {getWeekdays().map((w, index) => (
             <div key={w} className={index === 5 || index === 6 ? 'text-rose-500 font-black' : ''}>
               {w}
@@ -192,7 +192,7 @@ export function CalendarGridCard({
                   {slot.day}
                 </span>
                 {existingDuty && (
-                  <span className="text-[9px] font-bold mt-0.5 px-1 py-0.2 rounded bg-white/60 dark:bg-slate-950/40 scale-90">
+                  <span className="text-xs font-bold mt-0.5 px-1 py-0.2 rounded bg-white/60 dark:bg-slate-950/40">
                     {existingDuty.type === 'LATE_SITTING' ? 'লেট' : existingDuty.type === 'HOLIDAY' ? 'হলিডে' : 'নাইট'}
                   </span>
                 )}
@@ -205,7 +205,7 @@ export function CalendarGridCard({
 
                 {/* Hover Tooltip for Holidays */}
                 {slot.isHoliday && slot.holidayName && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-36 hidden group-hover:block bg-slate-900 text-white text-[9px] leading-relaxed p-2 rounded-lg text-center z-10 shadow-lg font-sans font-bold">
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-36 hidden group-hover:block bg-slate-900 text-white text-xs leading-relaxed p-2 rounded-lg text-center z-10 shadow-lg font-sans font-bold">
                     {slot.holidayName}
                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
                   </div>
@@ -224,7 +224,7 @@ export function CalendarGridCard({
             {selectedMonthHolidays.map(h => (
               <div key={h.date} className="flex items-center gap-2 p-2 bg-rose-50/30 dark:bg-rose-955/5 border border-rose-100/30 dark:border-rose-950/10 rounded-xl">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   {toBanglaDigits(parseIsoDateLocal(h.date).getDate())} তারিখ: {h.name}
                 </span>
               </div>
@@ -232,7 +232,7 @@ export function CalendarGridCard({
           </div>
         </div>
       ) : (
-        <p className="text-[10px] text-slate-400 italic pt-2">এই মাসে সাধারণ সরকারি কোনো ছুটি নেই।</p>
+        <p className="text-xs text-slate-400 italic pt-2">এই মাসে সাধারণ সরকারি কোনো ছুটি নেই।</p>
       )}
     </Card>
   );

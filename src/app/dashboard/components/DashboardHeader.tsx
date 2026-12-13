@@ -29,7 +29,7 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
 
         {/* Navigation Intelligence Layer (Recently Visited) */}
         {recentModules.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 mt-4 text-[11px] font-bold text-slate-400 font-sans">
+          <div className="flex flex-wrap items-center gap-2 mt-4 text-xs font-bold text-slate-400 font-sans">
             <span className="flex items-center gap-1">
               <Sparkles size={11} className="text-indigo-500 shrink-0" />
               <span>সাম্প্রতিক কার্যক্রম:</span>
@@ -38,7 +38,7 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
               <Link 
                 key={idx} 
                 href={mod.url}
-                className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50/70 hover:text-[#0B5E9E] dark:hover:bg-sky-950/30 dark:hover:text-sky-400 border border-slate-200/50 dark:border-slate-800/70 rounded-xl transition-all font-semibold"
+                className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800/60 hover:bg-primary/10 hover:text-primary border border-slate-200/50 dark:border-slate-800/70 rounded-xl transition-all font-semibold"
               >
                 {mod.title}
               </Link>

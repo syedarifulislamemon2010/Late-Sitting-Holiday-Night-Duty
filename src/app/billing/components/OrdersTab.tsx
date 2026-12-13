@@ -71,21 +71,21 @@ export default function OrdersTab({
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
+                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
                     <CheckCircle size={10} className="text-emerald-505" />
                     {order.status === 'Generated & Printed' || order.status === 'Printed' ? 'জেনারেটেড এন্ড প্রিন্টেড' : order.status}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {isOrderBilled ? (
-                      <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-450 px-2.5 py-0.5 rounded-full font-extrabold border border-emerald-500/20 font-sans">
+                      <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-450 px-2.5 py-0.5 rounded-full font-extrabold border border-emerald-500/20 font-sans">
                         বিল সম্পাদিত
                       </span>
                     ) : (
-                      <span className="text-[10px] bg-rose-500/10 text-rose-600 dark:text-rose-450 px-2.5 py-0.5 rounded-full font-extrabold border border-rose-500/20 animate-pulse font-sans">
+                      <span className="text-xs bg-rose-500/10 text-rose-600 dark:text-rose-450 px-2.5 py-0.5 rounded-full font-extrabold border border-rose-500/20 animate-pulse font-sans">
                         বিল সম্পাদন করুন
                       </span>
                     )}
-                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
                       {getCategoryConfig(order.category).label}
                     </span>
                   </div>
@@ -96,7 +96,7 @@ export default function OrdersTab({
                     {order.orderRef}
                   </h4>
                   
-                  <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
                     <div>
                       <span className="text-slate-400 font-medium block">আদেশের তারিখ:</span>
                       <span>{order.orderDate}</span>
@@ -117,7 +117,7 @@ export default function OrdersTab({
                 <div className="flex items-center gap-1.5">
                   <button 
                     onClick={() => setViewingOrder(order)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-[10px] font-extrabold transition-all cursor-pointer font-sans"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-extrabold transition-all cursor-pointer font-sans"
                     title="অর্ডারটি ভিউ করুন"
                   >
                     <Eye size={12} />
@@ -133,7 +133,7 @@ export default function OrdersTab({
                           onClick={() => {
                             handleLoadBillForEditing(existingBill.orderRef);
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 dark:hover:bg-teal-955/20 text-teal-650 dark:text-teal-450 rounded-lg text-[10px] font-extrabold transition-all border border-teal-100 dark:border-teal-950/30 cursor-pointer font-sans"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 dark:hover:bg-teal-955/20 text-teal-650 dark:text-teal-450 rounded-lg text-xs font-extrabold transition-all border border-teal-100 dark:border-teal-950/30 cursor-pointer font-sans"
                           title="বিলটি সম্পাদন করুন"
                         >
                           <Receipt size={12} />
@@ -141,7 +141,7 @@ export default function OrdersTab({
                         </button>
                         <button 
                           onClick={() => setViewingOrder(existingBill)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-955/20 text-indigo-655 dark:text-indigo-455 rounded-lg text-[10px] font-extrabold transition-all border border-indigo-100 dark:border-indigo-950/30 cursor-pointer font-sans"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-955/20 text-indigo-655 dark:text-indigo-455 rounded-lg text-xs font-extrabold transition-all border border-indigo-100 dark:border-indigo-950/30 cursor-pointer font-sans"
                           title="বিল বিবরণী দেখুন ও প্রিন্ট করুন"
                         >
                           <Eye size={12} />
@@ -150,7 +150,7 @@ export default function OrdersTab({
                         {hasDeletePermission(existingBill) && (
                           <button 
                             onClick={() => handleDeleteOrder(existingBill.id)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-955/20 dark:hover:bg-red-900/30 text-red-500 dark:text-red-400 rounded-lg text-[10px] font-bold transition-all border border-red-100 dark:border-red-950/30 cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-955/20 dark:hover:bg-red-900/30 text-red-500 dark:text-red-400 rounded-lg text-xs font-bold transition-all border border-red-100 dark:border-red-950/30 cursor-pointer"
                             title="বিল বিবরণী মুছে ফেলুন"
                           >
                             <Trash2 size={12} />
@@ -161,7 +161,7 @@ export default function OrdersTab({
                     ) : (
                       <button 
                         onClick={() => handleGenerateBillFromOrder(order)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg text-[10px] font-extrabold transition-all border border-amber-100 dark:border-amber-950/30 cursor-pointer font-sans"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg text-xs font-extrabold transition-all border border-amber-100 dark:border-amber-950/30 cursor-pointer font-sans"
                         title="বিল জেনারেট করুন"
                       >
                         <Receipt size={12} />
@@ -173,7 +173,7 @@ export default function OrdersTab({
                   {hasEditPermission(order) && (
                     <button 
                       onClick={() => router.push(`/roster?edit_ref=${encodeURIComponent(order.orderRef)}&from=${encodeURIComponent(window.location.pathname + window.location.search)}`)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-[10px] font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
                       title="রোস্টারে ফিরে এডিট করুন (স্মারক একই থাকবে)"
                     >
                       <FileSignature size={12} />

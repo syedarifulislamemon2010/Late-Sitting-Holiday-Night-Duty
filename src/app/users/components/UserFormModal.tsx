@@ -103,7 +103,7 @@ export default function UserFormModal({
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
         <span>বাংলা নাম (Name in Bangla){!isEnPrimary ? '*' : ''}</span>
         {isEnPrimary && (
-          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">
+          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
             অতিরিক্ত ফিল্ড (বাংলা)
           </span>
         )}
@@ -124,7 +124,7 @@ export default function UserFormModal({
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
         <span>ইংরেজি নাম (Name in English){isEnPrimary ? '*' : ''}</span>
         {!isEnPrimary && (
-          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-[10px] font-bold border border-sky-200 dark:border-sky-800">
+          <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold border border-sky-200 dark:border-sky-800">
             অতিরিক্ত ফিল্ড (English)
           </span>
         )}
@@ -142,7 +142,7 @@ export default function UserFormModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
             {editingUser ? '✏️ ব্যবহারকারী অ্যাকাউন্ট সম্পাদনা' : '➕ নতুন ব্যবহারকারী তৈরি'}

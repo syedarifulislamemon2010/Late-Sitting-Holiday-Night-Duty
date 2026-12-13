@@ -207,12 +207,12 @@ export default function BillsTab({
                     }}
                     className="w-4 h-4 rounded border-slate-350 dark:border-slate-750 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0 select-none"
                   />
-                  <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
+                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
                     <CheckCircle size={10} className="text-emerald-555" />
                     {order.status === 'Generated & Printed' || order.status === 'Printed' ? 'জেনারেটেড এন্ড প্রিন্টেড' : order.status}
                   </span>
                 </div>
-                <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
                   {getCategoryConfig(order.category).label}
                 </span>
               </div>
@@ -222,7 +222,7 @@ export default function BillsTab({
                   {order.orderRef}
                 </h4>
                 
-                <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
+                <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
                   <div>
                     <span className="text-slate-400 font-medium block">প্রতিনিধি কর্মকর্তা:</span>
                     <span className="text-slate-700 dark:text-slate-350 font-bold">{order.employeeName}</span>
@@ -245,7 +245,7 @@ export default function BillsTab({
               <div className="flex items-center gap-1.5">
                 <button 
                   onClick={() => setViewingOrder(order)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-[10px] font-extrabold transition-all cursor-pointer font-sans"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-extrabold transition-all cursor-pointer font-sans"
                   title="বিল মেমো ভিউ করুন"
                 >
                   <Eye size={12} />
@@ -255,7 +255,7 @@ export default function BillsTab({
                 {hasEditPermission(order) && (
                   <button 
                     onClick={() => handleLoadBillForEditing(order.orderRef)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-[10px] font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
                     title="বিলিং এ ফিরে এডিট করুন (স্মারক একই থাকবে)"
                   >
                     <FileSignature size={12} />
@@ -358,7 +358,7 @@ export default function BillsTab({
                               <span className="text-xs font-bold text-slate-700 dark:text-slate-350 font-mono">
                                 📂 জেনারেটেড এবং প্রিন্টেড বিল সেকশন — {getSlotName(dateKey)}
                               </span>
-                              <span className="text-[10px] bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 px-2 py-0.5 rounded-full font-bold font-sans">
+                              <span className="text-xs bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 px-2 py-0.5 rounded-full font-bold font-sans">
                                 {toBanglaDigits(memos.length)} টি
                               </span>
                             </div>
@@ -395,7 +395,7 @@ export default function BillsTab({
                           <span className="text-xs font-bold text-teal-700 dark:text-teal-350 font-mono">
                             📋 জেনারেটেড এবং প্রিন্টেড বিল সেকশন — সকল
                           </span>
-                          <span className="text-[10px] bg-teal-100 text-teal-600 dark:bg-teal-900/50 dark:text-teal-400 px-2 py-0.5 rounded-full font-bold font-sans">
+                          <span className="text-xs bg-teal-100 text-teal-600 dark:bg-teal-900/50 dark:text-teal-400 px-2 py-0.5 rounded-full font-bold font-sans">
                             {toBanglaDigits(printedBillMemos.length)} টি
                           </span>
                         </div>

@@ -307,7 +307,7 @@ export default function LeaveGeneratorPage() {
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    className="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 hover:bg-amber-200 rounded-lg transition-colors cursor-pointer text-[10px] font-extrabold"
+                    className="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 hover:bg-amber-200 rounded-lg transition-colors cursor-pointer text-xs font-extrabold"
                   >
                     বাতিল করুন
                   </button>

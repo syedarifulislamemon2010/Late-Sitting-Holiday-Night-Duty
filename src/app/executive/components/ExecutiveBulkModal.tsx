@@ -47,7 +47,7 @@ export function ExecutiveBulkModal({
           <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100/50 dark:border-indigo-900/20 rounded-xl text-xs space-y-1">
             <p className="font-bold text-indigo-700 dark:text-indigo-400">💡 ক্লিপবোর্ড ইমেজ ইম্পোর্ট (Clipboard Image Import):</p>
             <p className="text-slate-600 dark:text-slate-400 leading-normal">
-              নির্বাহী কর্মকর্তাদের নামের তালিকা সম্বলিত কোনো ইমেজ বা স্ক্রিনশট কপি করা থাকলে সরাসরি এই টেক্সটবক্সে পেস্ট (<kbd className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded shadow-sm text-[10px] font-sans font-bold">Ctrl + V</kbd>) করুন! কৃত্রিম বুদ্ধিমত্তা ছবি থেকে সকল নাম ও পদবী স্বয়ংক্রিয়ভাবে টেক্সট হিসেবে রূপান্তর করে দেবে।
+              নির্বাহী কর্মকর্তাদের নামের তালিকা সম্বলিত কোনো ইমেজ বা স্ক্রিনশট কপি করা থাকলে সরাসরি এই টেক্সটবক্সে পেস্ট (<kbd className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded shadow-sm text-xs font-sans font-bold">Ctrl + V</kbd>) করুন! কৃত্রিম বুদ্ধিমত্তা ছবি থেকে সকল নাম ও পদবী স্বয়ংক্রিয়ভাবে টেক্সট হিসেবে রূপান্তর করে দেবে।
             </p>
           </div>
 
@@ -79,7 +79,7 @@ export function ExecutiveBulkModal({
                 নির্বাহী কর্মকর্তার নাম ও পদবী (প্রতি লাইনে একজন) *
               </label>
               {isImageImportLoading && (
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-450 font-bold flex items-center gap-1">
+                <span className="text-xs text-indigo-600 dark:text-indigo-450 font-bold flex items-center gap-1">
                   <span className="w-2 h-2 border border-indigo-600 border-t-transparent rounded-full animate-spin inline-block" />
                   বিশ্লেষণ করা হচ্ছে...
                 </span>
@@ -96,7 +96,7 @@ export function ExecutiveBulkModal({
               className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-xs font-mono focus:outline-none focus:border-indigo-500 leading-relaxed"
               disabled={isImageImportLoading}
             />
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs text-slate-400">
               প্যাটার্ন: <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">নাম - পদবী</code> (যেমন: নাম ও পদবীর মাঝে হাইফেন <strong>-</strong> বা কমা <strong>,</strong> ব্যবহার করুন)। পদবী না দিলে স্বয়ংক্রিয়ভাবে &quot;উপ-মহাব্যবস্থাপক&quot; ধরা হবে।
             </p>
           </div>

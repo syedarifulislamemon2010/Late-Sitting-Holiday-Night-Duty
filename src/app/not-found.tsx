@@ -3,7 +3,7 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-10 shadow-2xl animate-in fade-in zoom-in duration-500 flex flex-col items-center text-center">
+      <div className="w-full max-w-md bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-2xl p-10 shadow-2xl animate-in fade-in zoom-in duration-500 flex flex-col items-center text-center">
         <h1 className="text-7xl font-black bg-gradient-to-r from-primary to-indigo-600 bg-clip-text text-transparent mb-4">
           ৪০৪
         </h1>

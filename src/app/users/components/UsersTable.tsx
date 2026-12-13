@@ -76,7 +76,7 @@ export default function UsersTable({
                         <button
                           type="button"
                           onClick={() => onOpenEditModal(user)}
-                          className={`text-[11px] font-semibold mt-0.5 hover:underline cursor-pointer ${
+                          className={`text-xs font-semibold mt-0.5 hover:underline cursor-pointer ${
                             primaryScript === 'en'
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : 'text-sky-600 dark:text-sky-400'
@@ -92,7 +92,7 @@ export default function UsersTable({
                   </div>
 
                   <span
-                    className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-extrabold uppercase px-2 py-0.5 rounded-full ${
                       user.role === 'ADMIN'
                         ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50'
                         : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-900/50'
@@ -109,7 +109,7 @@ export default function UsersTable({
                 )}
 
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
                     অ্যাসাইনকৃত সেল:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -117,13 +117,13 @@ export default function UsersTable({
                       user.cells.map(c => (
                         <span
                           key={c.id}
-                          className="text-[11px] font-semibold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-200 dark:border-slate-700"
+                          className="text-xs font-semibold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-200 dark:border-slate-700"
                         >
                           {c.name}
                         </span>
                       ))
                     ) : (
-                      <span className="text-[11px] text-slate-400 italic">কোনো নির্দিষ্ট সেল নেই</span>
+                      <span className="text-xs text-slate-400 italic">কোনো নির্দিষ্ট সেল নেই</span>
                     )}
                   </div>
                 </div>

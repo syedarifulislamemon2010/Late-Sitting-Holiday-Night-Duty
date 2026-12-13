@@ -150,7 +150,7 @@ export default function BillingFilters({
                         setSelectedMonth(ymStr);
                         setIsMonthPickerOpen(false);
                       }}
-                      className={`py-2 px-1 text-[10px] font-bold rounded-lg border text-center transition-all cursor-pointer ${
+                      className={`py-2 px-1 text-xs font-bold rounded-lg border text-center transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-indigo-600 border-indigo-600 text-white font-extrabold shadow-md scale-102 hover:bg-indigo-700'
                           : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200/50 dark:border-slate-800/50 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -172,7 +172,7 @@ export default function BillingFilters({
                     setSelectedMonth(`${today.getFullYear()}-${mm}`);
                     setIsMonthPickerOpen(false);
                   }}
-                  className="text-[9px] font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                  className="text-xs font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors cursor-pointer"
                 >
                   চলতি মাস রিসেট
                 </button>
@@ -180,7 +180,7 @@ export default function BillingFilters({
                 <button
                   type="button"
                   onClick={() => setIsMonthPickerOpen(false)}
-                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-md transition-colors cursor-pointer"
+                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-md transition-colors cursor-pointer"
                 >
                   ঠিক আছে
                 </button>

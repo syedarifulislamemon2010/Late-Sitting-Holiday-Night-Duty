@@ -232,7 +232,7 @@ export default function ReportsTab({
                         <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 font-mono tracking-tight">
                           {group.name}
                         </h4>
-                        <p className="text-[11px] text-slate-400 font-sans mt-0.5">
+                        <p className="text-xs text-slate-400 font-sans mt-0.5">
                           গ্রুপ তারিখ: <span className="font-semibold text-slate-600 dark:text-slate-300">{getBanglaDate(group.date)}</span>
                         </p>
                       </div>
@@ -276,7 +276,7 @@ export default function ReportsTab({
                     <div className="border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
                       <table className="w-full text-left text-xs leading-normal font-sans border-collapse">
                         <thead>
-                          <tr className="bg-slate-100/50 dark:bg-slate-900/80 border-b border-slate-150 dark:border-slate-800 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          <tr className="bg-slate-100/50 dark:bg-slate-900/80 border-b border-slate-150 dark:border-slate-800 text-xs font-bold text-slate-400 uppercase tracking-wider">
                             <th className="px-3 py-3 text-center w-12">#</th>
                             <th className="px-3.5 py-3 min-w-[130px]">কর্মকর্তার নাম (Payee)</th>
                             <th className="px-3 py-3 text-center w-28">ক্যাটাগরি</th>
@@ -307,7 +307,7 @@ export default function ReportsTab({
                                   {bill.employeeName}
                                 </td>
                                 <td className="px-3 py-3 text-center">
-                                  <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${catConfig.badgeClass}`}>
+                                  <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${catConfig.badgeClass}`}>
                                     {catConfig.label}
                                   </span>
                                 </td>
@@ -317,7 +317,7 @@ export default function ReportsTab({
                                   {order ? (
                                     <div className="space-y-1">
                                       <div 
-                                        className="font-mono text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[170px] cursor-help"
+                                        className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-[170px] cursor-help"
                                         title={order.orderRef}
                                       >
                                         {order.orderRef}
@@ -325,7 +325,7 @@ export default function ReportsTab({
                                       <div className="flex items-center gap-1">
                                         <button 
                                           onClick={() => window.open(`/documents/preview?id=${order.id}&source=office-order`, '_blank')}
-                                          className="h-6 px-2 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] text-slate-700 dark:text-slate-200 flex items-center gap-1 font-semibold transition-all cursor-pointer"
+                                          className="h-6 px-2 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1 font-semibold transition-all cursor-pointer"
                                           title="অফিস আদেশ প্রিভিউ দেখুন"
                                         >
                                           <Eye size={10} className="text-primary" /> আদেশ
@@ -336,14 +336,14 @@ export default function ReportsTab({
                                               onClick={() => {
                                                 router.push(`/roster?edit_ref=${encodeURIComponent(order.orderRef)}&from=${encodeURIComponent(window.location.pathname + window.location.search)}`);
                                               }}
-                                              className="h-6 px-2 rounded bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 text-[10px] text-teal-700 dark:text-teal-300 flex items-center gap-1 font-semibold transition-all cursor-pointer"
+                                              className="h-6 px-2 rounded bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 text-xs text-teal-700 dark:text-teal-300 flex items-center gap-1 font-semibold transition-all cursor-pointer"
                                               title="অফিস আদেশ সম্পাদন করুন"
                                             >
                                               <Edit3 size={10} /> এডিট
                                             </button>
                                             <button 
                                               onClick={() => handleDeleteOrder(order.id)}
-                                              className="h-6 px-1.5 rounded bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-[10px] text-rose-600 dark:text-rose-400 flex items-center gap-0.5 font-semibold transition-all cursor-pointer"
+                                              className="h-6 px-1.5 rounded bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-0.5 font-semibold transition-all cursor-pointer"
                                               title="অফিস আদেশ মুছুন"
                                             >
                                               <Trash2 size={10} />
@@ -353,7 +353,7 @@ export default function ReportsTab({
                                       </div>
                                     </div>
                                   ) : (
-                                    <span className="text-slate-400 italic text-[11px]">অর্ডার পাওয়া যায়নি</span>
+                                    <span className="text-slate-400 italic text-xs">অর্ডার পাওয়া যায়নি</span>
                                   )}
                                 </td>
 
@@ -361,7 +361,7 @@ export default function ReportsTab({
                                 <td className="px-3.5 py-3">
                                   <div className="space-y-1">
                                     <div 
-                                      className="font-mono text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[170px] cursor-help"
+                                      className="font-mono text-xs text-slate-500 dark:text-slate-400 truncate max-w-[170px] cursor-help"
                                       title={bill.orderRef}
                                     >
                                       {bill.orderRef}
@@ -369,7 +369,7 @@ export default function ReportsTab({
                                     <div className="flex items-center gap-1">
                                       <button 
                                         onClick={() => window.open(`/documents/preview?id=${bill.id}&source=bill`, '_blank')}
-                                        className="h-6 px-2 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] text-slate-700 dark:text-slate-200 flex items-center gap-1 font-semibold transition-all cursor-pointer"
+                                        className="h-6 px-2 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1 font-semibold transition-all cursor-pointer"
                                         title="বিল মেমো প্রিভিউ দেখুন"
                                       >
                                         <Eye size={10} className="text-primary" /> মেমো
@@ -378,14 +378,14 @@ export default function ReportsTab({
                                         <>
                                           <button 
                                             onClick={() => handleLoadBillForEditing(bill.orderRef)}
-                                            className="h-6 px-2 rounded bg-primary/10 hover:bg-primary/20 text-[10px] text-primary dark:text-blue-300 flex items-center gap-1 font-bold transition-all cursor-pointer"
+                                            className="h-6 px-2 rounded bg-primary/10 hover:bg-primary/20 text-xs text-primary dark:text-blue-300 flex items-center gap-1 font-bold transition-all cursor-pointer"
                                             title="বিল সম্পাদন করুন"
                                           >
                                             <Edit3 size={10} /> এডিট
                                           </button>
                                           <button 
                                             onClick={() => handleDeleteOrder(bill.id)}
-                                            className="h-6 px-1.5 rounded bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-[10px] text-rose-600 dark:text-rose-400 flex items-center gap-0.5 font-semibold transition-all cursor-pointer"
+                                            className="h-6 px-1.5 rounded bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-0.5 font-semibold transition-all cursor-pointer"
                                             title="বিল মেমো মুছুন"
                                           >
                                             <Trash2 size={10} />
@@ -401,7 +401,7 @@ export default function ReportsTab({
                                   <div className="font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                                     {toBanglaDigits(totalDays)} দিন
                                   </div>
-                                  <div className="text-[11px] text-primary dark:text-blue-400 font-black tabular-nums">
+                                  <div className="text-xs text-primary dark:text-blue-400 font-black tabular-nums">
                                     ৳{toBanglaDigits(grandTotal)}/-
                                   </div>
                                 </td>
@@ -413,7 +413,7 @@ export default function ReportsTab({
                                     <select
                                       value={bill.orderDate}
                                       onChange={(e) => handleChangeBillGroup(bill.id, bill, e.target.value)}
-                                      className="h-7 px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[10px] font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary/40 cursor-pointer font-sans max-w-[130px] truncate"
+                                      className="h-7 px-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-primary/40 cursor-pointer font-sans max-w-[130px] truncate"
                                       title="স্লট গ্রুপ পরিবর্তন করুন"
                                     >
                                       {billGroups.map(g => (
@@ -483,14 +483,14 @@ export default function ReportsTab({
               <div className="p-5 bg-gradient-to-br from-indigo-50 to-indigo-100/30 dark:from-indigo-950/20 dark:to-indigo-900/10 border border-indigo-100/60 dark:border-indigo-950/60 rounded-2xl shadow-xs">
                 <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 font-sans">মোট জেনারেটকৃত বিল</p>
                 <h4 className="text-2xl font-black text-indigo-950 dark:text-indigo-200 mt-1.5 font-sans tabular-nums">{toBanglaDigits(reportData.totalBillsCount)} টি</h4>
-                <p className="text-[10px] text-slate-400 mt-1 font-sans">আজকের জেনারেটকৃত মোট বিলের সংখ্যা</p>
+                <p className="text-xs text-slate-400 mt-1 font-sans">আজকের জেনারেটকৃত মোট বিলের সংখ্যা</p>
               </div>
 
               {/* Card 2: Total Worked Days */}
               <div className="p-5 bg-gradient-to-br from-purple-50 to-purple-100/30 dark:from-purple-950/20 dark:to-purple-900/10 border border-purple-100/60 dark:border-purple-950/60 rounded-2xl shadow-xs">
                 <p className="text-xs font-bold text-purple-600 dark:text-purple-400 font-sans">মোট ডিউটি দিন</p>
                 <h4 className="text-2xl font-black text-purple-950 dark:text-purple-200 mt-1.5 font-sans tabular-nums">{toBanglaDigits(reportData.totalDaysSum)} দিন</h4>
-                <p className="text-[10px] text-slate-400 mt-1 font-sans">কর্মকর্তাদের মোট পালিত দায়িত্বের পরিমাণ</p>
+                <p className="text-xs text-slate-400 mt-1 font-sans">কর্মকর্তাদের মোট পালিত দায়িত্বের পরিমাণ</p>
               </div>
 
               {/* Card 3: Allowances Breakdown */}
@@ -498,23 +498,23 @@ export default function ReportsTab({
                 <div>
                   <p className="text-xs font-bold text-sky-600 dark:text-sky-400 font-sans">ভাতার বিভাজন</p>
                   <div className="flex items-center justify-between mt-1.5 font-sans">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">যাতায়াত:</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">যাতায়াত:</span>
                     <span className="text-xs font-black text-sky-950 dark:text-sky-200 tabular-nums">{toBanglaDigits(reportData.totalTransport)}/- BDT</span>
                   </div>
                   <div className="flex items-center justify-between mt-1 font-sans">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">আপ্যায়ন:</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">আপ্যায়ন:</span>
                     <span className="text-xs font-black text-sky-950 dark:text-sky-200 tabular-nums">{toBanglaDigits(reportData.totalApyaon)}/- BDT</span>
                   </div>
                   <div className="flex items-center justify-between mt-1 font-sans border-t border-dashed border-sky-200 dark:border-sky-800/50 pt-1">
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">লেট সিটিং:</span>
+                    <span className="text-xs text-purple-600 dark:text-purple-400 font-semibold">লেট সিটিং:</span>
                     <span className="text-xs font-bold text-purple-950 dark:text-purple-200 tabular-nums">{toBanglaDigits(reportData.lateSittingAmount)}/- BDT</span>
                   </div>
                   <div className="flex items-center justify-between mt-0.5 font-sans">
-                    <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">ছুটির দিন:</span>
+                    <span className="text-xs text-sky-600 dark:text-sky-400 font-semibold">ছুটির দিন:</span>
                     <span className="text-xs font-bold text-sky-950 dark:text-sky-200 tabular-nums">{toBanglaDigits(reportData.holidayAmount)}/- BDT</span>
                   </div>
                   <div className="flex items-center justify-between mt-0.5 font-sans">
-                    <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">রাত্রিকালীন:</span>
+                    <span className="text-xs text-blue-600 dark:text-blue-400 font-semibold">রাত্রিকালীন:</span>
                     <span className="text-xs font-bold text-blue-950 dark:text-blue-200 tabular-nums">{toBanglaDigits(reportData.nightShiftAmount)}/- BDT</span>
                   </div>
                 </div>
@@ -525,7 +525,7 @@ export default function ReportsTab({
                 <div>
                   <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-sans">সর্বমোট প্রদেয় বিল</p>
                   <h4 className="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1.5 font-sans tabular-nums">{toBanglaDigits(reportData.grandTotalSum)}/- BDT</h4>
-                  <p className="text-[10px] text-slate-400 mt-1 font-medium font-sans">{getBanglaNumberWords(reportData.grandTotalSum)}</p>
+                  <p className="text-xs text-slate-400 mt-1 font-medium font-sans">{getBanglaNumberWords(reportData.grandTotalSum)}</p>
                 </div>
                 <div className="absolute right-[-10px] bottom-[-10px] text-emerald-500/15 dark:text-emerald-400/10 pointer-events-none">
                   <Banknote size={80} />
@@ -538,7 +538,7 @@ export default function ReportsTab({
               <div className="flex items-center gap-2.5">
                 <span className="w-3 h-3 rounded-full bg-purple-600 dark:bg-purple-400 ring-2 ring-purple-500/20" />
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-sans">লেট-সিটিং বিল</p>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider font-sans">লেট-সিটিং বিল</p>
                   <p className="text-xs font-black text-slate-800 dark:text-slate-100 font-sans tabular-nums">{toBanglaDigits(reportData.totalLateAmount)}/- টাকা</p>
                 </div>
               </div>
@@ -546,7 +546,7 @@ export default function ReportsTab({
               <div className="flex items-center gap-2.5">
                 <span className="w-3 h-3 rounded-full bg-sky-600 dark:bg-sky-400 ring-2 ring-sky-500/20" />
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-sans">ছুটির দিনের বিল</p>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider font-sans">ছুটির দিনের বিল</p>
                   <p className="text-xs font-black text-slate-800 dark:text-slate-100 font-sans tabular-nums">{toBanglaDigits(reportData.totalHolidayAmount)}/- টাকা</p>
                 </div>
               </div>
@@ -554,7 +554,7 @@ export default function ReportsTab({
               <div className="flex items-center gap-2.5">
                 <span className="w-3 h-3 rounded-full bg-blue-600 dark:bg-blue-400 ring-2 ring-blue-500/20" />
                 <div>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-sans">রাত্রিকালীন শিফট বিল</p>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider font-sans">রাত্রিকালীন শিফট বিল</p>
                   <p className="text-xs font-black text-slate-800 dark:text-slate-100 font-sans tabular-nums">{toBanglaDigits(reportData.totalNightAmount)}/- টাকা</p>
                 </div>
               </div>
@@ -571,7 +571,7 @@ export default function ReportsTab({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse font-sans">
                   <thead>
-                    <tr className="bg-slate-100/50 dark:bg-slate-900/80 text-[10px] font-bold text-slate-600 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800/80">
+                    <tr className="bg-slate-100/50 dark:bg-slate-900/80 text-xs font-bold text-slate-600 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800/80">
                       <th className="p-3 text-center w-12">#</th>
                       <th className="p-3">কর্মকর্তার নাম ও পদবী (Payee Name & Designation)</th>
                       <th className="p-3 text-center w-28">বিলের সংখ্যা</th>
@@ -584,7 +584,7 @@ export default function ReportsTab({
                     {reportData.payeesSummary?.map((payee, idx) => {
                       return (
                         <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-950/20 text-slate-600 dark:text-slate-300">
-                          <td className="p-3 text-center font-mono text-[10px] text-slate-400">{toBanglaDigits(idx + 1)}</td>
+                          <td className="p-3 text-center font-mono text-xs text-slate-400">{toBanglaDigits(idx + 1)}</td>
                           <td className="p-3 text-slate-800 dark:text-slate-100 font-bold">
                             {payee.payeeName} {payee.designation ? `(${payee.designation})` : ''}
                           </td>
@@ -625,7 +625,7 @@ export default function ReportsTab({
                 </h4>
                 <button
                   onClick={handleExportReportCSV}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-250 rounded-lg text-[10px] font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-250 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
                 >
                   <FileSpreadsheet size={12} className="text-emerald-500" />
                   <span>CSV এক্সপোর্ট</span>
@@ -634,7 +634,7 @@ export default function ReportsTab({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse font-sans">
                   <thead>
-                    <tr className="bg-slate-100/50 dark:bg-slate-900/80 text-[10px] font-bold text-slate-600 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800/80">
+                    <tr className="bg-slate-100/50 dark:bg-slate-900/80 text-xs font-bold text-slate-600 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800/80">
                       <th className="p-3 text-center w-10">#</th>
                       <th className="p-3 w-72">কর্মকর্তার নাম ও পদবী (Payee Name & Designation)</th>
                       <th className="p-3 text-center">লেট-সিটিং দিন (টাকা)</th>
@@ -648,7 +648,7 @@ export default function ReportsTab({
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50 text-xs font-medium">
                     {reportData.employeesBreakdown.map((record, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-950/20 text-slate-600 dark:text-slate-300">
-                        <td className="p-3 text-center font-mono text-[10px] text-slate-400">{toBanglaDigits(idx + 1)}</td>
+                        <td className="p-3 text-center font-mono text-xs text-slate-400">{toBanglaDigits(idx + 1)}</td>
                         <td className="p-3 text-slate-800 dark:text-slate-100 font-bold">
                           {record.employeeName} {record.designation ? `(${record.designation})` : ''}
                         </td>

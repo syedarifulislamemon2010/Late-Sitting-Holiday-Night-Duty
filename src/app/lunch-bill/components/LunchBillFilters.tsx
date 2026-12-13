@@ -133,7 +133,7 @@ export default function LunchBillFilters({
           {deductionMode === 'designation' && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">SPO</label>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">SPO</label>
                 <input
                   type="number"
                   min="0"
@@ -143,7 +143,7 @@ export default function LunchBillFilters({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">PO</label>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">PO</label>
                 <input
                   type="number"
                   min="0"
@@ -153,7 +153,7 @@ export default function LunchBillFilters({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">SO (IT)</label>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">SO (IT)</label>
                 <input
                   type="number"
                   min="0"
@@ -163,7 +163,7 @@ export default function LunchBillFilters({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Officer (IT)</label>
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Officer (IT)</label>
                 <input
                   type="number"
                   min="0"

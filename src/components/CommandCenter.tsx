@@ -159,7 +159,7 @@ export default function CommandCenter() {
           />
           <button 
             onClick={() => setIsOpen(false)}
-            className="text-[10px] font-bold px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-md transition-colors"
+            className="text-xs font-bold px-2 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-md transition-colors"
           >
             ESC
           </button>
@@ -171,7 +171,7 @@ export default function CommandCenter() {
           {/* Quick Actions (Query is empty) */}
           {query.trim().length < 2 && (
             <div className="space-y-1">
-              <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles size={11} className="text-amber-500 animate-pulse" />
                 <span>দ্রুত অ্যাকশন ও নেভিগেশন (Quick Commands)</span>
               </div>
@@ -199,7 +199,7 @@ export default function CommandCenter() {
                       </div>
                       
                       {isSelected && (
-                        <span className="flex items-center gap-1 text-[9px] font-bold text-indigo-500 dark:text-indigo-400">
+                        <span className="flex items-center gap-1 text-xs font-bold text-indigo-500 dark:text-indigo-400">
                           <span>যাও</span>
                           <CornerDownLeft size={10} />
                         </span>
@@ -214,7 +214,7 @@ export default function CommandCenter() {
           {/* Results Area (Query length >= 2) */}
           {query.trim().length >= 2 && (
             <div className="space-y-1">
-              <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
                 {loading ? 'অনুসন্ধান করা হচ্ছে...' : `সার্চ ফলাফল (${results.length}টি পাওয়া গেছে)`}
               </div>
 
@@ -256,12 +256,12 @@ export default function CommandCenter() {
                           </div>
                           <div className="leading-snug">
                             <p className="font-extrabold">{result.title}</p>
-                            <p className="text-[10px] text-slate-400 font-medium mt-0.5">{result.subtitle}</p>
+                            <p className="text-xs text-slate-400 font-medium mt-0.5">{result.subtitle}</p>
                           </div>
                         </div>
                         
                         {isSelected && (
-                          <span className="flex items-center gap-1 text-[9px] font-bold text-indigo-500 dark:text-indigo-400">
+                          <span className="flex items-center gap-1 text-xs font-bold text-indigo-500 dark:text-indigo-400">
                             <span>খুলুন</span>
                             <CornerDownLeft size={10} />
                           </span>
@@ -277,7 +277,7 @@ export default function CommandCenter() {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="bg-slate-50 dark:bg-slate-900/60 px-4 py-2 border-t border-slate-100 dark:border-slate-850 flex items-center justify-between text-[9px] font-bold text-slate-400 uppercase select-none">
+        <div className="bg-slate-50 dark:bg-slate-900/60 px-4 py-2 border-t border-slate-100 dark:border-slate-850 flex items-center justify-between text-xs font-bold text-slate-400 uppercase select-none">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <span className="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">↑↓</span>

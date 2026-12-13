@@ -108,7 +108,7 @@ export default function LunchBillTable({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{cell.name}</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">মোট কর্মকর্তা: {toBanglaDigits(cellRecs.length)} জন</p>
+                  <p className="text-xs text-slate-500 font-medium">মোট কর্মকর্তা: {toBanglaDigits(cellRecs.length)} জন</p>
                 </div>
               </div>
 
@@ -148,7 +148,7 @@ export default function LunchBillTable({
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="font-bold text-slate-800 dark:text-slate-200">{rec.employeeName}</div>
-                          <div className="text-[11px] text-slate-500 font-medium">{rec.designation}</div>
+                          <div className="text-xs text-slate-500 font-medium">{rec.designation}</div>
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-medium text-slate-600 dark:text-slate-400">
                           {rec.bankId ? toBanglaDigits(rec.bankId) : '-'}
@@ -165,7 +165,7 @@ export default function LunchBillTable({
                           {rec.leaveDays !== undefined && rec.leaveDays > 0 && (
                             <span 
                               title={`অনুমোদিত ছুটি: ${toBanglaDigits(rec.leaveDays)} দিন`}
-                              className="block mt-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 rounded px-1 py-0.2 select-none"
+                              className="block mt-0.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 rounded px-1 py-0.2 select-none"
                             >
                               ছুটি: {toBanglaDigits(rec.leaveDays)}
                             </span>

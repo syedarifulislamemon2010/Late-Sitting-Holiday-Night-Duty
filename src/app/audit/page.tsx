@@ -190,7 +190,7 @@ export default function AuditPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Search Input */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-search" className="text-[10px] font-bold text-slate-400 uppercase">ইউজার, রেকর্ড বা বিবরণ</label>
+              <label htmlFor="audit-search" className="text-xs font-bold text-slate-400 uppercase">ইউজার, রেকর্ড বা বিবরণ</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <Search size={15} />
@@ -208,7 +208,7 @@ export default function AuditPage() {
 
             {/* Action Select */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-action" className="text-[10px] font-bold text-slate-400 uppercase">কার্যক্রমের ধরণ</label>
+              <label htmlFor="audit-action" className="text-xs font-bold text-slate-400 uppercase">কার্যক্রমের ধরণ</label>
               <select
                 id="audit-action"
                 value={selectedAction}
@@ -224,7 +224,7 @@ export default function AuditPage() {
 
             {/* Cell Select */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-cell" className="text-[10px] font-bold text-slate-400 uppercase">সংশ্লিষ্ট সেল (Cell)</label>
+              <label htmlFor="audit-cell" className="text-xs font-bold text-slate-400 uppercase">সংশ্লিষ্ট সেল (Cell)</label>
               <select
                 id="audit-cell"
                 value={selectedCell}
@@ -240,21 +240,21 @@ export default function AuditPage() {
 
             {/* Date Range Picker */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-date-range" className="text-[10px] font-bold text-slate-400 uppercase">তারিখের পরিসীমা</label>
+              <label htmlFor="audit-date-range" className="text-xs font-bold text-slate-400 uppercase">তারিখের পরিসীমা</label>
               <div className="flex items-center gap-1.5 h-9">
                 <input
                   id="audit-date-range"
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
+                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
                 />
                 <ArrowRight size={14} className="text-slate-400 shrink-0" />
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
+                  className="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
                 />
               </div>
             </div>
@@ -270,13 +270,13 @@ export default function AuditPage() {
             <div className="flex bg-slate-100 dark:bg-slate-850 p-0.5 rounded-xl border border-slate-200/50 dark:border-slate-700/60 font-sans">
               <button 
                 onClick={() => setViewMode('timeline')}
-                className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all cursor-pointer ${viewMode === 'timeline' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
+                className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${viewMode === 'timeline' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
               >
                 টাইমলাইন ভিউ
               </button>
               <button 
                 onClick={() => setViewMode('table')}
-                className={`px-3 py-1 rounded-lg text-[10px] font-extrabold transition-all cursor-pointer ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
+                className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
               >
                 তালিকা ভিউ
               </button>
@@ -295,7 +295,7 @@ export default function AuditPage() {
             <div className="overflow-x-auto rounded-xl border border-slate-100">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/70 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  <tr className="bg-slate-50/70 text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                     <th className="px-5 py-3.5">সময় (Timestamp)</th>
                     <th className="px-5 py-3.5">ইউজার (Bank ID)</th>
                     <th className="px-5 py-3.5">সংশ্লিষ্ট সেল</th>
@@ -332,7 +332,7 @@ export default function AuditPage() {
                           {log.cell || 'N/A'}
                         </td>
                         <td className="px-5 py-4 text-xs">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getActionBadgeColor(log.actionType)}`}>
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${getActionBadgeColor(log.actionType)}`}>
                             {log.actionType}
                           </span>
                         </td>
@@ -378,14 +378,14 @@ export default function AuditPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-extrabold text-slate-850 dark:text-slate-150">{log.bankId}</span>
-                          <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${getActionBadgeColor(log.actionType)}`}>
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${getActionBadgeColor(log.actionType)}`}>
                             {log.actionType}
                           </span>
                           {log.cell && (
-                            <span className="text-[10px] text-slate-400 font-bold">({log.cell})</span>
+                            <span className="text-xs text-slate-400 font-bold">({log.cell})</span>
                           )}
                         </div>
-                        <span className="text-[10px] text-slate-450 dark:text-slate-400 font-bold font-sans flex items-center gap-1">
+                        <span className="text-xs text-slate-450 dark:text-slate-400 font-bold font-sans flex items-center gap-1">
                           <Clock size={11} />
                           {toBanglaDigits(localTimeStr)}
                         </span>
@@ -415,7 +415,7 @@ export default function AuditPage() {
                         })()}
                       </p>
                       
-                      <div className="flex items-center justify-between text-[10px] text-slate-450 dark:text-slate-400 pt-1 border-t border-dashed border-slate-200/50 dark:border-slate-800/60 font-sans font-semibold">
+                      <div className="flex items-center justify-between text-xs text-slate-450 dark:text-slate-400 pt-1 border-t border-dashed border-slate-200/50 dark:border-slate-800/60 font-sans font-semibold">
                         <span>রেকর্ড আইডি: {log.recordId || 'N/A'}</span>
                         <span>IP: {log.ipAddress}</span>
                       </div>
@@ -450,41 +450,41 @@ export default function AuditPage() {
             <div className="p-6 space-y-4 overflow-y-auto font-sans text-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">অ্যাকশন টাইপ</span>
-                  <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getActionBadgeColor(selectedLog.actionType)}`}>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">অ্যাকশন টাইপ</span>
+                  <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${getActionBadgeColor(selectedLog.actionType)}`}>
                     {selectedLog.actionType}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">সংশ্লিষ্ট সেল</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">সংশ্লিষ্ট সেল</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.cell || 'N/A'}</span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">ইউজার ব্যাংক আইডি</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">ইউজার ব্যাংক আইডি</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.bankId}</span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">রেকর্ড আইডি (Record ID)</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">রেকর্ড আইডি (Record ID)</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.recordId}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">সময় (Timestamp)</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">সময় (Timestamp)</span>
                   <span className="font-semibold text-slate-800 block flex items-center gap-1">
                     <Clock size={12} className="text-slate-400" />
                     {new Date(selectedLog.timestamp).toLocaleString('bn-BD', { hour12: true })}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">আইপি অ্যাড্রেস</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">আইপি অ্যাড্রেস</span>
                   <span className="font-semibold text-slate-800 block font-sans">{selectedLog.ipAddress}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">ইউজার এজেন্ট (User Agent)</span>
-                  <span className="font-semibold text-slate-600 block font-sans text-[10px] leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100 overflow-x-auto whitespace-pre-wrap">{selectedLog.userAgent}</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">ইউজার এজেন্ট (User Agent)</span>
+                  <span className="font-semibold text-slate-600 block font-sans text-xs leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100 overflow-x-auto whitespace-pre-wrap">{selectedLog.userAgent}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">কার্যক্রমের বিবরণ</span>
-                  <p className="font-semibold text-slate-800 leading-relaxed text-[11px] bg-indigo-50/30 p-3 rounded-xl border border-indigo-100/50">
+                  <span className="text-xs font-bold text-slate-400 uppercase block">কার্যক্রমের বিবরণ</span>
+                  <p className="font-semibold text-slate-800 leading-relaxed text-xs bg-indigo-50/30 p-3 rounded-xl border border-indigo-100/50">
                     {selectedLog.details}
                   </p>
                 </div>

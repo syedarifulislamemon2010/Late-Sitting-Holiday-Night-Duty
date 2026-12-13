@@ -38,7 +38,7 @@ export function RatesGuidelineCard({ activeChart, setActiveChart }: RatesGuideli
               <p className="flex justify-between items-center"><span>• যাতায়াত ভাতা:</span> <span className="app-amount-text text-slate-800 dark:text-slate-200">৳২০০</span></p>
             </div>
           </div>
-          <p className="text-[11px] text-rose-500 dark:text-rose-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-indigo-100/30 flex items-center gap-1.5">
+          <p className="text-xs text-rose-500 dark:text-rose-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-indigo-100/30 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
             <span>কর্মদিবসে অফিস ছুটির পর দায়িত্ব পালনের ক্ষেত্রে প্রযোজ্য।</span>
           </p>
@@ -61,7 +61,7 @@ export function RatesGuidelineCard({ activeChart, setActiveChart }: RatesGuideli
               <p className="flex justify-between items-center"><span>• যাতায়াত ভাতা:</span> <span className="app-amount-text text-slate-800 dark:text-slate-200">৳২৫০</span></p>
             </div>
           </div>
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-emerald-100/30 flex items-center gap-1.5">
+          <p className="text-xs text-emerald-600 dark:text-emerald-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-emerald-100/30 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
             <span>শুক্রবার, শনিবার ও সরকারি ছুটির দিনগুলোতে ডিউটি।</span>
           </p>
@@ -84,7 +84,7 @@ export function RatesGuidelineCard({ activeChart, setActiveChart }: RatesGuideli
               <p className="flex justify-between items-center"><span>• যাতায়াত ভাতা:</span> <span className="app-amount-text text-slate-800 dark:text-slate-200">৳৪০০</span></p>
             </div>
           </div>
-          <p className="text-[11px] text-rose-600 dark:text-rose-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-rose-100/30 flex items-center gap-1.5">
+          <p className="text-xs text-rose-600 dark:text-rose-400/90 leading-normal font-semibold pt-2 border-t border-dashed border-rose-100/30 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
             <span>রিপোর্ট এর ডাটা এক্সট্রাকশন, ডাটা আপ্লোড এবং ডাউনলোড ডিউটি।</span>
           </p>

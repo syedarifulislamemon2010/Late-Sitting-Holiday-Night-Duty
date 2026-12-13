@@ -80,7 +80,7 @@ export default function ExecutivesPage() {
   if (!currentUser || currentUser.role !== 'ADMIN') {
     return (
       <div className="flex h-[80vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#0b5e9e]" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }

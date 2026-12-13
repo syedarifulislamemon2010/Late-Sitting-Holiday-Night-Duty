@@ -67,7 +67,7 @@ export default function BulkEmployeeImportModal({
           <div className="p-3 bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 rounded-xl text-xs space-y-1">
             <p className="font-bold text-indigo-700 dark:text-indigo-400">💡 ক্লিপবোর্ড ইমেজ ইম্পোর্ট (Clipboard Image Import):</p>
             <p className="text-slate-600 dark:text-slate-400 leading-normal">
-              কর্মকর্তাদের নামের তালিকা সম্বলিত কোনো ইমেজ কপি করা থাকলে সরাসরি এই টেক্সটবক্সে পেস্ট (<kbd className="bg-white dark:bg-slate-800 px-1 py-0.5 rounded shadow-xs text-[10px] font-sans font-bold border border-slate-200 dark:border-slate-700">Ctrl + V</kbd>) করুন! কৃত্রিম বুদ্ধিমত্তা স্বয়ংক্রিয়ভাবে টেক্সট হিসেবে রূপান্তর করে দেবে।
+              কর্মকর্তাদের নামের তালিকা সম্বলিত কোনো ইমেজ কপি করা থাকলে সরাসরি এই টেক্সটবক্সে পেস্ট (<kbd className="bg-white dark:bg-slate-800 px-1 py-0.5 rounded shadow-xs text-xs font-sans font-bold border border-slate-200 dark:border-slate-700">Ctrl + V</kbd>) করুন! কৃত্রিম বুদ্ধিমত্তা স্বয়ংক্রিয়ভাবে টেক্সট হিসেবে রূপান্তর করে দেবে।
             </p>
           </div>
 
@@ -114,7 +114,7 @@ export default function BulkEmployeeImportModal({
                 ২. কর্মকর্তার নাম ও পদবী (প্রতি লাইনে একজন) *
               </label>
               {isImageImportLoading && (
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1">
+                <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1">
                   <span className="w-2 h-2 border border-indigo-600 border-t-transparent rounded-full animate-spin inline-block" />
                   ... বিশ্লেষণ করা হচ্ছে ...
                 </span>
@@ -131,7 +131,7 @@ export default function BulkEmployeeImportModal({
               className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-xs font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 leading-relaxed"
               disabled={isImageImportLoading}
             />
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs text-slate-400">
               প্যাটার্ন: <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded font-bold">নাম,পদবী,ব্যাংক আইডি,নথি নং,মোবাইল নম্বর,সেল</code>
             </p>
           </div>

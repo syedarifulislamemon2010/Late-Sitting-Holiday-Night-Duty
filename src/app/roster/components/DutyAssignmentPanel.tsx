@@ -364,7 +364,7 @@ export default function DutyAssignmentPanel({
             <div className="p-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-900/10 text-center space-y-2 mt-4">
               <Lock className="mx-auto text-slate-400 dark:text-slate-500 animate-bounce" size={20} />
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">কর্মকর্তা ও তারিখ নির্বাচন লকড</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 কর্মকর্তা ও তারিখ সমূহ নির্বাচন করতে অনুগ্রহ করে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন।
               </p>
             </div>
@@ -406,14 +406,14 @@ export default function DutyAssignmentPanel({
                         <button
                           type="button"
                           onClick={() => selectAllOpt1Employees(filteredOpt1Employees)}
-                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/40 text-indigo-650 dark:text-indigo-400 transition-colors cursor-pointer"
+                          className="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/40 text-indigo-650 dark:text-indigo-400 transition-colors cursor-pointer"
                         >
                           সব সিলেক্ট করুন
                         </button>
                         <button
                           type="button"
                           onClick={deselectAllOpt1Employees}
-                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
+                          className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
                         >
                           সব বাদ দিন
                         </button>
@@ -421,7 +421,7 @@ export default function DutyAssignmentPanel({
                     </div>
 
                     {/* Dot / Indicator Legend */}
-                    <div className="flex flex-wrap items-center gap-3 px-3 py-2 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200/50 dark:border-slate-800/50 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-3 px-3 py-2 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200/50 dark:border-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-400">
                       <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-amber-500 inline-block animate-pulse" />
                         <span>🟡 সরকারি ছুটি</span>
@@ -506,7 +506,7 @@ export default function DutyAssignmentPanel({
                       
                       if (isLateSitting && !status.isWorkingDay) {
                         return (
-                          <p className="text-[11px] font-bold text-red-500 mt-1.5 flex items-center gap-1.5 bg-red-50 p-2 rounded-lg border border-red-100/50">
+                          <p className="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1.5 bg-red-50 p-2 rounded-lg border border-red-100/50">
                             <AlertCircle size={12} />
                             উক্ত তারিখটি {status.label} হওয়ায় লেট সিটিং ডিউটি এন্ট্রি করা যাবে না!
                           </p>
@@ -514,7 +514,7 @@ export default function DutyAssignmentPanel({
                       }
                       if (isHoliday && status.isWorkingDay) {
                         return (
-                          <p className="text-[11px] font-bold text-red-500 mt-1.5 flex items-center gap-1.5 bg-red-50 p-2 rounded-lg border border-red-100/50">
+                          <p className="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1.5 bg-red-50 p-2 rounded-lg border border-red-100/50">
                             <AlertCircle size={12} />
                             উক্ত তারিখটি কর্মদিবস হওয়ায় সরকারি ছুটির ডিউটি এন্ট্রি করা যাবে না!
                           </p>
@@ -523,7 +523,7 @@ export default function DutyAssignmentPanel({
                       
                       if (status.isGovtHoliday) {
                         return (
-                          <p className="text-[11px] font-bold text-amber-600 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-100/50">
+                          <p className="text-xs font-bold text-amber-600 mt-1.5 flex items-center gap-1.5 bg-amber-50 p-2 rounded-lg border border-amber-100/50">
                             <AlertCircle size={12} />
                             সরকারি ছুটি: {status.holidayName}
                           </p>
@@ -531,7 +531,7 @@ export default function DutyAssignmentPanel({
                       }
                       if (status.isWeekend) {
                         return (
-                          <p className="text-[11px] font-bold text-red-550 mt-1.5 flex items-center gap-1.5 bg-red-50/40 p-2 rounded-lg border border-red-100/20">
+                          <p className="text-xs font-bold text-red-550 mt-1.5 flex items-center gap-1.5 bg-red-50/40 p-2 rounded-lg border border-red-100/20">
                             <AlertCircle size={12} />
                             সাপ্তাহিক ছুটি
                           </p>
@@ -590,14 +590,14 @@ export default function DutyAssignmentPanel({
                       <button
                         type="button"
                         onClick={() => selectAllFilteredEmployees(filteredFormEmployees)}
-                        className="flex-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
+                        className="flex-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
                         সব সিলেক্ট করুন
                       </button>
                       <button
                         type="button"
                         onClick={deselectAllFilteredEmployees}
-                        className="flex-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
+                        className="flex-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
                         সব বাদ দিন
                       </button>
@@ -655,7 +655,7 @@ export default function DutyAssignmentPanel({
                                     <p className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug break-words">{formattedName}</p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{emp.designation}</p>
                                     {emp.cell?.name && (
-                                      <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold mt-1 font-sans">{emp.cell.name}</p>
+                                      <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-1 font-sans">{emp.cell.name}</p>
                                     )}
                                   </div>
                                 </div>
@@ -663,7 +663,7 @@ export default function DutyAssignmentPanel({
                             );
                           })
                         ) : (
-                          <p className="text-[11px] text-center text-slate-400 py-4 col-span-full">কর্মকর্তা পাওয়া যায়নি</p>
+                          <p className="text-xs text-center text-slate-400 py-4 col-span-full">কর্মকর্তা পাওয়া যায়নি</p>
                         );
                       })()}
                     </div>

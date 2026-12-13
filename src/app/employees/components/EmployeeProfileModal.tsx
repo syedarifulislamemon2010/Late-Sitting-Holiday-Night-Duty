@@ -92,30 +92,30 @@ export default function EmployeeProfileModal({
 
           <div className="grid grid-cols-2 gap-3 text-left">
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">পদবী</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">পদবী</span>
               <p className="text-xs font-bold text-slate-850 dark:text-slate-150">{employee.designation}</p>
               {employee.designationEn && (
-                <p className="text-[11px] font-semibold text-slate-500 font-sans">{employee.designationEn}</p>
+                <p className="text-xs font-semibold text-slate-500 font-sans">{employee.designationEn}</p>
               )}
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">সেল</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">সেল</span>
               <p className="text-xs font-bold text-slate-850 dark:text-slate-150">{employee.cell?.name || 'তথ্য নেই'}</p>
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">ব্যাংক আইডি</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">ব্যাংক আইডি</span>
               <p className={`text-xs font-sans tabular-nums ${employee.bankId ? 'font-bold text-slate-850 dark:text-slate-150' : 'italic text-slate-400 dark:text-slate-600'}`}>
                 {employee.bankId || 'প্রদান করা হয়নি'}
               </p>
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">ব্যক্তিগত নথি নং</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">ব্যক্তিগত নথি নং</span>
               <p className={`text-xs font-mono ${employee.fileNo ? 'font-bold text-slate-850 dark:text-slate-150' : 'italic text-slate-400 dark:text-slate-600'}`}>
                 {employee.fileNo || 'প্রদান করা হয়নি'}
               </p>
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">মোবাইল নম্বর</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">মোবাইল নম্বর</span>
               <p className={`text-xs font-sans tabular-nums ${employee.mobile ? 'font-bold text-slate-850 dark:text-slate-150' : 'italic text-slate-400 dark:text-slate-600'}`}>
                 {employee.mobile ? toBanglaDigits(employee.mobile) : 'প্রদান করা হয়নি'}
               </p>

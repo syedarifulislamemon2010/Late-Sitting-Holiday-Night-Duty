@@ -33,7 +33,7 @@ export default function RenameDocumentModal({
       aria-modal="true"
       aria-labelledby="rename-doc-title"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 id="rename-doc-title" className="text-md font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <FileSignature size={18} className="text-indigo-500" />

@@ -417,14 +417,14 @@ export default function LedgerTab({
           >
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">লেট সিটিং বিল (Snacks + Travel)</p>
+                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">লেট সিটিং বিল (Snacks + Travel)</p>
                 <h3 className="app-kpi-value text-slate-900 dark:text-slate-100 font-sans text-2xl font-black tabular-nums">৳{toBanglaDigits(metrics.totalLateSittingBill.toLocaleString('en-US'))}</h3>
               </div>
               <div className="p-2.5 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 rounded-xl border border-purple-100 dark:border-purple-900/30 shadow-xs">
                 <Clock size={16} />
               </div>
             </div>
-            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-[11px]">
+            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-xs">
               <p>• নাস্তা বরাদ্দ (৳১০০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalLateAllowance1.toLocaleString('en-US'))}</span></p>
               <p>• যাতায়াত বরাদ্দ (৳২০০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalLateAllowance2.toLocaleString('en-US'))}</span></p>
             </div>
@@ -438,14 +438,14 @@ export default function LedgerTab({
           >
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">হলিডে ডিউটি বিল (Lunch + Travel)</p>
+                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">হলিডে ডিউটি বিল (Lunch + Travel)</p>
                 <h3 className="app-kpi-value text-slate-900 dark:text-slate-100 font-sans text-2xl font-black tabular-nums">৳{toBanglaDigits(metrics.totalHolidayBill.toLocaleString('en-US'))}</h3>
               </div>
               <div className="p-2.5 bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 rounded-xl border border-sky-100 dark:border-sky-900/30 shadow-xs">
                 <Award size={16} />
               </div>
             </div>
-            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-[11px]">
+            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-xs">
               <p>• দুপুরের খাবার (৳২৫০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalHolidayAllowance1.toLocaleString('en-US'))}</span></p>
               <p>• যাতায়াত বরাদ্দ (৳২৫০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalHolidayAllowance2.toLocaleString('en-US'))}</span></p>
             </div>
@@ -459,14 +459,14 @@ export default function LedgerTab({
           >
             <div className="flex justify-between items-start">
               <div className="space-y-1 flex-1">
-                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">নাইট শিফট বিল (Dinner + Travel)</p>
+                <p className="app-metadata-text font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">নাইট শিফট বিল (Dinner + Travel)</p>
                 <h3 className="app-kpi-value text-slate-900 dark:text-slate-100 font-sans text-2xl font-black tabular-nums">৳{toBanglaDigits(metrics.totalNightBill.toLocaleString('en-US'))}</h3>
               </div>
               <div className="p-2.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-xl border border-blue-100 dark:border-blue-900/30 shadow-xs">
                 <ShieldCheck size={16} />
               </div>
             </div>
-            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-[11px]">
+            <div className="app-metadata-text text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2.5 mt-3 space-y-0.5 text-xs">
               <p>• রাতের খাবার (৳৬০০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalNightAllowance1.toLocaleString('en-US'))}</span></p>
               <p>• যাতায়াত বরাদ্দ (৳৪০০): <span className="font-bold text-slate-700 dark:text-slate-200 font-sans tabular-nums">৳{toBanglaDigits(metrics.totalNightAllowance2.toLocaleString('en-US'))}</span></p>
             </div>
@@ -480,14 +480,14 @@ export default function LedgerTab({
           >
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <p className="app-metadata-text font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider text-[10px]">সর্বমোট প্রদেয় বিল (Grand Total)</p>
+                <p className="app-metadata-text font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider text-xs">সর্বমোট প্রদেয় বিল (Grand Total)</p>
                 <h3 className="app-kpi-value text-emerald-700 dark:text-emerald-300 font-sans text-2xl font-black tabular-nums">৳{toBanglaDigits(metrics.grandTotal.toLocaleString('en-US'))}</h3>
               </div>
               <div className="p-2.5 bg-emerald-600 text-white rounded-xl shadow-xs">
                 <DollarSign size={16} />
               </div>
             </div>
-            <div className="app-metadata-text text-slate-400 border-t border-emerald-500/20 dark:border-emerald-500/20 pt-2.5 mt-3 space-y-0.5 text-[11px]">
+            <div className="app-metadata-text text-slate-400 border-t border-emerald-500/20 dark:border-emerald-500/20 pt-2.5 mt-3 space-y-0.5 text-xs">
               <p>• সর্বমোট আপ্যায়ন: <span className="font-bold text-emerald-700 dark:text-emerald-300 font-sans tabular-nums">৳{toBanglaDigits((metrics.totalLateAllowance1 + metrics.totalHolidayAllowance1 + metrics.totalNightAllowance1).toLocaleString('en-US'))}</span></p>
               <p>• সর্বমোট যাতায়াত: <span className="font-bold text-emerald-700 dark:text-emerald-300 font-sans tabular-nums">৳{toBanglaDigits((metrics.totalLateAllowance2 + metrics.totalHolidayAllowance2 + metrics.totalNightAllowance2).toLocaleString('en-US'))}</span></p>
             </div>
@@ -531,21 +531,21 @@ export default function LedgerTab({
                       <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs truncate">
                         {emp.name}
                       </h4>
-                      <p className="text-[10px] text-slate-400 font-medium truncate mt-0.5">
+                      <p className="text-xs text-slate-400 font-medium truncate mt-0.5">
                         {emp.designation}
                       </p>
                     </div>
-                    <span className="shrink-0 px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-100 dark:bg-slate-900 text-slate-400">
+                    <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-slate-900 text-slate-400">
                       ID: {emp.bankId || emp.id}
                     </span>
                   </div>
 
-                  <div className="mt-2.5 flex items-center justify-between bg-slate-50/60 dark:bg-slate-900/40 px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-850 text-[11px] font-sans">
+                  <div className="mt-2.5 flex items-center justify-between bg-slate-50/60 dark:bg-slate-900/40 px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-850 text-xs font-sans">
                     <div className="flex items-center gap-1.5 text-slate-400">
                       <AlertCircle size={12} className="shrink-0 text-slate-350" />
-                      <span className="text-[10px] font-medium">এই মাসে কোনো বিল নেই</span>
+                      <span className="text-xs font-medium">এই মাসে কোনো বিল নেই</span>
                     </div>
-                    <span className="font-bold font-sans text-[11px] text-slate-400 tabular-nums">৳০/-</span>
+                    <span className="font-bold font-sans text-xs text-slate-400 tabular-nums">৳০/-</span>
                   </div>
                 </div>
               );
@@ -570,17 +570,17 @@ export default function LedgerTab({
                       <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm leading-tight truncate">
                         {emp.name}
                       </h4>
-                      <p className="text-[10px] text-slate-450 dark:text-slate-400 font-semibold mt-0.5 truncate">
+                      <p className="text-xs text-slate-450 dark:text-slate-400 font-semibold mt-0.5 truncate">
                         {emp.designation}
                       </p>
                     </div>
-                    <span className="shrink-0 px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400">
+                    <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400">
                       ID: {emp.bankId || emp.id}
                     </span>
                   </div>
 
                   {/* Metrics Grid (4 mini boxes with Grand Total distinct accent) */}
-                  <div className="grid grid-cols-2 gap-2.5 pt-3 text-[10px] font-sans">
+                  <div className="grid grid-cols-2 gap-2.5 pt-3 text-xs font-sans">
                     <div className="bg-slate-50/70 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-150 dark:border-slate-800/80 space-y-0.5">
                       <p className="text-purple-600 dark:text-purple-400 font-bold uppercase tracking-wider text-[8.5px]">লেট সিটিং</p>
                       <p className="font-extrabold text-slate-850 dark:text-slate-200 text-xs tabular-nums">
@@ -609,7 +609,7 @@ export default function LedgerTab({
 
                   {/* Duties Detail List with Consistent Scroll Area & Fade Cue */}
                   <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                    <p className="text-[10px] font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider font-sans">ডিউটিসমূহের বিবরণী:</p>
+                    <p className="text-xs font-bold text-slate-450 dark:text-slate-400 uppercase tracking-wider font-sans">ডিউটিসমূহের বিবরণী:</p>
                     {empDuties.length > 0 ? (
                       <div className="relative">
                         <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1 slim-scrollbar">
@@ -625,15 +625,15 @@ export default function LedgerTab({
 
                             return (
                               <div key={idx} className="p-2.5 bg-slate-50/60 dark:bg-slate-900/30 border border-slate-150 dark:border-slate-800 rounded-xl space-y-1.5">
-                                <div className="flex justify-between items-center text-[9px] font-sans gap-1.5">
-                                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border shrink-0 ${categoryColor}`}>
+                                <div className="flex justify-between items-center text-xs font-sans gap-1.5">
+                                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold border shrink-0 ${categoryColor}`}>
                                     {categoryLabel}
                                   </span>
-                                  <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 break-all text-right truncate">
+                                  <span className="font-mono text-xs text-slate-400 dark:text-slate-500 break-all text-right truncate">
                                     Ref: {duty.orderRef}
                                   </span>
                                 </div>
-                                <div className="text-[11px] text-slate-700 dark:text-slate-300 font-sans flex justify-between font-bold">
+                                <div className="text-xs text-slate-700 dark:text-slate-300 font-sans flex justify-between font-bold">
                                   <span>মোট দিন: <span className="font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">{toBanglaDigits(duty.days)}</span> দিন</span>
                                   <span className="text-primary dark:text-blue-400 font-extrabold tabular-nums">৳{toBanglaDigits(duty.amount.toLocaleString('en-US'))}</span>
                                 </div>
@@ -652,7 +652,7 @@ export default function LedgerTab({
                         )}
                       </div>
                     ) : (
-                      <p className="text-[10px] text-slate-400 italic font-sans py-1">এই মাসে কোনো ডিউটি করেননি।</p>
+                      <p className="text-xs text-slate-400 italic font-sans py-1">এই মাসে কোনো ডিউটি করেননি।</p>
                     )}
                   </div>
 
@@ -692,8 +692,8 @@ export default function LedgerTab({
         </div>
 
         {/* Category Color Legend */}
-        <div className="flex flex-wrap items-center gap-2.5 py-2 px-3.5 bg-slate-50/80 dark:bg-slate-900/50 rounded-xl border border-slate-150 dark:border-slate-800/80 text-[11px] font-sans">
-          <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">ক্যাটাগরি নির্দেশিকা (Legend):</span>
+        <div className="flex flex-wrap items-center gap-2.5 py-2 px-3.5 bg-slate-50/80 dark:bg-slate-900/50 rounded-xl border border-slate-150 dark:border-slate-800/80 text-xs font-sans">
+          <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">ক্যাটাগরি নির্দেশিকা (Legend):</span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/50">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
             রাত্রীকালীন ভাতা (Night Duty)
@@ -771,14 +771,14 @@ export default function LedgerTab({
                       <td className="px-3.5 py-4 text-center font-mono font-bold text-slate-400">
                         {toBanglaDigits(idx + 1)}
                       </td>
-                      <td className="px-4 py-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all leading-relaxed min-w-[200px] max-w-[240px]">
+                      <td className="px-4 py-4 font-mono text-xs text-slate-500 dark:text-slate-400 break-all leading-relaxed min-w-[200px] max-w-[240px]">
                         {order.orderRef}
                       </td>
                       <td className="px-4 py-4 text-center font-sans text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {order.orderDate}
                       </td>
                       <td className="px-4 py-4 text-center font-sans">
-                        <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                        <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border ${
                           order.category === 'LATE_SITTING'
                             ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900/50'
                             : order.category === 'HOLIDAY'
@@ -795,7 +795,7 @@ export default function LedgerTab({
                         <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm tabular-nums">
                           {toBanglaDigits(totalDays)} দিন (<span className="text-primary dark:text-blue-400 font-black">৳{toBanglaDigits(billTotal.toLocaleString('en-US'))}/-</span>)
                         </div>
-                        <div className="mt-1 text-[10px] text-slate-400 font-sans flex items-center justify-center gap-1.5">
+                        <div className="mt-1 text-xs text-slate-400 font-sans flex items-center justify-center gap-1.5">
                           <span>{apyaonName}: ৳{toBanglaDigits(orderApyaon.toLocaleString('en-US'))}</span>
                           <span className="text-slate-300 dark:text-slate-600">•</span>
                           <span>{transportName}: ৳{toBanglaDigits(orderTransport.toLocaleString('en-US'))}</span>
@@ -807,7 +807,7 @@ export default function LedgerTab({
                             <div className="flex items-center justify-end gap-1.5">
                               <button 
                                 onClick={() => handleLoadBillForEditing(bill.orderRef)}
-                                className="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-[11px] font-bold shadow-xs transition-all cursor-pointer font-sans"
+                                className="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
                                 title="বিল সম্পাদন করুন"
                               >
                                 <CheckCircle size={12} />
@@ -815,7 +815,7 @@ export default function LedgerTab({
                               </button>
                               <button 
                                 onClick={() => setViewingOrder(bill)}
-                                className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer font-sans"
+                                className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer font-sans"
                                 title="বিল বিবরণী দেখুন ও প্রিন্ট করুন"
                               >
                                 <Eye size={12} />
@@ -824,7 +824,7 @@ export default function LedgerTab({
                               {hasDeletePermission(bill) && (
                                 <button 
                                   onClick={() => handleDeleteOrder(bill.id)}
-                                  className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-955/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950/40 rounded-lg text-[11px] font-semibold transition-all cursor-pointer font-sans"
+                                  className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-955/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer font-sans"
                                   title="বিল বিবরণী মুছে ফেলুন"
                                 >
                                   <Trash2 size={12} />
@@ -835,7 +835,7 @@ export default function LedgerTab({
                           ) : (
                             <button 
                               onClick={() => handleGenerateBillFromOrder(order)}
-                              className="h-8 px-3.5 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-bold shadow-xs transition-all cursor-pointer font-sans"
+                              className="h-8 px-3.5 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
                               title="বিল জেনারেট করুন"
                             >
                               <Receipt size={13} />
@@ -874,7 +874,7 @@ export default function LedgerTab({
       {/* Interactive Detail Modal Popup */}
       {selectedDetailCategory && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200 font-sans">
-          <div className="bg-white dark:bg-slate-950 rounded-3xl p-6 max-w-5xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
+          <div className="bg-white dark:bg-slate-950 rounded-2xl p-6 max-w-5xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -922,14 +922,14 @@ export default function LedgerTab({
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-800 dark:text-slate-200">{item.employeeName}</div>
-                          <div className="text-[10px] text-slate-400">{item.designation}</div>
+                          <div className="text-xs text-slate-400">{item.designation}</div>
                         </td>
                         <td className="px-4 py-3 font-semibold text-slate-650 dark:text-slate-400">
                           {item.cellName}
                         </td>
                         {selectedDetailCategory === 'GRAND_TOTAL' && (
                           <td className="px-4 py-3 text-center font-sans">
-                            <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                            <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                               item.category === 'LATE_SITTING'
                                 ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900/50'
                                 : item.category === 'HOLIDAY'
@@ -940,7 +940,7 @@ export default function LedgerTab({
                             </span>
                           </td>
                         )}
-                        <td className="px-4 py-3 font-mono text-[11px] text-slate-600 dark:text-slate-400 break-all max-w-[200px]">
+                        <td className="px-4 py-3 font-mono text-xs text-slate-600 dark:text-slate-400 break-all max-w-[200px]">
                           {item.orderRef}
                         </td>
                         <td className="px-4 py-3 text-center font-sans font-bold text-slate-800 dark:text-slate-200 tabular-nums">

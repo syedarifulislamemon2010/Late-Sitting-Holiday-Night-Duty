@@ -40,15 +40,15 @@ export function ExecutiveProfileModal({
           {/* Grid of Attributes */}
           <div className="grid grid-cols-2 gap-3 text-left">
             <div className="p-3 bg-slate-50/70 dark:bg-slate-950/20 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">পদবী</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">পদবী</span>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{profileExec.designation}</p>
             </div>
             <div className="p-3 bg-slate-50/70 dark:bg-slate-950/20 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">ব্যাংক আইডি</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">ব্যাংক আইডি</span>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-100 font-sans">{profileExec.bankId || 'প্রদান করা হয়নি'}</p>
             </div>
             <div className="p-3 bg-slate-50/70 dark:bg-slate-950/20 border border-slate-100 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">ব্যক্তিগত নথি নং</span>
+              <span className="text-xs font-bold text-slate-400 uppercase">ব্যক্তিগত নথি নং</span>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-100 font-sans">{profileExec.fileNo || 'প্রদান করা হয়নি'}</p>
             </div>
           </div>

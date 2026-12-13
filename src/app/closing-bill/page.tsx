@@ -591,7 +591,7 @@ export default function ClosingBillPage() {
               {/* Cell Filter */}
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">শাখা/সেল</label>
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">শাখা/সেল</label>
                   <select
                     value={filterCell}
                     onChange={(e) => setFilterCell(e.target.value)}
@@ -608,7 +608,7 @@ export default function ClosingBillPage() {
 
               {/* Type Filter */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ধরণ</label>
+                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ধরণ</label>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
@@ -641,7 +641,7 @@ export default function ClosingBillPage() {
         {loading ? (
           <TableSkeleton rows={8} columns={6} />
         ) : !selectedMonth ? (
-          <div className="glass-card p-10 rounded-3xl text-center space-y-6 flex flex-col items-center justify-center max-w-2xl mx-auto border border-slate-200/60 dark:border-slate-800/80 animate-scale-up">
+          <div className="glass-card p-10 rounded-2xl text-center space-y-6 flex flex-col items-center justify-center max-w-2xl mx-auto border border-slate-200/60 dark:border-slate-800/80 animate-scale-up">
             <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-950 text-slate-400 dark:text-slate-600 flex items-center justify-center animate-pulse">
               <Calendar size={28} />
             </div>
@@ -661,7 +661,7 @@ export default function ClosingBillPage() {
                 <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base">
                   ক্লোজিং বিল শিট - {cells.find(c => c.id === primaryCellId)?.name || ''} - {getBanglaMonthLabel(selectedMonth)}
                 </h3>
-                <p className="text-[10px] mt-0.5 font-sans">
+                <p className="text-xs mt-0.5 font-sans">
                   {savedBill ? (
                     <span className="text-emerald-600 font-bold flex items-center gap-1">
                       <CheckCircle size={10} /> প্রশাসন সেল কর্তৃক ডাটাবেজে চূড়ান্তকৃত ক্লোজিং শিট
@@ -912,7 +912,7 @@ export default function ClosingBillPage() {
             </div>
           </div>
         ) : (
-          <div className="glass-card p-10 rounded-3xl text-center space-y-6 flex flex-col items-center justify-center max-w-2xl mx-auto border border-slate-200/60 dark:border-slate-800/80 animate-scale-up">
+          <div className="glass-card p-10 rounded-2xl text-center space-y-6 flex flex-col items-center justify-center max-w-2xl mx-auto border border-slate-200/60 dark:border-slate-800/80 animate-scale-up">
             <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-950 text-slate-400 dark:text-slate-600 flex items-center justify-center">
               <Lock size={28} />
             </div>
@@ -933,7 +933,7 @@ export default function ClosingBillPage() {
               <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div>
                   <h4 className="font-extrabold text-slate-800 dark:text-slate-50 text-sm">ইন-পেজ ক্লোজিং বিল প্রিন্ট প্রিভিউ</h4>
-                  <p className="text-[10px] text-slate-400 mt-0.5">নতুন ট্যাবে ওপেন না করে সরাসরি ড্যাশবোর্ড থেকে প্রিভিউ করুন।</p>
+                  <p className="text-xs text-slate-400 mt-0.5">নতুন ট্যাবে ওপেন না করে সরাসরি ড্যাশবোর্ড থেকে প্রিভিউ করুন।</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button 

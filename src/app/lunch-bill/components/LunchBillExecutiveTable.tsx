@@ -66,7 +66,7 @@ export default function LunchBillExecutiveTable({
       <div className="overflow-x-auto w-full">
         <table className="w-full text-xs text-center border-collapse">
           <thead>
-            <tr className="bg-rose-50/30 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300 font-bold text-[11px] border-b border-rose-150 dark:border-rose-900/40 uppercase tracking-wider">
+            <tr className="bg-rose-50/30 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300 font-bold text-xs border-b border-rose-150 dark:border-rose-900/40 uppercase tracking-wider">
               <th className="py-2.5 px-1 w-7 text-center">ক্রমিক</th>
               <th className="py-2.5 px-2 text-left min-w-[120px]">নির্বাহীর নাম</th>
               <th className="py-2.5 px-1 text-center">পদবী</th>
@@ -94,8 +94,8 @@ export default function LunchBillExecutiveTable({
                 <tr key={r.employeeId} className="hover:bg-rose-50/20 dark:hover:bg-rose-950/10 transition-colors">
                   <td className="py-2 px-1 font-bold text-rose-800 dark:text-rose-300 text-xs">{toBanglaDigits(index + 1)}</td>
                   <td className="py-2 px-2 text-left font-extrabold text-rose-900 dark:text-rose-100 text-xs">{r.employeeName}</td>
-                  <td className="py-2 px-1 font-bold text-rose-700 dark:text-rose-300 text-[11px]">{r.designation}</td>
-                  <td className="py-2 px-1 text-[11px] font-semibold font-sans">{r.bankId || '-'}</td>
+                  <td className="py-2 px-1 font-bold text-rose-700 dark:text-rose-300 text-xs">{r.designation}</td>
+                  <td className="py-2 px-1 text-xs font-semibold font-sans">{r.bankId || '-'}</td>
                   <td className="py-2 px-1 font-semibold font-sans text-[10.5px] text-rose-800 dark:text-rose-300">
                     {(() => {
                       const exec = executives.find(e => e.id === r.employeeId);

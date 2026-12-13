@@ -313,7 +313,7 @@ export default function TrashPage() {
             <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/70 dark:bg-slate-950/40 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                  <tr className="bg-slate-50/70 dark:bg-slate-950/40 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
                     <th className="px-5 py-3.5 w-12 text-center">
                       <input 
                         type="checkbox" 
@@ -361,18 +361,18 @@ export default function TrashPage() {
 
                         <td className="px-5 py-4">
                           <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{item.name}</p>
-                          <p className="text-[10px] text-slate-400 font-sans mt-0.5">ID: {item.entityId}</p>
+                          <p className="text-xs text-slate-400 font-sans mt-0.5">ID: {item.entityId}</p>
                         </td>
 
                         <td className="px-5 py-4">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${getCategoryBadgeColor(item.entityType)}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${getCategoryBadgeColor(item.entityType)}`}>
                             {getCategoryName(item.entityType)}
                           </span>
                         </td>
 
                         <td className="px-5 py-4 text-xs font-semibold text-slate-600 dark:text-slate-350">
                           <div>{delDate}</div>
-                          <div className="text-[10px] text-slate-400 dark:text-slate-500 font-medium font-sans mt-0.5">{delTime}</div>
+                          <div className="text-xs text-slate-400 dark:text-slate-500 font-medium font-sans mt-0.5">{delTime}</div>
                         </td>
 
                         <td className="px-5 py-4">
@@ -395,7 +395,7 @@ export default function TrashPage() {
                               রিস্টোর
                             </button>
                             
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
                               স্থায়ী সংরক্ষণ
                             </span>
                           </div>

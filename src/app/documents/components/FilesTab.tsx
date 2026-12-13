@@ -229,11 +229,11 @@ export default function FilesTab({
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-100 max-w-[200px] truncate mx-auto">
                       {selectedFile.name}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                       সাইজ: {formatFileSize(selectedFile.size)}
                     </p>
                   </div>
-                  <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
                     সংযুক্ত করা হয়েছে
                   </span>
                 </div>
@@ -246,11 +246,11 @@ export default function FilesTab({
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                       এখানে ড্রাগ করে ফাইলটি ফেলুন অথবা
                     </p>
-                    <p className="text-[11px] text-indigo-500 font-semibold mt-1">
+                    <p className="text-xs text-indigo-500 font-semibold mt-1">
                       কম্পিউটার থেকে ব্রাউজ করুন
                     </p>
                   </div>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-400 font-medium">
+                  <p className="text-xs text-slate-400 dark:text-slate-400 font-medium">
                     শুধুমাত্র পিডিএফ (.pdf) ফাইল, সর্বোচ্চ ১০ এমবি
                   </p>
                 </div>
@@ -361,7 +361,7 @@ export default function FilesTab({
               {showFilesFilters && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border border-slate-200/50 dark:border-slate-800/60 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 animate-fadeIn">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথির উৎস</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথির উৎস</label>
                     <select
                       value={filesFilterOrigin}
                       onChange={(e) => setFilesFilterOrigin(e.target.value)}
@@ -376,7 +376,7 @@ export default function FilesTab({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ফাইলের সাইজ</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ফাইলের সাইজ</label>
                     <select
                       value={filesFilterSize}
                       onChange={(e) => setFilesFilterSize(e.target.value)}
@@ -416,7 +416,7 @@ export default function FilesTab({
                           {doc.name}
                         </h4>
                         
-                        <div className="flex flex-col gap-1 text-[10px] text-slate-400 dark:text-slate-400 font-medium">
+                        <div className="flex flex-col gap-1 text-xs text-slate-400 dark:text-slate-400 font-medium">
                           <span className="flex items-center gap-1">
                             <Calendar size={11} />
                             {formatDateBengali(doc.uploadedAt)}
@@ -435,7 +435,7 @@ export default function FilesTab({
                           href={doc.filePath} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-[10px] font-bold transition-all"
+                          className="flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-bold transition-all"
                           title="ভিউ করুন"
                         >
                           <Eye size={12} />
@@ -454,7 +454,7 @@ export default function FilesTab({
                         {doc.name.includes('লাঞ্চ বিল') && currentUser?.role !== 'USER' && (
                           <button 
                             onClick={() => router.push(`/lunch-bill`)}
-                            className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-[10px] font-extrabold transition-all border border-slate-200 dark:border-slate-700"
+                            className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-extrabold transition-all border border-slate-200 dark:border-slate-700"
                             title="লাঞ্চ বিল শিটে ফিরে এডিট করুন"
                           >
                             <FileSignature size={12} />
@@ -480,7 +480,7 @@ export default function FilesTab({
           </div>
 
           {!loading && filteredDocuments.length > 0 && (
-            <div className="border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-slate-400">
+            <div className="border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
               <span className="font-semibold">ডিউটি বিল ও অফিস আদেশ নথি সংরক্ষণাগার</span>
               <span className="bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
                 নিরাপদ স্টোরেজ

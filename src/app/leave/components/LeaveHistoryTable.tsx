@@ -25,7 +25,7 @@ export default function LeaveHistoryTable({
     <Card
       title="বিগত আবেদনসমূহ"
       actions={
-        <span className="text-[10px] bg-slate-100 dark:bg-slate-900 text-slate-650 dark:text-slate-400 px-2 py-0.5 rounded-full font-bold">
+        <span className="text-xs bg-slate-100 dark:bg-slate-900 text-slate-650 dark:text-slate-400 px-2 py-0.5 rounded-full font-bold">
           মোট: {toBanglaDigits(archivedLeaves.length)} টি
         </span>
       }
@@ -46,7 +46,7 @@ export default function LeaveHistoryTable({
                   <p className="font-extrabold text-slate-905 dark:text-slate-100 text-xs">
                     {getLeaveTypeShortLabel(leave.leaveType)}
                   </p>
-                  <p className="text-[10px] text-slate-500 font-bold mt-0.5">
+                  <p className="text-xs text-slate-500 font-bold mt-0.5">
                     আবেদনের তারিখ: {toDisplayDateStr(leave.applicationDate)}
                   </p>
                 </div>
@@ -77,7 +77,7 @@ export default function LeaveHistoryTable({
                   </button>
                 </div>
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400 font-semibold bg-white dark:bg-slate-950 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
+              <div className="text-xs text-slate-600 dark:text-slate-400 font-semibold bg-white dark:bg-slate-950 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
                 সময়কাল: <span className="font-bold text-slate-800 dark:text-slate-205">{toDisplayDateStr(leave.startDate)} হতে {toDisplayDateStr(leave.endDate)}</span>
               </div>
             </div>

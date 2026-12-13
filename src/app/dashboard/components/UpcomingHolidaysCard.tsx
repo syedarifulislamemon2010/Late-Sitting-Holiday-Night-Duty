@@ -40,13 +40,13 @@ export function UpcomingHolidaysCard({ finalUpcomingHolidays, selectedYear, curr
                   <p className="text-base sm:text-lg font-black leading-none tracking-tight tabular-nums">
                     {toBanglaDigits(dateObj.getDate())}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] leading-none mt-1.5 font-bold">
+                  <p className="text-xs leading-none mt-1.5 font-bold">
                     {MONTH_NAMES[dateObj.getMonth()]}
                   </p>
                 </div>
                 <div className="leading-normal space-y-1">
                   <p className="app-card-heading text-slate-850 dark:text-slate-100">{holiday.name}</p>
-                  <p className="app-body-subtext text-[11px] sm:text-xs">
+                  <p className="app-body-subtext text-xs">
                     {toBanglaDigits(dateObj.toLocaleDateString('bn-BD', { weekday: 'long' }))} ({toBanglaDigits(holiday.date)})
                   </p>
                 </div>

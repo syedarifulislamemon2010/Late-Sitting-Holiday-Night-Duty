@@ -154,13 +154,13 @@ export default function RosterListPanel({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800">
-              <th className="p-2.5 text-[10px] uppercase font-bold tracking-wider text-center w-10">ক্রমিক</th>
-              <th className="p-2.5 text-[10px] uppercase font-bold tracking-wider max-w-[160px]">স্মারক সূত্র নং</th>
-              <th className="p-2.5 text-[10px] uppercase font-bold tracking-wider">তারিখ</th>
-              <th className={`p-2.5 text-[10px] uppercase font-bold tracking-wider ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>ক্যাটাগরি</th>
-              <th className={`p-2.5 text-[10px] uppercase font-bold tracking-wider text-center font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট ডিউটি</th>
-              <th className={`p-2.5 text-[10px] uppercase font-bold tracking-wider text-right font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট বিল</th>
-              <th className={`p-2.5 text-[10px] uppercase font-bold tracking-wider text-right ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>অ্যাকশন</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider text-center w-10">ক্রমিক</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider max-w-[160px]">স্মারক সূত্র নং</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider">তারিখ</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>ক্যাটাগরি</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-center font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট ডিউটি</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট বিল</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>অ্যাকশন</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-slate-950/20 font-medium">
@@ -201,7 +201,7 @@ export default function RosterListPanel({
                     {bnDate}
                   </td>
                   <td className={`p-2.5 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${
+                    <span className={`px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${
                       order.category === 'HOLIDAY' 
                         ? 'bg-red-50 text-red-655 border border-red-100 dark:bg-red-955/20 dark:text-red-400 dark:border-red-900/30' 
                         : order.category === 'NIGHT_SHIFT'
@@ -418,24 +418,24 @@ export default function RosterListPanel({
                     </td>
                     <td className="px-5 py-3.5 font-sans font-semibold text-slate-800 dark:text-slate-200 leading-snug">
                       {datesJoined}
-                      <p className="text-[10px] text-slate-400 mt-0.5 font-normal leading-normal">{bnDatesJoined}</p>
+                      <p className="text-xs text-slate-400 mt-0.5 font-normal leading-normal">{bnDatesJoined}</p>
                     </td>
                     <td className={`px-5 py-3.5 text-slate-500 dark:text-slate-400 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
                       {group.employee.cell?.name || 'N/A'}
                     </td>
                     <td className="px-5 py-3.5">
                       <p className="font-bold text-slate-800 dark:text-slate-200">{group.employee.name}</p>
-                      {group.duties[0]?.description && <p className="text-[10px] text-slate-400 font-normal italic mt-0.5">মন্তব্য: {group.duties[0].description}</p>}
+                      {group.duties[0]?.description && <p className="text-xs text-slate-400 font-normal italic mt-0.5">মন্তব্য: {group.duties[0].description}</p>}
                     </td>
-                    <td className={`px-5 py-3.5 font-sans text-[11px] ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
+                    <td className={`px-5 py-3.5 font-sans text-xs ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
                       {group.employee.designation}
                     </td>
                     <td className={`px-5 py-3.5 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold ${getDutyBadgeStyles(group.type)}`}>
+                      <span className={`px-2.5 py-1 rounded-lg border text-xs font-bold ${getDutyBadgeStyles(group.type)}`}>
                         {group.type === 'LATE_SITTING' ? 'Late Sitting (লেট সিটিং)' : group.type === 'HOLIDAY' ? 'Holiday Duty (ছুটির দিনে)' : 'Night Shift (রাত্রিকালীন ডিউটি)'}
                       </span>
                       {group.duties.some(d => d.orderRef) && (
-                        <div className="mt-1.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold font-mono flex items-center gap-1">
+                        <div className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-extrabold font-mono flex items-center gap-1">
                           <span>স্মারকঃ {group.duties.find(d => d.orderRef)?.orderRef}</span>
                         </div>
                       )}
@@ -636,7 +636,7 @@ export default function RosterListPanel({
                               }
                             });
                           }}
-                          className={`py-2 px-1 text-[10px] font-bold rounded-lg border text-center transition-all cursor-pointer ${
+                          className={`py-2 px-1 text-xs font-bold rounded-lg border text-center transition-all cursor-pointer ${
                             isSelected
                               ? 'bg-indigo-600 border-indigo-600 text-white font-extrabold shadow-md scale-102 hover:bg-indigo-700'
                               : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200/50 dark:border-slate-800/50 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -657,7 +657,7 @@ export default function RosterListPanel({
                         const mm = String(today.getMonth() + 1).padStart(2, '0');
                         changeSelectedMonths([`${today.getFullYear()}-${mm}`]);
                       }}
-                      className="text-[9px] font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors"
+                      className="text-xs font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors"
                     >
                       চলতি মাস রিসেট
                     </button>
@@ -665,7 +665,7 @@ export default function RosterListPanel({
                     <button
                       type="button"
                       onClick={() => setIsMonthPickerOpen(false)}
-                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-md transition-colors cursor-pointer"
+                      className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-md transition-colors cursor-pointer"
                     >
                       ঠিক আছে
                     </button>
@@ -702,7 +702,7 @@ export default function RosterListPanel({
                   }`}
                 >
                   অপেক্ষমান অর্ডার জেনারেট করুন
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     activeRosterTab === 'pending'
                       ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                       : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
@@ -721,7 +721,7 @@ export default function RosterListPanel({
                   }`}
                 >
                   জেনারেটেড এবং প্রিন্টেড সেকশন
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     activeRosterTab === 'archived'
                       ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                       : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
@@ -734,7 +734,7 @@ export default function RosterListPanel({
               {/* Tab Contents */}
               {activeRosterTab === 'pending' ? (
                 <div className="space-y-3">
-                  <h4 className="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                  <h4 className="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                     অপেক্ষমান অর্ডার জেনারেট করুন - {toBanglaDigits(pendingDuties.length)} টি
                   </h4>
@@ -751,7 +751,7 @@ export default function RosterListPanel({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <h4 className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                  <h4 className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     জেনারেটেড এবং প্রিন্টেড সেকশন - {toBanglaDigits(filteredOfficeOrders.length)} টি
                   </h4>

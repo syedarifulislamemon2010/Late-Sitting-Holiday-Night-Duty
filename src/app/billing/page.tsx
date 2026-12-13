@@ -112,7 +112,7 @@ export default function BillingPage() {
               }`}
             >
               অপেক্ষমান বিল জেনারেট করুন
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                 activeTab === 'orders'
                   ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                   : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'

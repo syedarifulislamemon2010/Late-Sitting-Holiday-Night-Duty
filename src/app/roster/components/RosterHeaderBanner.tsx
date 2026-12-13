@@ -77,14 +77,14 @@ export default function RosterHeaderBanner({
             </div>
             <div>
               <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-400 uppercase tracking-wider">আর্কাইভ সম্পাদন মোড সক্রিয়</h4>
-              <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium mt-0.5">
+              <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">
                 আপনি স্মারক সূত্র নম্বর <span className="font-mono font-bold text-amber-900 dark:text-amber-300 break-all">{orderRef}</span> এর অন্তর্গত অর্ডারটি এডিট করছেন।
               </p>
             </div>
           </div>
           <button
             onClick={onExitEditMode}
-            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition-all cursor-pointer"
+            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
           >
             সম্পাদন মোড থেকে বের হন (নতুন অর্ডার শুরু করুন)
           </button>

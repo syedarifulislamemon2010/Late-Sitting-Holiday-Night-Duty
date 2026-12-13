@@ -81,7 +81,7 @@ export default function EmployeeCalendarPicker({
           <button
             type="button"
             onClick={() => onClearMonth(empId, ym)}
-            className="text-[10px] font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
+            className="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
           >
             এই মাসের সব মুছুন
           </button>
@@ -200,13 +200,13 @@ export default function EmployeeCalendarPicker({
       {selectedDates && selectedDates.length > 0 && (
         <div className="pt-2 border-t border-dashed border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center justify-between mb-1">
-            <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
               মোট নির্বাচিত তারিখ: <span className="text-indigo-600 dark:text-indigo-400 font-extrabold font-sans">{toBanglaDigits(selectedDates.length)}টি</span>
             </p>
             <button
               type="button"
               onClick={() => onClearAllDates(empId)}
-              className="text-[9px] font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
+              className="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
             >
               সব তারিখ মুছুন
             </button>
@@ -220,7 +220,7 @@ export default function EmployeeCalendarPicker({
               return (
                 <span
                   key={d}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 text-[9px] font-bold shadow-2xs"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 text-xs font-bold shadow-2xs"
                 >
                   {formatted}
                   <button

@@ -23,7 +23,7 @@ export default function RosterConflictModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 font-sans">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 font-sans">
         <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400">
           <div className="p-3 bg-amber-100 dark:bg-amber-950/50 rounded-2xl">
             <AlertCircle size={24} />

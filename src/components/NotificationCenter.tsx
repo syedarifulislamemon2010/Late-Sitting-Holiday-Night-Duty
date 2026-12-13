@@ -121,7 +121,7 @@ export default function NotificationCenter() {
         {unreadCount > 0 && (
           <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-white text-[9px] font-bold items-center justify-center leading-none">
+            <span className="relative inline-flex rounded-full h-4 min-w-4 px-1 bg-red-500 text-white text-xs font-bold items-center justify-center leading-none">
               {toBanglaDigits(unreadCount > 9 ? '৯+' : unreadCount)}
             </span>
           </span>
@@ -137,7 +137,7 @@ export default function NotificationCenter() {
               <Bell size={18} className="text-primary" />
               <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">নোটিফিকেশন</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-[10px] font-bold rounded-full">
+                <span className="px-2 py-0.5 bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-xs font-bold rounded-full">
                   {toBanglaDigits(unreadCount)}টি নতুন
                 </span>
               )}
@@ -147,7 +147,7 @@ export default function NotificationCenter() {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck size={14} />
                 সব পড়া শেষ
@@ -156,7 +156,7 @@ export default function NotificationCenter() {
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-2 pt-1 gap-1 text-[11px] font-bold">
+          <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-2 pt-1 gap-1 text-xs font-bold">
             <button
               type="button"
               onClick={() => setFilterType('ALL')}
@@ -228,18 +228,18 @@ export default function NotificationCenter() {
                         <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                           {item.title}
                         </h4>
-                        <span className="text-[10px] text-slate-400 shrink-0">
+                        <span className="text-xs text-slate-400 shrink-0">
                           {item.timeAgo}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                         {item.message}
                       </p>
                       {item.link && (
                         <Link
                           href={item.link}
                           onClick={() => setIsOpen(false)}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-primary hover:underline pt-0.5"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline pt-0.5"
                         >
                           বিস্তারিত দেখুন
                           <ExternalLink size={10} />

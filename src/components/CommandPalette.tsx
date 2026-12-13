@@ -178,7 +178,7 @@ export default function CommandPalette() {
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-start justify-center pt-16 px-4 animate-fade-in">
       <div 
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all font-sans"
+        className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all font-sans"
         onKeyDown={handleKeyDown}
       >
         {/* Search Input Bar */}
@@ -197,7 +197,7 @@ export default function CommandPalette() {
               <X size={16} />
             </button>
           ) : (
-            <div className="flex items-center gap-1 px-2 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-mono font-bold rounded-md">
+            <div className="flex items-center gap-1 px-2 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-mono font-bold rounded-md">
               <Command size={10} /> K
             </div>
           )}
@@ -235,13 +235,13 @@ export default function CommandPalette() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-xs truncate">{item.title}</span>
-                        <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-md ${
+                        <span className={`text-xs font-extrabold px-2 py-0.5 rounded-md ${
                           isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                         }`}>
                           {item.category}
                         </span>
                       </div>
-                      <p className={`text-[11px] truncate mt-0.5 ${isSelected ? 'text-indigo-100' : 'text-slate-400'}`}>
+                      <p className={`text-xs truncate mt-0.5 ${isSelected ? 'text-indigo-100' : 'text-slate-400'}`}>
                         {item.subtitle}
                       </p>
                     </div>
@@ -254,7 +254,7 @@ export default function CommandPalette() {
         </div>
 
         {/* Footer shortcuts hint */}
-        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+        <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400 font-medium">
           <div className="flex items-center gap-3">
             <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↑↓</kbd> নেভিগেট</span>
             <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Enter</kbd> নির্বাচন</span>

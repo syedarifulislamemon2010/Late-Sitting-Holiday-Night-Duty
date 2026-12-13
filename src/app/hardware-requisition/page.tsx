@@ -158,7 +158,7 @@ function CalendarDatePicker({
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center mb-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+          <div className="grid grid-cols-7 gap-1.5 text-center mb-1 text-xs font-bold text-slate-500 dark:text-slate-400">
             <span>রবি</span>
             <span>সোম</span>
             <span>মঙ্গল</span>
@@ -898,7 +898,7 @@ export default function HardwareRequisitionPage() {
                           toBanglaDigits={toBanglaDigits}
                         />
                         {isDateHoliday && (
-                          <span className="text-[10px] text-rose-500 font-bold block mt-1">
+                          <span className="text-xs text-rose-500 font-bold block mt-1">
                             ⚠️ নির্বাচিত তারিখটি ছুটির দিন বা সাপ্তাহিক ছুটির দিন। অনুগ্রহ করে অন্য তারিখ নির্বাচন করুন।
                           </span>
                         )}
@@ -1025,7 +1025,7 @@ export default function HardwareRequisitionPage() {
                                   }}
                                   className="w-4 h-4 rounded text-indigo-600 border-slate-300 dark:border-slate-700 focus:ring-indigo-500 cursor-pointer"
                                 />
-                                <div className="text-[11px]">
+                                <div className="text-xs">
                                   <span className="font-bold text-slate-805 dark:text-slate-200 block">{emp.name}</span>
                                   <span className="text-slate-450">{cleanDesignation(emp.designation)}</span>
                                 </div>
@@ -1052,20 +1052,20 @@ export default function HardwareRequisitionPage() {
                       <div key={req.id} className="glass-card p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:shadow-md transition-all space-y-3 font-sans text-xs">
                         <div className="flex justify-between items-start">
                           <div>
-                            <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950 text-indigo-650 dark:text-indigo-400 font-bold text-[9px] rounded-md tracking-wide">
+                            <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950 text-indigo-650 dark:text-indigo-400 font-bold text-xs rounded-md tracking-wide">
                               ID: #{req.id}
                             </span>
                             <span className="ml-2 font-bold text-slate-800 dark:text-slate-200">{req.cellName}</span>
                           </div>
-                          <span className="text-slate-400 text-[10px]">{getBnDateString(req.requisitionDate)}</span>
+                          <span className="text-slate-400 text-xs">{getBnDateString(req.requisitionDate)}</span>
                         </div>
 
-                        <div className="text-slate-600 dark:text-slate-400 text-[11px] line-clamp-2">
+                        <div className="text-slate-600 dark:text-slate-400 text-xs line-clamp-2">
                           <strong>বিষয়:</strong> {req.subjectLine.replace('বিষয়ঃ ', '').replace('विषয়ঃ ', '')}
                         </div>
 
                         <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-900">
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             কর্মকর্তা: {toBanglaDigits(req.items.length)} জন
                           </span>
                           
@@ -1073,7 +1073,7 @@ export default function HardwareRequisitionPage() {
                             <button
                               type="button"
                               onClick={() => handlePrintClick(req)}
-                              className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-indigo-605 dark:text-indigo-400 rounded-lg font-bold text-[10px] transition-all cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-indigo-605 dark:text-indigo-400 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1"
                             >
                               <Printer size={10} />
                               প্রিন্ট
