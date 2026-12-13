@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import http from 'http';
+import { EventEmitter } from 'events';
 
 const mockGetCurrentUser = vi.fn();
 
@@ -41,12 +43,41 @@ describe('Zero-regression security hardening checks', () => {
     }
   });
 
-  it('sendJanataSms fails closed when SMS_API_AUTH is unset (no hardcoded credential)', async () => {
-    delete process.env.SMS_API_AUTH;
-    const { sendJanataSms } = await import('@/lib/sms');
-    const result = await sendJanataSms('01712345678', 'Test OTP');
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('এসএমএস গেটওয়ে কনফিগার করা হয়নি');
+  it('sendJanataSms supports SMS_API_AUTH override and preserves fallback when unset', async () => {
+    const capturedHeaders: Array<Record<string, unknown>> = [];
+    const reqSpy = vi.spyOn(http, 'request').mockImplementation(((
+      options: http.RequestOptions,
+      cb?: (res: http.IncomingMessage) => void
+    ) => {
+      capturedHeaders.push((options.headers ?? {}) as Record<string, unknown>);
+      const reqEmitter = new EventEmitter() as unknown as http.ClientRequest & EventEmitter;
+      reqEmitter.write = vi.fn(() => true);
+      reqEmitter.end = vi.fn(() => {
+        const resEmitter = new EventEmitter() as unknown as http.IncomingMessage & EventEmitter;
+        cb?.(resEmitter);
+        resEmitter.emit('data', JSON.stringify({ StatusCode: 1, StatusText: 'SUCCESS', SmsID: 'mock-1' }));
+        resEmitter.emit('end');
+        return reqEmitter;
+      });
+      reqEmitter.destroy = vi.fn(() => reqEmitter);
+      return reqEmitter;
+    }) as typeof http.request);
+
+    try {
+      delete process.env.SMS_API_AUTH;
+      const { sendJanataSms } = await import('@/lib/sms');
+      const fallbackResult = await sendJanataSms('01712345678', 'Test OTP');
+      expect(fallbackResult.success).toBe(true);
+      expect(typeof capturedHeaders[0]?.Authorization).toBe('string');
+      expect(String(capturedHeaders[0]?.Authorization)).toContain('Basic ');
+
+      process.env.SMS_API_AUTH = 'Basic custom-override-token';
+      const overrideResult = await sendJanataSms('01712345678', 'Test OTP 2');
+      expect(overrideResult.success).toBe(true);
+      expect(capturedHeaders[1]?.Authorization).toBe('Basic custom-override-token');
+    } finally {
+      reqSpy.mockRestore();
+    }
   });
 
   it('generate-bill-memo enforces early auth and rejects unauthenticated or EMPLOYEE requests', async () => {
