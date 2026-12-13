@@ -454,7 +454,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 focus:outline-none focus:ring-4 focus:ring-blue-100 text-white font-bold text-sm tracking-wide rounded-xl transition-all shadow-md shadow-blue-700/10 hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="w-full py-2.5 sm:py-3 bg-primary-700 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 focus:outline-none focus:ring-4 focus:ring-blue-100 text-white font-bold text-sm tracking-wide rounded-xl transition-all shadow-md shadow-blue-700/10 hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   {loading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -545,7 +545,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 <button 
                   type="submit" 
                   disabled={resetLoading}
-                  className="w-full py-2.5 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-blue-700/10 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                  className="w-full py-2.5 bg-primary-700 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-blue-700/10 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-50"
                 >
                   {resetLoading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -749,7 +749,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     setResetSuccess('');
                     setAuthView('LOGIN');
                   }}
-                  className="w-full py-2.5 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="w-full py-2.5 bg-primary-700 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-900 hover:from-primary-700 hover:to-primary-600 text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   <ShieldCheck size={16} />
                   লগইন পেজে যান

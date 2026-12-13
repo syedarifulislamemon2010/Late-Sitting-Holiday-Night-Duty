@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node --no-deprecation --require ./polyfill.js node_modules/next/dist/bin/next dev",
-    "build": "node --no-deprecation --require ./polyfill.js node_modules/next/dist/bin/next build --webpack",
+    "build": "node --no-deprecation -e \"require('fs').rmSync('.next/cache',{recursive:true,force:true})\" && node --no-deprecation --require ./polyfill.js node_modules/next/dist/bin/next build --webpack",
     "start": "node --no-deprecation --require ./polyfill.js node_modules/next/dist/bin/next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
