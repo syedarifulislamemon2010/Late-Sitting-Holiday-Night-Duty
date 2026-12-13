@@ -65,8 +65,8 @@
 - **অন্যান্য প্রিমিয়াম সুবিধা**:
   - **Spotlight Search (`Ctrl + K` / `Cmd + K`)**: যেকোনো কর্মকর্তা, ব্যাংক আইডি, সেল বা পেজে তাৎক্ষণিক নেভিগেশন।
   - **বাংলা ⇄ ইংরেজি (`BN | EN`) টগল ও 0ms ডার্ক/লাইট থিম**: সম্পূর্ণ ইন্টারফেস রিয়েল-টাইমে ভাষা ও থিম পরিবর্তন।
-  - **রিসাইকেল বিন (`/trash`), অডিট লগ (`/audit`) ও ব্যাকআপ/রিস্টোর (`/backup`)**: সফট-ডিলিট রিকভারি, বিস্তারিত অডিট ট্রেইল এবং JSON/এনক্রিপ্টেড ব্যাকআপ + `/api/backup/cron` সাপোর্ট।
-  - **PWA সাপোর্ট**: `public/manifest.json` এবং `public/sw.js` দিয়ে ডেস্কটপ/মোবাইলে অ্যাপ হিসেবে ইনস্টলযোগ্য।
+  - **রিসাইকেল বিন (`/trash`), অডিট লগ (`/audit`) ও ব্যাকআপ/রিস্টোর (`/backup`)**: সফট-ডিলিট রিকভারি, বিস্তারিত অডিট ট্রেইল এবং AES-256-GCM এনক্রিপ্টেড ব্যাকআপ + `/api/backup/cron` সাপোর্ট (raw JSON ডাম্প ব্লক করা)।
+  - **PWA সাপোর্ট**: `src/app/manifest.ts` (`/manifest.webmanifest`), `public/manifest.json` এবং `public/sw.js` দিয়ে ডেস্কটপ/মোবাইলে অ্যাপ হিসেবে ইনস্টলযোগ্য।
 
 ---
 
@@ -80,7 +80,7 @@
 | **Lunch Bill ও Closing Bill** | `src/constants/billing.ts` | লাঞ্চ বিল **৳400/দিন**, ক্লোজিং বিল **৳2,000**, রেভিনিউ স্ট্যাম্প **৳15** |
 | **৳7,500 বাজেট স্প্লিটার** | `src/lib/budget-splitter.ts` | কোনো বিল মেমো `৳7,500` অতিক্রম করলে অডিট কমপ্লায়েন্সের জন্য স্বয়ংক্রিয়ভাবে একাধিক সাব-মেমোতে ভাগ করে ইউনিক রেফারেন্স নম্বর তৈরি করে |
 | **স্যান্ডউইচ রুল ও তারিখ** | `src/lib/leave-calculator.ts` | ছুটির শুরু ও শেষের মাঝে সাপ্তাহিক বা সরকারি ছুটি পড়লে নীতিমালা অনুযায়ী তা মোট ছুটি হিসেবে গণনা করে এবং `DD-MM-YYYY খ্রিঃ` ফরম্যাটে আউটপুট দেয় |
-| **কর্মদিবস ও হলিডে ওভাররাইড** | `src/repositories/holiday.repository.ts` | শুক্রবার ও শনিবার বাদ দিয়ে কর্মদিবস গণে; তবে `Holiday` টেবিলে `isWorkingDay = true` থাকলে সেটি কর্মদিবস হিসেবে যোগ হয় |
+| **কর্মদিবস ও হলিডে ওভাররাইড** | `src/lib/leave-calculator.ts`, `src/repositories/holiday.repository.ts` | শুক্রবার ও শনিবার বাদ দিয়ে কর্মদিবস গণে; তবে `Holiday` টেবিলে `isWorkingDay = true` থাকলে সেটি কর্মদিবস হিসেবে যোগ হয় |
 
 ---
 
@@ -130,23 +130,23 @@
 ```mermaid
 graph TD
     Client["Next.js 16 + React 19 UI (Tailwind CSS 4, next-themes, BN/EN)"] --> Proxy["src/proxy.ts (NextAuth JWT Gate + Token-Bucket Rate Limiter + Security Headers)"]
-    Proxy --> API["App Router API Routes (src/app/api/* — 49 route files / 76 HTTP handlers)"]
+    Proxy --> API["App Router API Routes (src/app/api/* — 49 route files / 77 HTTP handlers)"]
     API --> RBAC["RBAC Audit Layer (src/permissions/rbac.ts & rbac-audit.ts)"]
     API --> Domain["Services & Engines (Billing Splitter, Leave Calculator, Notifications, DOCX/ExcelJS)"]
-    Domain --> Drizzle["Drizzle ORM 0.45.4 (src/db/schema.ts)"]
+    Domain --> Drizzle["Drizzle ORM (src/db/schema.ts)"]
     Drizzle --> Postgres[("PostgreSQL Database")]
 ```
 
 | স্তর | প্রযুক্তি ও ভার্সন (`package.json`) | বিবরণ |
 | :--- | :--- | :--- |
 | **ফ্রেমওয়ার্ক** | Next.js `16.5.1` | App Router, Webpack প্রোডাকশন বিল্ড (`--webpack`), `src/proxy.ts` |
-| **ফ্রন্টএন্ড ও UI** | React `19.3.1`, Tailwind CSS `4.3.5`, `lucide-react`, `recharts` `3.11.3` | রেসপনসিভ UI, `Inter` + বাংলা ফন্ট (`Kalpurush`, `Noto Sans Bengali`), `next-themes` |
+| **ফ্রন্টএন্ড ও UI** | React `19.3.1`, Tailwind CSS `4.3.5`, `lucide-react` `1.91.0`, `recharts` `3.11.3` | রেসপনসিভ UI, `Inter` + বাংলা ফন্ট (`Kalpurush`, `Noto Sans Bengali`), `next-themes` |
 | **টাইপ সেফটি** | TypeScript `7.0.2` (`@typescript/typescript6` `6.0.2`) | `tsc --noEmit` দ্বারা কম্পাইল-টাইম টাইপ ভ্যালিডেশন |
 | **অথেনটিকেশন** | `next-auth` `4.24.15`, `bcryptjs` `3.0.3` | ক্রেডেনশিয়াল লগইন, ৮ ঘণ্টা JWT সেশন, ১৫ মিনিট আইডল টাইমআউট, প্লেইনটেক্সট-টু-বিক্রিপ্ট লেজি মাইগ্রেশন |
-| **ডাটাবেস ও ORM** | PostgreSQL, Drizzle ORM `0.45.4`, `postgres` `4.2.0`, `drizzle-kit` `0.31.11` | ১৭টি রিলেশনাল টেবিল এবং কম্পোজিট ইনডেক্স |
+| **ডাটাবেস ও ORM** | PostgreSQL, Drizzle ORM `0.45.4`, `postgres` `4.3.0`, `drizzle-kit` `0.31.11` | ১৭টি রিলেশনাল টেবিল এবং কম্পোজিট ইনডেক্স |
 | **ডকুমেন্ট ও অ্যানালিটিক্স** | `docx` `9.16.2`, `exceljs` `4.4.0`, `@google/generative-ai` `0.24.1` | Word/Excel এক্সপোর্ট এবং ঐচ্ছিক AI ইমেজ পার্সিং |
 | **নিরাপত্তা** | `zod` `4.6.7`, `isomorphic-dompurify` `4.10.0` | ইনপুট স্কিমা ভ্যালিডেশন ও HTML স্যানিটাইজেশন |
-| **টেস্টিং** | Vitest `5.1.2`, Playwright `1.66.0` | ৩৮টি স্যুইটে ৪৯১টি ইউনিট/সিকিউরিটি/কন্ট্রাক্ট টেস্ট + ব্রাউজার E2E স্পেক |
+| **টেস্টিং** | Vitest `5.1.2`, Playwright `1.66.0`, ESLint `10.17.0`, Vite `8.4.2` | ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট + `tests/e2e/` স্পেক (মোট সংখ্যা ও বিস্তারিত সেকশন ১৫-তে) |
 | **রানটাইম** | Node.js `>= 26` | `./polyfill.js` প্রিলোডসহ সার্ভার এক্সিকিউশন |
 
 ---
@@ -175,8 +175,8 @@ graph TD
 
 ## 🌐 ৭. পেজ রাউট এবং API এন্ডপয়েন্টসমূহ
 
-- **UI পেজ (`src/app/`)**: `/`, `/login`, `/dashboard`, `/analytics`, `/cells`, `/employees`, `/executive`, `/roster`, `/billing`, `/lunch-bill`, `/closing-bill`, `/leave`, `/hardware-requisition`, `/taz-committee-form`, `/documents`, `/documents/preview`, `/my-portal`, `/users`, `/audit`, `/backup`, `/trash`, `/help`।
-- **API রুট গ্রুপ (`src/app/api/`, মোট ৪৯টি ফাইল ও ৭৬টি HTTP হ্যান্ডলার)**:
+- **UI পেজ (`src/app/`, মোট ২২টি পেজ রুট)**: `/`, `/login`, `/dashboard`, `/analytics`, `/cells`, `/employees`, `/executive`, `/roster`, `/billing`, `/lunch-bill`, `/closing-bill`, `/leave`, `/hardware-requisition`, `/taz-committee-form`, `/documents`, `/documents/preview`, `/my-portal`, `/users`, `/audit`, `/backup`, `/trash`, `/help`।
+- **API রুট গ্রুপ (`src/app/api/`, মোট ৪৯টি ফাইল ও ৭৭টি HTTP হ্যান্ডলার)**:
   - `/api/auth/*` (লগইন ও OTP পাসওয়ার্ড রিসেট)
   - `/api/employees*`, `/api/cells*`, `/api/executives*`, `/api/users*`
   - `/api/duties*`, `/api/office-orders*`, `/api/holidays`
@@ -201,7 +201,7 @@ npm install
 cp .env.example .env
 ```
 
-`.env` ফাইলে প্রয়োজনীয় মান বসিয়ে নিন:
+`.env` ফাইলে প্রয়োজনীয় মান বসিয়ে নিন (উদাহরণে কেবল placeholder দেওয়া হয়েছে — আসল secret বা পাসওয়ার্ড রাখবেন না):
 ```env
 DATABASE_URL=postgresql://username:password@127.0.0.1:5432/duty_portal
 NEXTAUTH_SECRET=your_nextauth_secret_key_here        # openssl rand -base64 32
@@ -213,7 +213,19 @@ ALLOW_SEED=false                                    # প্রোডাকশ�
 GEMINI_API_KEY=your_gemini_api_key_here             # ঐচ্ছিক (AI রোস্টার পার্সিং)
 ERROR_WEBHOOK_URL=                                  # ঐচ্ছিক (Critical error webhook)
 RBAC_MODE=audit                                     # 'audit' অথবা 'off'
+SMS_API_HOST=your_sms_gateway_host                  # ইন্ট্রানেট SMS গেটওয়ের হোস্ট
+SMS_API_PORT=your_sms_gateway_port                  # ইন্ট্রানেট SMS গেটওয়ের পোর্ট
+SMS_API_PATH=your_sms_gateway_path                  # SMS সেন্ড API এন্ডপয়েন্ট পাথ
+SMS_API_AUTH="Basic your_base64_credentials_here"   # SMS গেটওয়ে Basic Auth টোকেন
 ```
+
+**SMS গেটওয়ে ভেরিয়েবল পরিচিতি ও জরুরি নোট (`.env.example` ও `src/lib/sms.ts`):**
+- `SMS_API_HOST`: ইন্ট্রানেট SMS গেটওয়ে সার্ভারের হোস্ট/ঠিকানা নির্ধারণ করে (পাসওয়ার্ড রিসেট OTP পাঠানোর জন্য ব্যবহৃত হয়)।
+- `SMS_API_PORT`: ইন্ট্রানেট SMS গেটওয়ের HTTP পোর্ট নম্বর।
+- `SMS_API_PATH`: SMS গেটওয়েতে মেসেজ পাঠানোর API রুট পাথ।
+- `SMS_API_AUTH`: SMS গেটওয়ে অথেনটিকেশন হেডার — মান দেওয়ার সময় অবশ্যই `"Basic "` prefixসহ (Basic Auth ফরম্যাটে) বসাতে হবে।
+- `.env` ফাইলে যেকোনো পরিবর্তন করার পর নতুন পরিবেশ ভেরিয়েবল লোড হতে অবশ্যই `pm2 reload office-work --update-env` (অথবা `pm2 restart office-work --update-env`) চালিয়ে PM2 প্রসেস রিলোড/রিস্টার্ট করতে হবে।
+- **বর্তমান কোডের আচরণ (`src/lib/sms.ts`)**: বর্তমান কোডে এই ভেরিয়েবলগুলো সেট করা না থাকলেও কোডে থাকা built-in fallback মান ব্যবহার করে OTP SMS পাঠানো অব্যাহত থাকে (অর্থাৎ বর্তমানে এটি fail-closed নয়); `.env`-এ মান সেট করলে সেটি fallback-কে override করে।
 
 ### ৩. ডাটাবেস স্কিমা পুশ ও ডেভ সার্ভার চালু
 ```bash
@@ -252,7 +264,7 @@ sudo postgresql-setup --initdb
 sudo systemctl enable --now postgresql
 
 # ডাটাবেস ও ইউজার তৈরি:
-sudo -u postgres psql -c "CREATE USER jb_user WITH PASSWORD 'YourStrongPassword123!';"
+sudo -u postgres psql -c "CREATE USER jb_user WITH PASSWORD '<your_strong_db_password>';"
 sudo -u postgres psql -c "CREATE DATABASE lhn_db OWNER jb_user;"
 ```
 
@@ -268,7 +280,7 @@ chmod 600 .env
 nano .env
 ```
 RHEL প্রোডাকশনের জন্য `.env`-এ বিশেষভাবে লক্ষ্য রাখুন:
-- `DATABASE_URL=postgresql://jb_user:YourStrongPassword123!@127.0.0.1:5432/lhn_db`
+- `DATABASE_URL=postgresql://jb_user:<your_strong_db_password>@127.0.0.1:5432/lhn_db`
 - `NEXTAUTH_SECRET` এবং `CRON_SECRET` অবশ্যই শক্তিশালী র‍্যান্ডম স্ট্রিং হতে হবে।
 - অ্যাপ Nginx রিভার্স প্রক্সির পেছনে চলবে এবং কেবল `127.0.0.1:3000`-এ বাইন্ড থাকবে, তাই `TRUST_PROXY_HEADERS=true` দিন।
 - `ALLOW_SEED=false` রাখুন।
@@ -290,7 +302,7 @@ pm2 startup systemd
 ```
 
 #### ৫. Nginx রিভার্স প্রক্সি ও RHEL SELinux / ফায়ারওয়াল সেটআপ
-প্রোজেক্টের `nginx.conf` অনুযায়ী Nginx দিয়ে `/lhn` (অথবা মূল `/` লোকেশন) `http://127.0.0.1:3000`-এ ফরোয়ার্ড করুন:
+প্রোজেক্টের `nginx.conf`-এ `/lhn` সাব-পাথ প্রক্সির উদাহরণ থাকলেও `next.config.ts`-এ `basePath` নির্ধারিত না থাকায় মূল `/` লোকেশন থেকেই অ্যাপটি `http://127.0.0.1:3000`-এ প্রক্সি করুন (সাব-পাথ ব্যবহার করলে উভয় কনফিগ সমন্বয় করতে হবে):
 ```bash
 # RHEL-এ SELinux যেন Nginx-কে পোর্ট 3000-এ কানেক্ট করতে দেয়:
 sudo setsebool -P httpd_can_network_connect 1
@@ -466,7 +478,7 @@ sudo tail -n 50 /var/log/nginx/error.log
 ### ১. নিরাপত্তা সুরক্ষা ও Content Security Policy (`src/proxy.ts`)
 - **SQL Injection ও XSS**: Drizzle ORM প্যারামিটারাইজড কুয়েরি এবং React + `isomorphic-dompurify` HTML স্যানিটাইজেশন।
 - **পাথ ট্র্যাভার্সাল ও রেট লিমিটিং**: আপলোড ডাউনলোডে `path.resolve`/`path.relative` বাউন্ডারি চেক এবং `src/proxy.ts`-এ টোকেন-বাকেট রেট লিমিটার।
-- **CSP ও HSTS হেডার**: `src/proxy.ts`-এ `Content-Security-Policy`, `Content-Security-Policy-Report-Only` (স্ব-হোস্টেড `src/fonts/`-এর জন্য) ও `Strict-Transport-Security` সেট করা হয়। প্রোডাকশনে HTTPS/TLS টার্মিনেশন Nginx-এ সম্পন্ন হওয়া বাঞ্ছনীয়। যাচাই কমান্ড: `curl -I http://127.0.0.1:3000/`।
+- **CSP ও HSTS হেডার**: `src/proxy.ts`-এ `Content-Security-Policy`, `Content-Security-Policy-Report-Only` (স্ব-হোস্টেড `src/fonts/` ও `public/fonts/`-এর জন্য) ও `Strict-Transport-Security` সেট করা হয়। প্রোডাকশনে HTTPS/TLS টার্মিনেশন Nginx-এ সম্পন্ন হওয়া বাঞ্ছনীয়। যাচাই কমান্ড: `curl -I http://127.0.0.1:3000/`।
 
 ### ২. প্রোডাকশন সিক্রেট রোটেশন পদ্ধতি
 নতুন সিক্রেট তৈরি করে `.env`-এ আপডেট করুন:
@@ -482,7 +494,7 @@ pm2 logs office-work --lines 50
 ```
 
 ### ৩. RBAC অডিট লগ পর্যবেক্ষণ (`RBAC_MODE=audit`)
-ডিফল্টভাবে পোর্টালে ৭৬টি API হ্যান্ডলার অডিট মোডে ট্র্যাক হয় (রিকোয়েস্ট ব্লক না করে অনুমোদন লঙ্ঘন হলে `[RBAC AUDIT] would-deny` লগ লেখে):
+ডিফল্টভাবে পোর্টালে সব HTTP হ্যান্ডলার (সেকশন ৭-এ উল্লিখিত) অডিট মোডে ট্র্যাক হয় (রিকোয়েস্ট ব্লক না করে অনুমোদন লঙ্ঘন হলে `[RBAC AUDIT] would-deny` লগ লেখে):
 ```bash
 # PM2 লগ থেকে would-deny সারসংক্ষেপ দেখা:
 pm2 logs office-work --lines 200 | grep "\[RBAC AUDIT\] would-deny"
@@ -495,17 +507,19 @@ grep "\[RBAC AUDIT\] would-deny" ./logs/pm2*.log ~/.pm2/logs/office-work*.log 2>
 ## 🧪 ১৫. টেস্টিং ও ভেরিফিকেশন পাইপলাইন
 
 ```bash
-# সম্পূর্ণ ভেরিফিকেশন একসাথে (typecheck + lint + 475 Vitest tests + Next build):
+# সম্পূর্ণ ভেরিফিকেশন একসাথে (typecheck + lint + সব Vitest টেস্ট + Next build):
 npm run verify
 
 # আলাদাভাবে চালানোর কমান্ডসমূহ:
 npm run typecheck           # TypeScript কম্পাইলেশন যাচাই (tsc --noEmit)
 npm run lint                # ESLint কোড কোয়ালিটি চেক
-npm run test                # ৩৫টি স্যুইটে ৪৭৫টি Vitest ইউনিট ও কন্ট্রাক্ট টেস্ট
-npm run test:contract       # শুধু কন্ট্রাক্ট টেস্ট
-npm run test:integration    # ইন্টেগ্রেশন টেস্ট
+npm run test                # ৩৮টি স্যুইটে ৪৯১টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
+npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
+npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
 npm run build               # প্রোডাকশন বিল্ড
 ```
+
+> **নোট**: `tests/e2e/` ডিরেক্টরিতে Playwright-এর ৫টি E2E ফ্লো স্পেক ফাইল (`billing-pdf.spec.ts`, `duty-assignment.spec.ts`, `employee-management.spec.ts`, `leave-application.spec.ts`, `login-dashboard.spec.ts`) হেল্পার ফাংশন হিসেবে রয়েছে; সেগুলোতে এখনো `test()` রেজিস্ট্রেশন ব্লক যুক্ত না থাকায় স্বয়ংক্রিয় রানারে চালানো হয় না।
 
 ---
 
