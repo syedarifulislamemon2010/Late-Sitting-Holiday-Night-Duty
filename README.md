@@ -6,7 +6,7 @@
 ### **জনতা ব্যাংক পিএলসি. (Janata Bank PLC) — Online Banking Department**
 #### **Complete Technical Architecture, Red Hat Linux (RHEL) Server Guide, Operations Runbook & User Manual**
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.5.0-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.5-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
@@ -139,14 +139,14 @@ graph TD
 
 | স্তর | প্রযুক্তি ও ভার্সন (`package.json`) | বিবরণ |
 | :--- | :--- | :--- |
-| **ফ্রেমওয়ার্ক** | Next.js `16.5.0` | App Router, Webpack প্রোডাকশন বিল্ড (`--webpack`), `src/proxy.ts` |
+| **ফ্রেমওয়ার্ক** | Next.js `16.5.1` | App Router, Webpack প্রোডাকশন বিল্ড (`--webpack`), `src/proxy.ts` |
 | **ফ্রন্টএন্ড ও UI** | React `19.3.1`, Tailwind CSS `4.3.5`, `lucide-react`, `recharts` `3.11.3` | রেসপনসিভ UI, `Inter` + বাংলা ফন্ট (`Kalpurush`, `Noto Sans Bengali`), `next-themes` |
 | **টাইপ সেফটি** | TypeScript `7.0.2` (`@typescript/typescript6` `6.0.2`) | `tsc --noEmit` দ্বারা কম্পাইল-টাইম টাইপ ভ্যালিডেশন |
 | **অথেনটিকেশন** | `next-auth` `4.24.15`, `bcryptjs` `3.0.3` | ক্রেডেনশিয়াল লগইন, ৮ ঘণ্টা JWT সেশন, ১৫ মিনিট আইডল টাইমআউট, প্লেইনটেক্সট-টু-বিক্রিপ্ট লেজি মাইগ্রেশন |
 | **ডাটাবেস ও ORM** | PostgreSQL, Drizzle ORM `0.45.4`, `postgres` `4.2.0`, `drizzle-kit` `0.31.11` | ১৭টি রিলেশনাল টেবিল এবং কম্পোজিট ইনডেক্স |
 | **ডকুমেন্ট ও অ্যানালিটিক্স** | `docx` `9.16.2`, `exceljs` `4.4.0`, `@google/generative-ai` `0.24.1` | Word/Excel এক্সপোর্ট এবং ঐচ্ছিক AI ইমেজ পার্সিং |
 | **নিরাপত্তা** | `zod` `4.6.7`, `isomorphic-dompurify` `4.10.0` | ইনপুট স্কিমা ভ্যালিডেশন ও HTML স্যানিটাইজেশন |
-| **টেস্টিং** | Vitest `5.1.2`, Playwright `1.65.2` | ৩৫টি স্যুইটে ৪৭৫টি ইউনিট/কন্ট্রাক্ট টেস্ট + ব্রাউজার E2E টেস্ট |
+| **টেস্টিং** | Vitest `5.1.2`, Playwright `1.66.0` | ৩৮টি স্যুইটে ৪৯১টি ইউনিট/সিকিউরিটি/কন্ট্রাক্ট টেস্ট + ব্রাউজার E2E স্পেক |
 | **রানটাইম** | Node.js `>= 26` | `./polyfill.js` প্রিলোডসহ সার্ভার এক্সিকিউশন |
 
 ---
