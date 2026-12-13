@@ -66,11 +66,11 @@ export async function POST(request: Request) {
     // Validate file extension
     const allowedExtensions = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.gif', '.txt', '.csv', '.zip'];
     const fileExt = path.extname(file.name).toLowerCase();
-    
+
     if (!allowedExtensions.includes(fileExt)) {
-      return NextResponse.json({ 
-        error: 'invalid_type', 
-        message: 'অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।' 
+      return NextResponse.json({
+        error: 'invalid_type',
+        message: 'অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।'
       }, { status: 400 });
     }
 
@@ -78,21 +78,34 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(bytes);
 
     // Ensure upload directory exists
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'manual');
+    const uploadDir = path.resolve(process.cwd(), 'public', 'uploads', 'manual');
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
 
-    const uniqueFilename = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-    const filePath = path.join(uploadDir, uniqueFilename);
-    
+    // Strictly sanitize filename to prevent path traversal outside uploadDir
+    const baseName = path.basename(file.name)
+      .replace(/[\s\\/:"*?<>|]+/g, '_')
+      .replace(/\.{2,}/g, '.')
+      .replace(/^\.+/, '');
+    const safeOriginalName = baseName && baseName !== fileExt ? baseName : `document${fileExt}`;
+    const uniqueFilename = `${Date.now()}_${safeOriginalName}`;
+    const filePath = path.resolve(uploadDir, uniqueFilename);
+
+    if (!filePath.startsWith(uploadDir + path.sep)) {
+      return NextResponse.json({
+        error: 'invalid_filename',
+        message: 'অবৈধ ফাইলের নাম।'
+      }, { status: 400 });
+    }
+
     // Write file to disk
     fs.writeFileSync(filePath, buffer);
 
     const relativePath = `/uploads/manual/${uniqueFilename}`;
 
     // Save to database
-    const cleanName = file.name.substring(0, file.name.length - fileExt.length);
+    const cleanName = path.basename(file.name, path.extname(file.name)) || 'document';
     const docList = await db.insert(manualDocuments).values({
       name: name || cleanName,
       filePath: relativePath,
@@ -105,7 +118,7 @@ export async function POST(request: Request) {
 
     const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '127.0.0.1';
     const userAgent = request.headers.get('user-agent') || 'Unknown';
-    
+
     await logActivity({
       username: user.username,
       action: 'CREATE',

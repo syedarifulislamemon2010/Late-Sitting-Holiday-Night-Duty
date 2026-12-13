@@ -40,6 +40,15 @@ function getBnDate(dateStr: string | null | undefined): string {
 
 export async function POST(request: Request) {
   try {
+    const currentUser = await getCurrentUser();
+    if (currentUser) auditRbacRequest('POST', '/api/documents/generate-office-order', currentUser);
+    if (!currentUser) {
+      return NextResponse.json({ error: 'unauthorized', message: 'অননুমোদিত প্রবেশ। অনুগ্রহ করে লগইন করুন।' }, { status: 401 });
+    }
+    if (currentUser.role === 'EMPLOYEE') {
+      return NextResponse.json({ error: 'forbidden', message: 'অফিস আদেশ জেনারেট করার অনুমতি আপনার নেই।' }, { status: 403 });
+    }
+
     const rawPayload = await request.json();
     const validation = officeOrderGenerateSchema.safeParse(rawPayload);
     if (!validation.success) {
@@ -172,7 +181,7 @@ export async function POST(request: Request) {
 
   <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 15px;">
     <div><strong>সূত্র:</strong> ${escapeHtml(orderRef)}</div>
-    <div><strong>তারিখ:</strong> ${getBnDate(orderDate)}</div>
+    <div><strong>তারিখ:</strong> ${escapeHtml(getBnDate(orderDate))}</div>
   </div>
 
   <div style="text-align: center; margin-bottom: 15px;">
@@ -226,23 +235,19 @@ export async function POST(request: Request) {
 
     const relativePath = `/uploads/${filename}`;
 
-    const currentUser = await getCurrentUser();
-    if (currentUser) auditRbacRequest('POST', '/api/documents/generate-office-order', currentUser);
-    if (currentUser) {
-      const ipAddress = request.headers.get('x-forwarded-for') || '127.0.0.1';
-      const userAgent = request.headers.get('user-agent') || 'Unknown';
-      await logActivity({
-        username: currentUser.username,
-        action: 'PRINT_ORDER',
-        entityType: 'OFFICE_ORDER',
-        entityId: orderRef,
-        userId: currentUser.id,
-        bankId: currentUser.username,
-        ipAddress,
-        userAgent,
-        details: `${currentUser.name} (@${currentUser.username}) অফিস আদেশ প্রিন্ট/জেনারেট করেছেন (সূত্র: ${orderRef})।`
-      });
-    }
+    const ipAddress = request.headers.get('x-forwarded-for') || '127.0.0.1';
+    const userAgent = request.headers.get('user-agent') || 'Unknown';
+    await logActivity({
+      username: currentUser.username,
+      action: 'PRINT_ORDER',
+      entityType: 'OFFICE_ORDER',
+      entityId: orderRef,
+      userId: currentUser.id,
+      bankId: currentUser.username,
+      ipAddress,
+      userAgent,
+      details: `${currentUser.name} (@${currentUser.username}) অফিস আদেশ প্রিন্ট/জেনারেট করেছেন (সূত্র: ${orderRef})।`
+    });
 
     return NextResponse.json({
       success: true,

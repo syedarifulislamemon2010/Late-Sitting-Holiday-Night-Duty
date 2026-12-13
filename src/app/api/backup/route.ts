@@ -1,7 +1,8 @@
 import { auditRbacRequest } from '@/lib/rbac-audit';
 import logger from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth-wrapper';
+import { getCurrentUser, invalidateUserCache } from '@/lib/auth-wrapper';
+import { logActivity } from '@/lib/audit';
 import { db } from '@/lib/db';
 import * as schema from '@/db/schema';
 import { sql } from 'drizzle-orm';
@@ -128,43 +129,54 @@ export async function GET(req: NextRequest) {
     };
 
     const format = req.nextUrl.searchParams.get('format');
-    let responseData: unknown = allData;
-
-    if (format !== 'raw') {
-      const dataString = JSON.stringify(allData);
-      const checksum = crypto.createHash('sha256').update(dataString).digest('hex');
-      const recordCounts: Record<string, number> = {};
-      Object.entries(allData).forEach(([key, val]) => {
-        recordCounts[key] = Array.isArray(val) ? val.length : 0;
-      });
-
-      const encrypted = encryptData(dataString);
-
-      responseData = {
-        version: '1.0',
-        timestamp: new Date().toISOString(),
-        checksum,
-        tablesCount: Object.keys(allData).length,
-        recordCounts,
-        payload: encrypted, // Encrypted payload
-        // Only include raw unencrypted data if explicitly requested by an authorized ADMIN
-        data: req.nextUrl.searchParams.get('includeRaw') === 'true' && currentUser?.role === 'ADMIN' ? allData : undefined,
-      };
-
-      // Save locally
-      const fileName = `backup-${new Date().toISOString().split('T')[0]}-${Date.now()}.json`;
-      const filePath = path.join(BACKUP_DIR, fileName);
-      fs.writeFileSync(filePath, JSON.stringify(responseData, null, 2));
-
-      // Log to history
-      addHistoryLog({
-        id: fileName,
-        date: new Date().toISOString(),
-        size: fs.statSync(filePath).size,
-        status: 'success',
-        tablesCount: Object.keys(allData).length,
-      });
+    if (format === 'raw' || req.nextUrl.searchParams.get('includeRaw') === 'true') {
+      return NextResponse.json(
+        { error: 'raw_export_disabled', message: 'নিরাপত্তার স্বার্থে আনএনক্রিপ্টেড কাঁচা ব্যাকআপ ডাউনলোড বন্ধ রাখা হয়েছে।' },
+        { status: 403 }
+      );
     }
+
+    const dataString = JSON.stringify(allData);
+    const checksum = crypto.createHash('sha256').update(dataString).digest('hex');
+    const recordCounts: Record<string, number> = {};
+    Object.entries(allData).forEach(([key, val]) => {
+      recordCounts[key] = Array.isArray(val) ? val.length : 0;
+    });
+
+    const encrypted = encryptData(dataString);
+
+    const responseData = {
+      version: '1.0',
+      timestamp: new Date().toISOString(),
+      checksum,
+      tablesCount: Object.keys(allData).length,
+      recordCounts,
+      payload: encrypted, // Always encrypted with AES-256-GCM
+    };
+
+    // Save locally
+    const fileName = `backup-${new Date().toISOString().split('T')[0]}-${Date.now()}.json`;
+    const filePath = path.join(BACKUP_DIR, fileName);
+    fs.writeFileSync(filePath, JSON.stringify(responseData, null, 2));
+
+    // Log to history & audit log
+    addHistoryLog({
+      id: fileName,
+      date: new Date().toISOString(),
+      size: fs.statSync(filePath).size,
+      status: 'success',
+      tablesCount: Object.keys(allData).length,
+    });
+
+    await logActivity({
+      username: currentUser ? currentUser.username : 'CRON_BACKUP',
+      action: 'BACKUP_EXPORT',
+      entityType: 'BACKUP',
+      entityId: fileName,
+      ipAddress: req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1',
+      userAgent: req.headers.get('user-agent') || 'Unknown',
+      details: `${currentUser ? `${currentUser.name} (@${currentUser.username})` : 'Scheduled Cron'} এনক্রিপ্টেড ডাটাবেস ব্যাকআপ ডাউনলোড/তৈরি করেছেন (${fileName})।`
+    }).catch((e) => logger.warn('Audit log failed on backup export:', e));
 
     return new NextResponse(JSON.stringify(responseData), {
       status: 200,
@@ -196,7 +208,10 @@ export async function POST(req: NextRequest) {
 
     const text = await file.text();
     const parsedInput = JSON.parse(text);
-    backupRestoreSchema.safeParse(parsedInput);
+    const schemaCheck = backupRestoreSchema.safeParse(parsedInput);
+    if (!schemaCheck.success) {
+      return NextResponse.json({ error: 'invalid_format', message: 'Invalid backup JSON payload structure.' }, { status: 400 });
+    }
     
     let backupData = parsedInput;
     let isManifest = false;
@@ -274,6 +289,18 @@ export async function POST(req: NextRequest) {
         }
       }
     });
+
+    invalidateUserCache();
+
+    await logActivity({
+      username: currentUser.username,
+      action: 'BACKUP_RESTORE',
+      entityType: 'BACKUP',
+      entityId: file.name,
+      ipAddress: req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1',
+      userAgent: req.headers.get('user-agent') || 'Unknown',
+      details: `${currentUser.name} (@${currentUser.username}) ব্যাকআপ ফাইল (${file.name}) থেকে ডাটাবেস রিস্টোর করেছেন।`
+    }).catch((e) => logger.warn('Audit log failed on backup restore:', e));
 
     return NextResponse.json({ 
       success: true, 

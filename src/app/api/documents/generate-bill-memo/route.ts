@@ -45,6 +45,15 @@ function getBnDate(dateStr: string | null | undefined): string {
 
 export async function POST(request: Request) {
   try {
+    const currentUser = await getCurrentUser();
+    if (currentUser) auditRbacRequest('POST', '/api/documents/generate-bill-memo', currentUser);
+    if (!currentUser) {
+      return NextResponse.json({ error: 'unauthorized', message: 'অননুমোদিত প্রবেশ। অনুগ্রহ করে লগইন করুন।' }, { status: 401 });
+    }
+    if (currentUser.role === 'EMPLOYEE') {
+      return NextResponse.json({ error: 'forbidden', message: 'বিল মেমো জেনারেট করার অনুমতি আপনার নেই।' }, { status: 403 });
+    }
+
     const rawPayload = await request.json();
     const parseResult = billMemoGenerateSchema.safeParse(rawPayload);
     if (!parseResult.success) {
@@ -70,6 +79,16 @@ export async function POST(request: Request) {
       billRef = ""
     } = payload;
 
+    const orderRecordList = billRef ? await db.select().from(officeOrders).where(eq(officeOrders.orderRef, billRef)).limit(1) : [];
+    const orderRecord = orderRecordList[0];
+
+    if (orderRecord && orderRecord.cellName && currentUser.role !== 'ADMIN') {
+      const allowedCellNames = (currentUser.cells || []).map((c) => c.name);
+      if (allowedCellNames.length > 0 && !allowedCellNames.includes(orderRecord.cellName)) {
+        return NextResponse.json({ error: 'forbidden', message: 'অন্য সেলের বিল মেমো পরিবর্তন করার অনুমতি আপনার নেই।' }, { status: 403 });
+      }
+    }
+
     let finalRepresentativeDesignation = representativeDesignation ? getShortDesignation(representativeDesignation) : '';
     if (!finalRepresentativeDesignation && representativeName) {
       const clean = (n: string) => (n || '').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -88,9 +107,9 @@ export async function POST(request: Request) {
       const nameWithPrefix = displayName.startsWith('জনাব') ? displayName : `জনাব ${displayName}`;
       const shortDesignation = getShortDesignation(s.designation);
       const pairedDates = renderDatesInPairs(s.datesFormatted || '');
-      
+
       const datesHtml = pairedDates.map((pair) => {
-        return `<span style="display: block; white-space: nowrap; line-height: 1.2;">${pair}</span>`;
+        return `<span style="display: block; white-space: nowrap; line-height: 1.2;">${escapeHtml(pair)}</span>`;
       }).join('');
 
       return `
@@ -334,7 +353,7 @@ export async function POST(request: Request) {
       <div>
         <div class="header-container">
           <p class="header-title">অনলাইন ব্যাংকিং ডিপার্টমেন্ট</p>
-          <p class="header-date">তারিখঃ ${getBnDate(billDate)} ইং</p>
+          <p class="header-date">তারিখঃ ${escapeHtml(getBnDate(billDate))} ইং</p>
         </div>
 
         <div class="subject">
@@ -382,10 +401,10 @@ export async function POST(request: Request) {
       ০১। যাতায়াত বিলটি সঠিক এবং পূর্বে পরিশোধ করা হয়নি।
     </div>
     <div class="paragraph-item">
-      ০২। ২০১৭ সালের আর্থিক ক্ষমতা অর্পণ এর পৃষ্ঠা ১৫ এর অনুচ্ছেদ-২৬.০২ মোতাবেক যাতায়াত খাত (কোড-১৩৫২১২০২০০০-০০৫) অনুযায়ী প্রকৃত খরচ = <strong>${toBnDigits(Math.round(totalTransport))}/- (${totalTransportInWords.replace(' টাকা মাত্র', ' টাকা')})</strong> এবং পৃষ্ঠা ১৪ এর অনুচ্ছেদ-২২.০২ মোতাবেক আপ্যায়ন খাত (কোড-১৩৫২১২০১০০০০০০২) অনুযায়ী প্রকৃত খরচ = <strong>${toBnDigits(Math.round(totalApyaon))}/- (${totalApyaonInWords.replace(' টাকা মাত্র', ' টাকা')})</strong> অনুমোদন ক্ষমতা উপ-মহাব্যবস্থাপক মহোদয়ের এখতিয়ারাধীন।
+      ০২। ২০১৭ সালের আর্থিক ক্ষমতা অর্পণ এর পৃষ্ঠা ১৫ এর অনুচ্ছেদ-২৬.০২ মোতাবেক যাতায়াত খাত (কোড-১৩৫২১২০২০০০-০০৫) অনুযায়ী প্রকৃত খরচ = <strong>${toBnDigits(Math.round(totalTransport))}/- (${escapeHtml(totalTransportInWords.replace(' টাকা মাত্র', ' টাকা'))})</strong> এবং পৃষ্ঠা ১৪ এর অনুচ্ছেদ-২২.০২ মোতাবেক আপ্যায়ন খাত (কোড-১৩৫২১২০১০০০০০০২) অনুযায়ী প্রকৃত খরচ = <strong>${toBnDigits(Math.round(totalApyaon))}/- (${escapeHtml(totalApyaonInWords.replace(' টাকা মাত্র', ' টাকা'))})</strong> অনুমোদন ক্ষমতা উপ-মহাব্যবস্থাপক মহোদয়ের এখতিয়ারাধীন।
     </div>
     <div class="paragraph-item">
-      ০৩। এমতাবস্থায়, বর্ণিত খরচ অনুমোদনপূর্বক যাতায়াত ও আপ্যায়ন খাত (প্রযোজ্য ক্ষেত্রে) বিকলন করতঃ মোট = <strong>${toBnDigits(Math.round(grandTotal))}/- (${grandTotalInWords.replace(' টাকা মাত্র', ' টাকা')})</strong> <strong>${escapeHtml(repNameWithDesig)}</strong> এর নামে প্রদানের নিমিত্ত নিরীক্ষার অনুরোধ জানিয়ে বাজেট এন্ড এক্সপেন্ডিচার কন্ট্রোল ডিপার্টমেন্ট বরাবর এবং নিরীক্ষান্তে নথি একাউন্টস ডিপার্টমেন্ট বরাবর প্রেরণ করা যেতে পারে।
+      ০৩। এমতাবস্থায়, বর্ণিত খরচ অনুমোদনপূর্বক যাতায়াত ও আপ্যায়ন খাত (প্রযোজ্য ক্ষেত্রে) বিকলন করতঃ মোট = <strong>${toBnDigits(Math.round(grandTotal))}/- (${escapeHtml(grandTotalInWords.replace(' টাকা মাত্র', ' টাকা'))})</strong> <strong>${escapeHtml(repNameWithDesig)}</strong> এর নামে প্রদানের নিমিত্ত নিরীক্ষার অনুরোধ জানিয়ে বাজেট এন্ড এক্সপেন্ডিচার কন্ট্রোল ডিপার্টমেন্ট বরাবর এবং নিরীক্ষান্তে নথি একাউন্টস ডিপার্টমেন্ট বরাবর প্রেরণ করা যেতে পারে।
     </div>
   </div>
 
@@ -462,25 +481,19 @@ export async function POST(request: Request) {
     }
 
     // Audit trail
-    const currentUser = await getCurrentUser();
-    if (currentUser) auditRbacRequest('POST', '/api/documents/generate-bill-memo', currentUser);
-    if (currentUser) {
-      const orderRecordList = billRef ? await db.select().from(officeOrders).where(eq(officeOrders.orderRef, billRef)).limit(1) : [];
-      const orderRecord = orderRecordList[0];
-      const ipAddress = request.headers.get('x-forwarded-for') || '127.0.0.1';
-      const userAgent = request.headers.get('user-agent') || 'Unknown';
-      await logActivity({
-        username: currentUser.username,
-        action: logAction,
-        entityType: 'OFFICE_ORDER',
-        entityId: orderRecord ? String(orderRecord.id) : 'Unknown',
-        userId: currentUser.id,
-        bankId: currentUser.username,
-        ipAddress: ipAddress,
-        userAgent: userAgent,
-        details: `${currentUser.name} (@${currentUser.username}) বিল মেমো প্রিন্ট/ডাউনলোড করেছেন (সূত্র: ${billRef})।`
-      });
-    }
+    const ipAddress = request.headers.get('x-forwarded-for') || '127.0.0.1';
+    const userAgent = request.headers.get('user-agent') || 'Unknown';
+    await logActivity({
+      username: currentUser.username,
+      action: logAction,
+      entityType: 'OFFICE_ORDER',
+      entityId: orderRecord ? String(orderRecord.id) : 'Unknown',
+      userId: currentUser.id,
+      bankId: currentUser.username,
+      ipAddress: ipAddress,
+      userAgent: userAgent,
+      details: `${currentUser.name} (@${currentUser.username}) বিল মেমো প্রিন্ট/ডাউনলোড করেছেন (সূত্র: ${billRef})।`
+    });
 
     return NextResponse.json({
       success: true,

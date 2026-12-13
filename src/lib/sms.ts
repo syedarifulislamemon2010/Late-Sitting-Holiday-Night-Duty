@@ -31,6 +31,15 @@ export async function sendJanataSms(recipientMobile: string, message: string): P
         Message: message
       });
 
+      const smsAuth = process.env.SMS_API_AUTH?.trim();
+      if (!smsAuth) {
+        logger.error('[SMS] SMS_API_AUTH environment variable is missing.');
+        return resolve({
+          success: false,
+          error: 'এসএমএস গেটওয়ে কনফিগার করা হয়নি। অনুগ্রহ করে সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।'
+        });
+      }
+
       // Local address binding if configured or running in development with dual-NIC
       const localAddress = process.env.SMS_LOCAL_ADDRESS || (process.platform === 'win32' ? '172.17.22.124' : undefined);
 
@@ -40,7 +49,7 @@ export async function sendJanataSms(recipientMobile: string, message: string): P
         path: process.env.SMS_API_PATH || '/JBSmsApi/Send',
         method: 'POST',
         headers: {
-          'Authorization': process.env.SMS_API_AUTH || 'Basic YmFjaCZydGdzOjMhYiRjJWgmTSZSc0d0MlNxciop',
+          'Authorization': smsAuth,
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payload)
         },

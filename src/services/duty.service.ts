@@ -360,7 +360,21 @@ export class DutyService {
       const duplicateConflicts: string[] = [];
       const duplicateDates: string[] = [];
       let conflictingEmployeeName = '';
+      const seenBatchKeys = new Set<string>();
       for (const assignment of validated.assignments) {
+        const batchKey = `${assignment.employeeId}:${assignment.date}:${assignment.type}`;
+        if (seenBatchKeys.has(batchKey)) {
+          const emp = employeeMap.get(assignment.employeeId);
+          const empName = emp ? emp.name : 'কর্মকর্তা';
+          const dutyTypeBn = assignment.type === 'LATE_SITTING' ? 'লেট সিটিং' : assignment.type === 'HOLIDAY' ? 'হলিডে' : 'নাইট শিফট';
+          const formattedDate = assignment.date.split('-').reverse().join('-');
+          duplicateConflicts.push(`${empName} (${formattedDate} - ${dutyTypeBn})`);
+          duplicateDates.push(assignment.date);
+          conflictingEmployeeName = empName;
+          continue;
+        }
+        seenBatchKeys.add(batchKey);
+
         const duplicate = allExistingDuties.find(d => 
           d.employeeId === assignment.employeeId && 
           d.date === assignment.date && 

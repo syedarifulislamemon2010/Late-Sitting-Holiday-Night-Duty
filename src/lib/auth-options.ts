@@ -116,6 +116,7 @@ export const authOptions: NextAuthOptions = {
               username: finalBankId,
               password: hashedDefaultPassword, // default password hashed
               name: employee.name.trim(),
+              nameEn: employee.nameEn?.trim() || null,
               role: 'USER',
               mobile: finalMobile,
             }).returning();

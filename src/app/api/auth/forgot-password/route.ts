@@ -47,11 +47,13 @@ export async function POST(request: Request) {
       user = ciUsers[0];
     }
 
+    const genericCredentialError = NextResponse.json({
+      error: 'verification_failed',
+      message: 'প্রদত্ত ব্যাংক আইডি এবং মোবাইল নম্বরের তথ্য মেলেনি। অনুগ্রহ করে সঠিক তথ্য দিন অথবা অ্যাডমিনের সাথে যোগাযোগ করুন।'
+    }, { status: 400 });
+
     if (!user) {
-      return NextResponse.json({
-        error: 'user_not_found',
-        message: 'এই ব্যাংক আইডির কোনো ব্যবহারকারী পাওয়া যায়নি।'
-      }, { status: 404 });
+      return genericCredentialError;
     }
 
     // Resolve registered mobile (check users table first, fallback to employees table)
@@ -64,19 +66,8 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!registeredMobile) {
-      return NextResponse.json({
-        error: 'no_registered_mobile',
-        message: 'এই ব্যাংক আইডির অনুকূলে ডাটাবেসে কোনো মোবাইল নম্বর নিবন্ধিত নেই। অনুগ্রহ করে সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।'
-      }, { status: 400 });
-    }
-
-    // Match input mobile with registered mobile
-    if (registeredMobile !== cleanMobile) {
-      return NextResponse.json({
-        error: 'mobile_mismatch',
-        message: 'প্রদত্ত মোবাইল নম্বরটি এই ব্যাংক আইডিতে নিবন্ধিত নম্বরের সাথে মিলছে না।'
-      }, { status: 400 });
+    if (!registeredMobile || registeredMobile !== cleanMobile) {
+      return genericCredentialError;
     }
 
     // Self-heal user record in DB if bankId or mobile was unpadded
