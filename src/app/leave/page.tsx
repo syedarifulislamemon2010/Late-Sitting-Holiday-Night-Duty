@@ -11,6 +11,8 @@ import { toBanglaDigits } from '@/lib/bengali-converter';
 import LeaveFormHeader from './components/LeaveFormHeader';
 import LeaveForm from './components/LeaveForm';
 import LeavePrintView from './components/LeavePrintView';
+import LeaveCalendarView from './components/LeaveCalendarView';
+import { CalendarDays, FilePlus2, Archive } from 'lucide-react';
 import { useLeaveData, cleanDesignationForLeave } from './hooks/useLeaveData';
 import {
   isOrdinaryLeaveType,
@@ -29,6 +31,7 @@ export default function LeaveGeneratorPage() {
     isProfileUnresolved,
     employees,
     cells,
+    dbHolidays,
     selectedCellId,
     setSelectedCellId,
     loading,
@@ -40,6 +43,7 @@ export default function LeaveGeneratorPage() {
     setEndDate,
     durationMode,
     setDurationMode,
+    todayStr,
     applicationDate,
     applicantName,
     setApplicantName,
@@ -315,104 +319,197 @@ export default function LeaveGeneratorPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-              
-              {/* LEFT: Leaf Generator Settings Form */}
-              <LeaveForm
-                currentUser={currentUser}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                isProfileUnresolved={isProfileUnresolved}
-                cells={cells}
-                employees={employees}
-                selectedCellId={selectedCellId}
-                setSelectedCellId={setSelectedCellId}
-                selectedApplicantEmp={selectedApplicantEmp}
-                setSelectedApplicantEmp={setSelectedApplicantEmp}
-                applicantName={applicantName}
-                setApplicantName={setApplicantName}
-                designation={designation}
-                setDesignation={setDesignation}
-                bankId={bankId}
-                setBankId={setBankId}
-                fileNo={fileNo}
-                setFileNo={setFileNo}
-                mobileNo={mobileNo}
-                setMobileNo={setMobileNo}
-                cellName={cellName}
-                setCellName={setCellName}
-                leaveLocation={leaveLocation}
-                setLeaveLocation={setLeaveLocation}
-                selectedDistrict={selectedDistrict}
-                setSelectedDistrict={setSelectedDistrict}
-                showValidationErrors={showValidationErrors}
-                setShowValidationErrors={setShowValidationErrors}
-                leaveCategory={leaveCategory}
-                onLeaveCategoryChange={handleLeaveCategoryChange}
-                leaveType={leaveType}
-                onLeaveTypeChange={handleLeaveTypeChange}
-                durationMode={durationMode}
-                setDurationMode={setDurationMode}
-                startDate={startDate}
-                setStartDate={setStartDate}
-                endDate={endDate}
-                setEndDate={setEndDate}
-                dateLimits={dateLimits}
-                isNonWorkingDay={isNonWorkingDay}
-                delegateId={delegateId}
-                setDelegateId={setDelegateId}
-                eligibleCoveringOfficers={eligibleCoveringOfficers}
-                isAutoBalance={isAutoBalance}
-                setIsAutoBalance={setIsAutoBalance}
-                balanceLoading={balanceLoading}
-                casualTotal={casualTotal}
-                setCasualTotal={setCasualTotal}
-                casualUsed={casualUsed}
-                setCasualUsed={setCasualUsed}
-                ordinaryTotal={ordinaryTotal}
-                setOrdinaryTotal={setOrdinaryTotal}
-                ordinaryUsed={ordinaryUsed}
-                setOrdinaryUsed={setOrdinaryUsed}
-                specialTotal={specialTotal}
-                setSpecialTotal={setSpecialTotal}
-                specialUsed={specialUsed}
-                setSpecialUsed={setSpecialUsed}
-                leaveDetails={leaveDetails}
-                editingLeaveId={editingLeaveId}
-                latestLeave={latestLeave}
-                archivedLeaves={archivedLeaves}
-                onSaveToArchive={handleSaveToArchive}
-                onLoadLeavePreview={handleLoadLeavePreview}
-                onEditLeave={handleEditLeave}
-                onDeleteLeave={handleDeleteLeave}
-              />
+            {/* Unified Workspace Tab Bar */}
+            <div className="no-print flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab('NEW')}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'NEW'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
+                <FilePlus2 size={14} />
+                নতুন আবেদন ফর্ম
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('ARCHIVE')}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'ARCHIVE'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Archive size={14} />
+                আর্কাইভ ও বিগত আবেদনসমূহ ({toBanglaDigits(archivedLeaves.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('CALENDAR')}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeTab === 'CALENDAR'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
+                <CalendarDays size={14} />
+                ক্যালেন্ডার ভিউ
+              </button>
+            </div>
 
-              {/* RIGHT: Document Sheet Preview */}
-              <LeavePrintView
-                applicationDate={applicationDate}
-                applicantName={applicantName}
-                designation={designation}
-                bankId={bankId}
-                fileNo={fileNo}
-                cellName={cellName}
-                mobileNo={mobileNo}
-                selectedDistrict={selectedDistrict}
-                leaveCategory={leaveCategory}
-                leaveType={leaveType}
-                startDate={startDate}
-                endDate={endDate}
-                isSingleDay={isSingleDay}
-                leaveDetails={leaveDetails}
-                delegateId={delegateId}
-                eligibleCoveringOfficers={eligibleCoveringOfficers}
-                casualTotal={casualTotal}
-                casualUsed={casualUsed}
-                ordinaryTotal={ordinaryTotal}
-                ordinaryUsed={ordinaryUsed}
-                specialTotal={specialTotal}
-                specialUsed={specialUsed}
-                validation={validation}
-              />
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+              {activeTab === 'CALENDAR' ? (
+                <>
+                  <LeaveCalendarView
+                    currentUser={currentUser}
+                    archivedLeaves={archivedLeaves}
+                    employees={employees}
+                    cells={cells}
+                    dbHolidays={dbHolidays}
+                    todayStr={todayStr}
+                    onLoadLeavePreview={(lv) => {
+                      handleLoadLeavePreview(lv);
+                      setActiveTab('ARCHIVE');
+                    }}
+                    onEditLeave={handleEditLeave}
+                    onQuickApplyDate={(dateStr) => {
+                      setDurationMode('SINGLE');
+                      setStartDate(dateStr);
+                      setEndDate(dateStr);
+                      setActiveTab('NEW');
+                    }}
+                  />
+                  <div className="hidden print:block xl:col-span-12">
+                    <LeavePrintView
+                      applicationDate={applicationDate}
+                      applicantName={applicantName}
+                      designation={designation}
+                      bankId={bankId}
+                      fileNo={fileNo}
+                      cellName={cellName}
+                      mobileNo={mobileNo}
+                      selectedDistrict={selectedDistrict}
+                      leaveCategory={leaveCategory}
+                      leaveType={leaveType}
+                      startDate={startDate}
+                      endDate={endDate}
+                      isSingleDay={isSingleDay}
+                      leaveDetails={leaveDetails}
+                      delegateId={delegateId}
+                      eligibleCoveringOfficers={eligibleCoveringOfficers}
+                      casualTotal={casualTotal}
+                      casualUsed={casualUsed}
+                      ordinaryTotal={ordinaryTotal}
+                      ordinaryUsed={ordinaryUsed}
+                      specialTotal={specialTotal}
+                      specialUsed={specialUsed}
+                      validation={validation}
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* LEFT: Leave Generator Settings Form */}
+                  <LeaveForm
+                    currentUser={currentUser}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    isProfileUnresolved={isProfileUnresolved}
+                    cells={cells}
+                    employees={employees}
+                    selectedCellId={selectedCellId}
+                    setSelectedCellId={setSelectedCellId}
+                    selectedApplicantEmp={selectedApplicantEmp}
+                    setSelectedApplicantEmp={setSelectedApplicantEmp}
+                    applicantName={applicantName}
+                    setApplicantName={setApplicantName}
+                    designation={designation}
+                    setDesignation={setDesignation}
+                    bankId={bankId}
+                    setBankId={setBankId}
+                    fileNo={fileNo}
+                    setFileNo={setFileNo}
+                    mobileNo={mobileNo}
+                    setMobileNo={setMobileNo}
+                    cellName={cellName}
+                    setCellName={setCellName}
+                    leaveLocation={leaveLocation}
+                    setLeaveLocation={setLeaveLocation}
+                    selectedDistrict={selectedDistrict}
+                    setSelectedDistrict={setSelectedDistrict}
+                    showValidationErrors={showValidationErrors}
+                    setShowValidationErrors={setShowValidationErrors}
+                    leaveCategory={leaveCategory}
+                    onLeaveCategoryChange={handleLeaveCategoryChange}
+                    leaveType={leaveType}
+                    onLeaveTypeChange={handleLeaveTypeChange}
+                    durationMode={durationMode}
+                    setDurationMode={setDurationMode}
+                    startDate={startDate}
+                    setStartDate={setStartDate}
+                    endDate={endDate}
+                    setEndDate={setEndDate}
+                    dateLimits={dateLimits}
+                    isNonWorkingDay={isNonWorkingDay}
+                    delegateId={delegateId}
+                    setDelegateId={setDelegateId}
+                    eligibleCoveringOfficers={eligibleCoveringOfficers}
+                    isAutoBalance={isAutoBalance}
+                    setIsAutoBalance={setIsAutoBalance}
+                    balanceLoading={balanceLoading}
+                    casualTotal={casualTotal}
+                    setCasualTotal={setCasualTotal}
+                    casualUsed={casualUsed}
+                    setCasualUsed={setCasualUsed}
+                    ordinaryTotal={ordinaryTotal}
+                    setOrdinaryTotal={setOrdinaryTotal}
+                    ordinaryUsed={ordinaryUsed}
+                    setOrdinaryUsed={setOrdinaryUsed}
+                    specialTotal={specialTotal}
+                    setSpecialTotal={setSpecialTotal}
+                    specialUsed={specialUsed}
+                    setSpecialUsed={setSpecialUsed}
+                    leaveDetails={leaveDetails}
+                    editingLeaveId={editingLeaveId}
+                    latestLeave={latestLeave}
+                    archivedLeaves={archivedLeaves}
+                    onSaveToArchive={handleSaveToArchive}
+                    onLoadLeavePreview={handleLoadLeavePreview}
+                    onEditLeave={handleEditLeave}
+                    onDeleteLeave={handleDeleteLeave}
+                  />
+
+                  {/* RIGHT: Document Sheet Preview */}
+                  <LeavePrintView
+                    applicationDate={applicationDate}
+                    applicantName={applicantName}
+                    designation={designation}
+                    bankId={bankId}
+                    fileNo={fileNo}
+                    cellName={cellName}
+                    mobileNo={mobileNo}
+                    selectedDistrict={selectedDistrict}
+                    leaveCategory={leaveCategory}
+                    leaveType={leaveType}
+                    startDate={startDate}
+                    endDate={endDate}
+                    isSingleDay={isSingleDay}
+                    leaveDetails={leaveDetails}
+                    delegateId={delegateId}
+                    eligibleCoveringOfficers={eligibleCoveringOfficers}
+                    casualTotal={casualTotal}
+                    casualUsed={casualUsed}
+                    ordinaryTotal={ordinaryTotal}
+                    ordinaryUsed={ordinaryUsed}
+                    specialTotal={specialTotal}
+                    specialUsed={specialUsed}
+                    validation={validation}
+                  />
+                </>
+              )}
 
             </div>
 

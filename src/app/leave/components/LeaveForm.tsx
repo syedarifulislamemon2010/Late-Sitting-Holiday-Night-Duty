@@ -19,8 +19,8 @@ import { toBanglaDigits, toEnglishDigits } from '@/lib/bengali-converter';
 
 interface LeaveFormProps {
   currentUser: UserSession | null;
-  activeTab: 'NEW' | 'ARCHIVE';
-  setActiveTab: (tab: 'NEW' | 'ARCHIVE') => void;
+  activeTab: 'NEW' | 'ARCHIVE' | 'CALENDAR';
+  setActiveTab: (tab: 'NEW' | 'ARCHIVE' | 'CALENDAR') => void;
   isProfileUnresolved: boolean;
   cells: Cell[];
   employees: Employee[];
@@ -214,32 +214,6 @@ export default function LeaveForm({
 
   return (
     <div className="no-print xl:col-span-4 space-y-6">
-      {/* Tab Switcher */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 pb-px">
-        <button
-          type="button"
-          onClick={() => setActiveTab('NEW')}
-          className={`flex-1 pb-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-            activeTab === 'NEW'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          নতুন আবেদন ফর্ম
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('ARCHIVE')}
-          className={`flex-1 pb-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-            activeTab === 'ARCHIVE'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          আর্কাইভ ও বিগত আবেদনসমূহ
-        </button>
-      </div>
-
       {activeTab === 'NEW' ? (
         <div className="space-y-6">
           {isProfileUnresolved && (

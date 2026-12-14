@@ -76,7 +76,7 @@ export function useLeaveData(currentUser: UserSession | null) {
   const [leaveType, setLeaveType] = useState<LeaveTypeValue | ''>('');
   const [ordinaryWarningModal, setOrdinaryWarningModal] = useState<{ isOpen: boolean }>({ isOpen: false });
   const skipAutoDetermineRef = useRef(false);
-  const [activeTab, setActiveTab] = useState<'NEW' | 'ARCHIVE'>('NEW');
+  const [activeTab, setActiveTab] = useState<'NEW' | 'ARCHIVE' | 'CALENDAR'>('NEW');
   const [archivedLeaves, setArchivedLeaves] = useState<Leave[]>([]);
   const [latestLeave, setLatestLeave] = useState<Leave | null>(null);
   const lastLoadedBankIdRef = useRef('');
