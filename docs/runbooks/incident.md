@@ -59,3 +59,16 @@ tail -n 50 /var/log/nginx/error.log
   ```bash
   pm2 restart duty-portal
   ```
+
+---
+
+## ৪. প্রোঅ্যাক্টিভ হেলথ মনিটরিং ও অ্যালার্ট (`scripts/health-monitor.sh`)
+
+সার্ভার বা PostgreSQL ডাউন হলে স্বয়ংক্রিয় সতর্কবার্তা পেতে `scripts/health-monitor.sh` ব্যবহার করুন। এটি প্রতিবার `/api/health` (`HTTP 200` ও `"db":true`) যাচাই করে, ডাউন হলে একবার `ALERT-DOWN` ও ঠিক হলে `RECOVERED` বার্তা `ERROR_WEBHOOK_URL` ও সিস্টেম লগে পাঠায়:
+
+```bash
+chmod +x scripts/health-monitor.sh
+
+# Crontab উদাহরণ (প্রতি ৫ মিনিটে হেলথ চেক):
+*/5 * * * * APP_DIR=~/apps/Late-Sitting-Holiday-Night-Duty ~/apps/Late-Sitting-Holiday-Night-Duty/scripts/health-monitor.sh
+```

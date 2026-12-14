@@ -118,12 +118,20 @@ export function useDashboardData() {
     fetchChartData();
   }, [activeChart]);
 
+  const refreshHolidays = async () => {
+    try {
+      const holidayRes = await fetch('/api/holidays', { cache: 'no-store' });
+      const holidaysData = await holidayRes.json();
+      setHolidays(Array.isArray(holidaysData) ? holidaysData : []);
+    } catch (err) {
+      logger.error('Error refreshing holidays:', err);
+    }
+  };
+
   useEffect(() => {
     async function loadStats() {
       try {
-        const holidayRes = await fetch('/api/holidays');
-        const holidaysData = await holidayRes.json();
-        setHolidays(Array.isArray(holidaysData) ? holidaysData : []);
+        await refreshHolidays();
 
         const portalRes = await fetch('/api/my-portal', { cache: 'no-store' });
         if (portalRes.ok) {
@@ -324,6 +332,7 @@ export function useDashboardData() {
     checkIsHolidayOrWeekend,
     handleDateClick,
     handleSaveDutyForDate,
+    refreshHolidays,
     selectedMonthHolidays
   };
 }

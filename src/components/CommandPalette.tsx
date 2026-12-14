@@ -176,7 +176,12 @@ export default function CommandPalette() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-start justify-center pt-16 px-4 animate-fade-in">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-start justify-center pt-16 px-4 animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-label="দ্রুত অনুসন্ধান ও কমান্ড প্যালেট"
+    >
       <div 
         className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all font-sans"
         onKeyDown={handleKeyDown}
@@ -189,11 +194,12 @@ export default function CommandPalette() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন"
             placeholder="কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন... (Ctrl + K)"
             className="w-full pl-3 pr-10 py-1 bg-transparent text-slate-800 dark:text-slate-100 text-sm font-semibold placeholder:text-slate-400 focus:outline-none"
           />
           {query ? (
-            <button onClick={() => setQuery('')} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-400">
+            <button type="button" onClick={() => setQuery('')} aria-label="সার্চ মুছুন" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-400">
               <X size={16} />
             </button>
           ) : (

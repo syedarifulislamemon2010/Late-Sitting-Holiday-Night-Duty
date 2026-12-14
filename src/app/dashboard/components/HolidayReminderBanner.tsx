@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Calendar, X } from 'lucide-react';
 import { Holiday } from '../types';
 
@@ -7,13 +6,15 @@ interface HolidayReminderBannerProps {
   holidays: Holiday[];
   showHolidayReminder: boolean;
   setShowHolidayReminder: (show: boolean) => void;
+  onOpenHolidayModal?: () => void;
 }
 
 export function HolidayReminderBanner({
   isAdmin,
   holidays,
   showHolidayReminder,
-  setShowHolidayReminder
+  setShowHolidayReminder,
+  onOpenHolidayModal
 }: HolidayReminderBannerProps) {
   const currentMonth = new Date().getMonth();
   const nextYear = new Date().getFullYear() + 1;
@@ -36,13 +37,16 @@ export function HolidayReminderBanner({
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <Link 
-          href="/settings" 
+        <button
+          type="button"
+          onClick={onOpenHolidayModal}
           className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
         >
           আপলোড করুন →
-        </Link>
+        </button>
         <button 
+          type="button"
+          aria-label="রিমাইন্ডার বন্ধ করুন"
           onClick={() => setShowHolidayReminder(false)}
           className="text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200 p-1 cursor-pointer"
         >

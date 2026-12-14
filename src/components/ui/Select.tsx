@@ -36,6 +36,7 @@ export function Select({
         id={selectId}
         aria-invalid={!!error}
         aria-labelledby={label ? `${selectId}-label` : undefined}
+        aria-describedby={error ? `${selectId}-error` : undefined}
         aria-label={!label ? 'Select an option' : undefined}
         className={`w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border ${
           error 
@@ -49,7 +50,8 @@ export function Select({
       </select>
       {error && (
         <span 
-          className="text-[11px] font-semibold text-danger-700 dark:text-danger-400"
+          id={`${selectId}-error`}
+          className="text-xs font-semibold text-danger-700 dark:text-danger-400"
           style={{ letterSpacing: 'normal' }}
         >
           {error}

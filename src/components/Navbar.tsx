@@ -213,6 +213,8 @@ export default function Navbar() {
       {/* Center section: Search Trigger Button */}
       <div className="hidden md:flex items-center flex-1 max-w-[180px] lg:max-w-xs justify-center mx-1 lg:mx-4">
         <button 
+          type="button"
+          aria-label="সার্চ বা কমান্ড প্যালেট খুলুন (Ctrl + K)"
           onClick={() => {
             const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true });
             window.dispatchEvent(event);
@@ -231,7 +233,9 @@ export default function Navbar() {
       <div className="flex items-center gap-1 sm:gap-2 justify-end shrink-0">
         {/* Language Switcher Toggle Button */}
         <button 
+          type="button"
           onClick={toggleLang}
+          aria-label={lang === 'bn' ? 'ভাষা ইংরেজিতে পরিবর্তন করুন (Switch to English)' : 'ভাষা বাংলায় পরিবর্তন করুন'}
           className="px-2 py-1.5 sm:px-2.5 rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs transition-all cursor-pointer shadow-xs flex items-center gap-1"
           title={lang === 'bn' ? "Switch to English" : "বাংলায় সুইচ করুন"}
         >
@@ -244,7 +248,10 @@ export default function Navbar() {
 
         {/* Theme Toggle Button */}
         <button 
+          type="button"
           onClick={toggleTheme}
+          aria-label={isDark ? 'লাইট মোডে পরিবর্তন করুন' : 'ডার্ক মোডে পরিবর্তন করুন'}
+          aria-pressed={isDark}
           className="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all cursor-pointer shadow-xs flex items-center justify-center"
           title={isDark ? "লাইট মোড" : "ডার্ক মোড"}
         >

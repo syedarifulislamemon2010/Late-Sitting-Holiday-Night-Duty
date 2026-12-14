@@ -45,7 +45,7 @@ export default function InlineEdit({
         {value ? (
           value
         ) : (
-          <span className="text-slate-400 dark:text-slate-500 italic text-[11px] select-none">{placeholder}</span>
+          <span className="text-slate-400 dark:text-slate-500 italic text-xs select-none">{placeholder}</span>
         )}
       </span>
     );
@@ -100,16 +100,19 @@ export default function InlineEdit({
         ) : (
           <div className="flex items-center gap-0.5 shrink-0">
             <button 
+              type="button"
               onMouseDown={(e) => {
                 e.preventDefault(); // prevent blur
                 handleSave();
               }}
               className="p-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-md cursor-pointer transition-colors"
               title="সংরক্ষণ করুন"
+              aria-label="সংরক্ষণ করুন"
             >
               <Check size={13} />
             </button>
             <button 
+              type="button"
               onMouseDown={(e) => {
                 e.preventDefault();
                 setInputValue(value);
@@ -117,6 +120,7 @@ export default function InlineEdit({
               }}
               className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-md cursor-pointer transition-colors"
               title="বাতিল"
+              aria-label="বাতিল"
             >
               <X size={13} />
             </button>
@@ -129,11 +133,21 @@ export default function InlineEdit({
   // Non-editing view
   return (
     <div 
+      role="button"
+      tabIndex={0}
+      aria-label={value ? `${value} — সম্পাদনা করতে চাপুন` : placeholder}
       onClick={(e) => {
         e.stopPropagation();
         setIsEditing(true);
       }}
-      className={`group flex items-center justify-between gap-1.5 min-w-0 max-w-full cursor-pointer rounded-lg transition-all ${
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsEditing(true);
+        }
+      }}
+      className={`group flex items-center justify-between gap-1.5 min-w-0 max-w-full cursor-pointer rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 ${
         value 
           ? `hover:bg-slate-100/70 dark:hover:bg-slate-800/60 px-1.5 py-0.5 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 ${className}` 
           : 'border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 hover:border-primary/60 px-2 py-0.5 text-slate-400 dark:text-slate-500 hover:text-primary transition-colors'
@@ -144,7 +158,7 @@ export default function InlineEdit({
         {value ? (
           value
         ) : (
-          <span className="text-[11px] font-medium flex items-center gap-1">
+          <span className="text-xs font-medium flex items-center gap-1">
             <Plus size={10} className="shrink-0 text-primary/70" />
             <span>{placeholder}</span>
           </span>

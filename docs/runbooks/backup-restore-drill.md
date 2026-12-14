@@ -60,3 +60,22 @@ SELECT 'OfficeOrder', COUNT(*) FROM "OfficeOrder";
 SELECT setval(pg_get_serial_sequence('"Duty"', 'id'), coalesce(max(id), 1)) FROM "Duty";
 SELECT setval(pg_get_serial_sequence('"Employee"', 'id'), coalesce(max(id), 1)) FROM "Employee";
 ```
+
+---
+
+## ৪. স্বয়ংক্রিয় অফসাইট ব্যাকআপ স্ক্রিপ্ট ও Cron শিডিউল (`scripts/offsite-pg-backup.sh`)
+
+রিপোজিটরিতে থাকা `scripts/offsite-pg-backup.sh` দিয়ে প্রতিদিন স্বয়ংক্রিয় `pg_dump`, আর্কাইভ যাচাই (`pg_restore --list`), SHA-256 চেকসাম এবং মাউন্ট করা NAS বা রিমোট সার্ভারে (`rsync` SSH key-সহ) অফসাইট কপি করা যায়:
+
+```bash
+chmod +x scripts/offsite-pg-backup.sh
+
+# .env বা cron-এ কনফিগারযোগ্য এনভায়রনমেন্ট ভেরিয়েবল (আসল সিক্রেট ছাড়া):
+# OFFSITE_MOUNT_DIR=/mnt/nas-backup/jb-portal
+# অথবা রিমোট সার্ভারে SSH key-সহ:
+# OFFSITE_RSYNC_TARGET=<backup_user>@<backup_host>:/var/backups/jb-portal
+# BACKUP_RETENTION_DAYS=30
+
+# Crontab উদাহরণ (প্রতিদিন রাত ২:০০ টায়):
+0 2 * * * APP_DIR=~/apps/Late-Sitting-Holiday-Night-Duty OFFSITE_MOUNT_DIR=/mnt/nas-backup/jb-portal ~/apps/Late-Sitting-Holiday-Night-Duty/scripts/offsite-pg-backup.sh >> /var/log/jb-portal-backup.log 2>&1
+```

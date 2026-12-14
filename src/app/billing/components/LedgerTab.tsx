@@ -710,158 +710,247 @@ export default function LedgerTab({
 
         {loading ? (
           <div className="h-64 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-xl" />
-        ) : allActiveOfficeOrders.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-150 dark:border-slate-800/80">
-            <table className="w-full text-left text-xs leading-normal">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-150 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider font-sans">
-                  <th className="px-3.5 py-3.5 text-center w-12">#</th>
-                  <th className="px-4 py-3.5 min-w-[200px] max-w-[240px]">স্মারক নম্বর (Order Reference)</th>
-                  <th className="px-4 py-3.5 text-center w-28">আদেশের তারিখ</th>
-                  <th className="px-4 py-3.5 text-center w-32">ক্যাটাগরি</th>
-                  <th className="px-4 py-3.5 min-w-[150px]">কর্মকর্তা (Payee)</th>
-                  <th className="px-4 py-3.5 text-center min-w-[190px]">ডিউটি তথ্য</th>
-                  <th className="px-4 py-3.5 text-right min-w-[170px]">অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
-                {allActiveOfficeOrders.map((order, idx) => {
-                  const bill = findAssociatedBill(order);
-                  const isBilled = !!bill;
+        ) : allActiveOfficeOrders.length > 0 ? (() => {
+          const computedRows = allActiveOfficeOrders.map((order) => {
+            const bill = findAssociatedBill(order);
+            const isBilled = !!bill;
 
-                  let dutiesList = order.duties || [];
-                  if (dutiesList.length === 0 && order.dutiesJson) {
-                    try {
-                      dutiesList = JSON.parse(order.dutiesJson);
-                    } catch (e) {
-                      logger.error(e);
-                    }
-                  }
-                  const totalDays = dutiesList.reduce((sum: number, d: OrderDuty) => sum + (Array.isArray(d.dates) ? d.dates.length : (d.days || 0)), 0);
-                  
-                  let transportRate = 200;
-                  let apyaonRate = 100;
-                  let apyaonName = 'নাস্তা';
-                  const transportName = 'যাতায়াত';
-                  if (order.category === 'HOLIDAY') {
-                    transportRate = 250;
-                    apyaonRate = 250;
-                    apyaonName = 'দুপুরের খাবার';
-                  } else if (order.category === 'NIGHT_SHIFT') {
-                    transportRate = 400;
-                    apyaonRate = 600;
-                    apyaonName = 'রাতের খাবার';
-                  }
-                  let orderApyaon = 0;
-                  let orderTransport = 0;
-                  let billTotal = 0;
+            let dutiesList = order.duties || [];
+            if (dutiesList.length === 0 && order.dutiesJson) {
+              try {
+                dutiesList = JSON.parse(order.dutiesJson);
+              } catch (e) {
+                logger.error(e);
+              }
+            }
+            const totalDays = dutiesList.reduce((sum: number, d: OrderDuty) => sum + (Array.isArray(d.dates) ? d.dates.length : (d.days || 0)), 0);
 
-                  dutiesList.forEach((d: OrderDuty) => {
-                    const days = Array.isArray(d.dates) ? d.dates.length : (d.days || 0);
-                    const itemApyaon = d.totalApyaon !== undefined && d.totalApyaon > 0 ? d.totalApyaon : (days * apyaonRate);
-                    const itemTransport = d.totalTransport !== undefined && d.totalTransport > 0 ? d.totalTransport : (days * transportRate);
-                    const itemGrand = d.grandTotal !== undefined && d.grandTotal > 0 ? d.grandTotal : (itemApyaon + itemTransport);
-                    orderApyaon += itemApyaon;
-                    orderTransport += itemTransport;
-                    billTotal += itemGrand;
-                  });
+            let transportRate = 200;
+            let apyaonRate = 100;
+            let apyaonName = 'নাস্তা';
+            const transportName = 'যাতায়াত';
+            if (order.category === 'HOLIDAY') {
+              transportRate = 250;
+              apyaonRate = 250;
+              apyaonName = 'দুপুরের খাবার';
+            } else if (order.category === 'NIGHT_SHIFT') {
+              transportRate = 400;
+              apyaonRate = 600;
+              apyaonName = 'রাতের খাবার';
+            }
+            let orderApyaon = 0;
+            let orderTransport = 0;
+            let billTotal = 0;
 
-                  return (
-                    <tr key={order.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-950/20 text-slate-600 dark:text-slate-300">
-                      <td className="px-3.5 py-4 text-center font-mono font-bold text-slate-400">
-                        {toBanglaDigits(idx + 1)}
-                      </td>
-                      <td className="px-4 py-4 font-mono text-xs text-slate-500 dark:text-slate-400 break-all leading-relaxed min-w-[200px] max-w-[240px]">
-                        {order.orderRef}
-                      </td>
-                      <td className="px-4 py-4 text-center font-sans text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {order.orderDate}
-                      </td>
-                      <td className="px-4 py-4 text-center font-sans">
-                        <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border ${
-                          order.category === 'LATE_SITTING'
-                            ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900/50'
-                            : order.category === 'HOLIDAY'
-                            ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border-sky-200 dark:border-sky-900/50'
-                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200 dark:border-blue-900/50'
-                        }`}>
-                          {order.category === 'LATE_SITTING' ? 'লেট সিটিং' : order.category === 'HOLIDAY' ? 'সরকারি ছুটি' : 'রাত্রীকালীন'}
+            dutiesList.forEach((d: OrderDuty) => {
+              const days = Array.isArray(d.dates) ? d.dates.length : (d.days || 0);
+              const itemApyaon = d.totalApyaon !== undefined && d.totalApyaon > 0 ? d.totalApyaon : (days * apyaonRate);
+              const itemTransport = d.totalTransport !== undefined && d.totalTransport > 0 ? d.totalTransport : (days * transportRate);
+              const itemGrand = d.grandTotal !== undefined && d.grandTotal > 0 ? d.grandTotal : (itemApyaon + itemTransport);
+              orderApyaon += itemApyaon;
+              orderTransport += itemTransport;
+              billTotal += itemGrand;
+            });
+
+            const badgeClass =
+              order.category === 'LATE_SITTING'
+                ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900/50'
+                : order.category === 'HOLIDAY'
+                ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border-sky-200 dark:border-sky-900/50'
+                : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200 dark:border-blue-900/50';
+            const categoryLabel =
+              order.category === 'LATE_SITTING' ? 'লেট সিটিং' : order.category === 'HOLIDAY' ? 'সরকারি ছুটি' : 'রাত্রীকালীন';
+
+            return { order, bill, isBilled, totalDays, apyaonName, transportName, orderApyaon, orderTransport, billTotal, badgeClass, categoryLabel };
+          });
+
+          return (
+            <>
+              {/* Mobile Card View (< md) */}
+              <div className="md:hidden space-y-3">
+                {computedRows.map(({ order, bill, isBilled, totalDays, apyaonName, transportName, orderApyaon, orderTransport, billTotal, badgeClass, categoryLabel }, idx) => (
+                  <div key={`mob-${order.id}`} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-xs space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-slate-400 font-mono">#{toBanglaDigits(idx + 1)} · {order.orderDate}</span>
+                        <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5 break-words">{order.employeeName}</h4>
+                        <p className="text-xs font-mono text-slate-500 dark:text-slate-400 break-all mt-0.5">{order.orderRef}</p>
+                      </div>
+                      <span className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}`}>
+                        {categoryLabel}
+                      </span>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                          {apyaonName}: ৳{toBanglaDigits(orderApyaon.toLocaleString('en-US'))} • {transportName}: ৳{toBanglaDigits(orderTransport.toLocaleString('en-US'))}
                         </span>
-                      </td>
-                      <td className="px-4 py-4 font-bold text-slate-800 dark:text-slate-100 text-xs">
-                        {order.employeeName}
-                      </td>
-                      <td className="px-4 py-4 font-sans text-center">
-                        <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm tabular-nums">
-                          {toBanglaDigits(totalDays)} দিন (<span className="text-primary dark:text-blue-400 font-black">৳{toBanglaDigits(billTotal.toLocaleString('en-US'))}/-</span>)
-                        </div>
-                        <div className="mt-1 text-xs text-slate-400 font-sans flex items-center justify-center gap-1.5">
-                          <span>{apyaonName}: ৳{toBanglaDigits(orderApyaon.toLocaleString('en-US'))}</span>
-                          <span className="text-slate-300 dark:text-slate-600">•</span>
-                          <span>{transportName}: ৳{toBanglaDigits(orderTransport.toLocaleString('en-US'))}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {isBilled ? (
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button 
-                                onClick={() => handleLoadBillForEditing(bill.orderRef)}
-                                className="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
-                                title="বিল সম্পাদন করুন"
-                              >
-                                <CheckCircle size={12} />
-                                <span>বিল সম্পাদনা</span>
-                              </button>
-                              <button 
-                                onClick={() => setViewingOrder(bill)}
-                                className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer font-sans"
-                                title="বিল বিবরণী দেখুন ও প্রিন্ট করুন"
-                              >
-                                <Eye size={12} />
-                                <span>দেখুন</span>
-                              </button>
-                              {hasDeletePermission(bill) && (
-                                <button 
-                                  onClick={() => handleDeleteOrder(bill.id)}
-                                  className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-955/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer font-sans"
-                                  title="বিল বিবরণী মুছে ফেলুন"
-                                >
-                                  <Trash2 size={12} />
-                                  <span>মুছুন</span>
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <button 
-                              onClick={() => handleGenerateBillFromOrder(order)}
-                              className="h-8 px-3.5 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
-                              title="বিল জেনারেট করুন"
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-sm font-black text-primary dark:text-blue-400 tabular-nums">
+                          {toBanglaDigits(totalDays)} দিন · ৳{toBanglaDigits(billTotal.toLocaleString('en-US'))}/-
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      {isBilled && bill ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleLoadBillForEditing(bill.orderRef)}
+                            className="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
+                          >
+                            <CheckCircle size={12} />
+                            <span>বিল সম্পাদনা</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setViewingOrder(bill)}
+                            className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer font-sans"
+                          >
+                            <Eye size={12} />
+                            <span>দেখুন</span>
+                          </button>
+                          {hasDeletePermission(bill) && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(bill.id)}
+                              className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-955/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer font-sans"
                             >
-                              <Receipt size={13} />
-                              <span>বিল জেনারেট করুন</span>
+                              <Trash2 size={12} />
+                              <span>মুছুন</span>
                             </button>
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-bold font-sans">
-                <tr>
-                  <td colSpan={5} className="px-5 py-4 text-right font-extrabold text-sm text-slate-700 dark:text-slate-350">
-                    সর্বমোট:
-                  </td>
-                  <td className="px-5 py-4 text-center font-black text-sm text-primary dark:text-blue-400 tabular-nums">
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleGenerateBillFromOrder(order)}
+                          className="h-8 px-3.5 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
+                        >
+                          <Receipt size={13} />
+                          <span>বিল জেনারেট করুন</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between font-bold">
+                  <span className="text-xs text-slate-700 dark:text-slate-300">সর্বমোট:</span>
+                  <span className="text-sm font-black text-primary dark:text-blue-400 tabular-nums">
                     ৳{toBanglaDigits(ledgerGrandTotal.toLocaleString('en-US'))}/- টাকা
-                  </td>
-                  <td className="px-5 py-4"></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        ) : (
+                  </span>
+                </div>
+              </div>
+
+              {/* Desktop Table View (>= md) */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-150 dark:border-slate-800/80">
+                <table className="w-full text-left text-xs leading-normal">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-150 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider font-sans">
+                      <th className="px-3.5 py-3.5 text-center w-12">#</th>
+                      <th className="px-4 py-3.5 min-w-[200px] max-w-[240px]">স্মারক নম্বর (Order Reference)</th>
+                      <th className="px-4 py-3.5 text-center w-28">আদেশের তারিখ</th>
+                      <th className="px-4 py-3.5 text-center w-32">ক্যাটাগরি</th>
+                      <th className="px-4 py-3.5 min-w-[150px]">কর্মকর্তা (Payee)</th>
+                      <th className="px-4 py-3.5 text-center min-w-[190px]">ডিউটি তথ্য</th>
+                      <th className="px-4 py-3.5 text-right min-w-[170px]">অ্যাকশন</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
+                    {computedRows.map(({ order, bill, isBilled, totalDays, apyaonName, transportName, orderApyaon, orderTransport, billTotal, badgeClass, categoryLabel }, idx) => (
+                      <tr key={order.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-950/20 text-slate-600 dark:text-slate-300">
+                        <td className="px-3.5 py-4 text-center font-mono font-bold text-slate-400">
+                          {toBanglaDigits(idx + 1)}
+                        </td>
+                        <td className="px-4 py-4 font-mono text-xs text-slate-500 dark:text-slate-400 break-all leading-relaxed min-w-[200px] max-w-[240px]">
+                          {order.orderRef}
+                        </td>
+                        <td className="px-4 py-4 text-center font-sans text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {order.orderDate}
+                        </td>
+                        <td className="px-4 py-4 text-center font-sans">
+                          <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}`}>
+                            {categoryLabel}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 font-bold text-slate-800 dark:text-slate-100 text-xs">
+                          {order.employeeName}
+                        </td>
+                        <td className="px-4 py-4 font-sans text-center">
+                          <div className="font-extrabold text-slate-900 dark:text-slate-100 text-sm tabular-nums">
+                            {toBanglaDigits(totalDays)} দিন (<span className="text-primary dark:text-blue-400 font-black">৳{toBanglaDigits(billTotal.toLocaleString('en-US'))}/-</span>)
+                          </div>
+                          <div className="mt-1 text-xs text-slate-400 font-sans flex items-center justify-center gap-1.5">
+                            <span>{apyaonName}: ৳{toBanglaDigits(orderApyaon.toLocaleString('en-US'))}</span>
+                            <span className="text-slate-300 dark:text-slate-600">•</span>
+                            <span>{transportName}: ৳{toBanglaDigits(orderTransport.toLocaleString('en-US'))}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {isBilled && bill ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button 
+                                  onClick={() => handleLoadBillForEditing(bill.orderRef)}
+                                  className="h-8 px-3 inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
+                                  title="বিল সম্পাদন করুন"
+                                >
+                                  <CheckCircle size={12} />
+                                  <span>বিল সম্পাদনা</span>
+                                </button>
+                                <button 
+                                  onClick={() => setViewingOrder(bill)}
+                                  className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer font-sans"
+                                  title="বিল বিবরণী দেখুন ও প্রিন্ট করুন"
+                                >
+                                  <Eye size={12} />
+                                  <span>দেখুন</span>
+                                </button>
+                                {hasDeletePermission(bill) && (
+                                  <button 
+                                    onClick={() => handleDeleteOrder(bill.id)}
+                                    className="h-8 px-2.5 inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-955/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-950/40 rounded-lg text-xs font-semibold transition-all cursor-pointer font-sans"
+                                    title="বিল বিবরণী মুছে ফেলুন"
+                                  >
+                                    <Trash2 size={12} />
+                                    <span>মুছুন</span>
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <button 
+                                onClick={() => handleGenerateBillFromOrder(order)}
+                                className="h-8 px-3.5 inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-xs transition-all cursor-pointer font-sans"
+                                title="বিল জেনারেট করুন"
+                              >
+                                <Receipt size={13} />
+                                <span>বিল জেনারেট করুন</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-bold font-sans">
+                    <tr>
+                      <td colSpan={5} className="px-5 py-4 text-right font-extrabold text-sm text-slate-700 dark:text-slate-350">
+                        সর্বমোট:
+                      </td>
+                      <td className="px-5 py-4 text-center font-black text-sm text-primary dark:text-blue-400 tabular-nums">
+                        ৳{toBanglaDigits(ledgerGrandTotal.toLocaleString('en-US'))}/- টাকা
+                      </td>
+                      <td className="px-5 py-4"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </>
+          );
+        })() : (
           <EmptyState
             icon={Receipt}
             title="কোনো বিলিং খতিয়ান নেই"
@@ -873,8 +962,13 @@ export default function LedgerTab({
 
       {/* Interactive Detail Modal Popup */}
       {selectedDetailCategory && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200 font-sans">
-          <div className="bg-white dark:bg-slate-950 rounded-2xl p-6 max-w-5xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200 font-sans"
+          role="dialog"
+          aria-modal="true"
+          aria-label="বিলের বিস্তারিত বিবরণী"
+        >
+          <div className="bg-white dark:bg-slate-950 rounded-2xl p-4 sm:p-6 max-w-5xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -890,6 +984,8 @@ export default function LedgerTab({
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="বিস্তারিত বিবরণী বন্ধ করুন"
                 onClick={() => setSelectedDetailCategory(null)}
                 className="p-1.5 hover:bg-slate-105 hover:text-slate-600 text-slate-400 rounded-lg transition-all cursor-pointer"
               >
@@ -899,7 +995,41 @@ export default function LedgerTab({
 
             {/* Modal Body / Table */}
             <div className="flex-1 overflow-y-auto my-4 pr-1">
-              <div className="overflow-x-auto rounded-xl border border-slate-150 dark:border-slate-800/80">
+              {/* Mobile Cards (< md) */}
+              <div className="md:hidden space-y-2.5 mb-2">
+                {getCategoryDetails().length === 0 ? (
+                  <EmptyState
+                    icon={Receipt}
+                    title="কোনো বিস্তারিত রেকর্ড নেই"
+                    description="নির্বাচিত ক্যাটাগরির জন্য কোনো ডিউটি বা বিল রেকর্ড পাওয়া যায়নি।"
+                    className="py-6"
+                  />
+                ) : (
+                  <>
+                    {getCategoryDetails().map((item, idx) => (
+                      <div key={`det-mob-${idx}`} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="font-bold text-xs text-slate-800 dark:text-slate-100">{toBanglaDigits(idx + 1)}. {item.employeeName}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">{item.designation} · {item.cellName}</div>
+                          </div>
+                          <span className="font-black text-xs text-primary dark:text-blue-400 tabular-nums shrink-0">
+                            ৳{toBanglaDigits(item.total.toLocaleString('en-US'))}
+                          </span>
+                        </div>
+                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400 break-all">{item.orderRef}</div>
+                        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                          <span>দিন: <strong>{toBanglaDigits(item.days)}</strong></span>
+                          <span>আপ্যায়ন: ৳{toBanglaDigits(item.apyaon.toLocaleString('en-US'))}</span>
+                          <span>যাতায়াত: ৳{toBanglaDigits(item.transport.toLocaleString('en-US'))}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-150 dark:border-slate-800/80">
                 <table className="w-full text-left text-xs leading-normal">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-150 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">

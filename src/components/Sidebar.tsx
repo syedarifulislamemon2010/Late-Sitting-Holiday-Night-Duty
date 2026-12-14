@@ -446,14 +446,19 @@ export default function Sidebar() {
 
       {/* Styled Unsaved Changes Warning Modal */}
       {showWarningModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="unsaved-warning-title"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-5 text-center transform scale-100 transition-all font-sans">
             <div className="mx-auto w-14 h-14 bg-amber-500/10 text-amber-600 rounded-2xl flex items-center justify-center">
               <AlertCircle size={28} />
             </div>
             
             <div className="space-y-1.5">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <h3 id="unsaved-warning-title" className="text-sm font-bold text-slate-800 dark:text-slate-100">
                 আপনি কি এই পেজে থাকতে চান?
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">

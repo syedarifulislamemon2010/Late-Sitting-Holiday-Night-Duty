@@ -47,7 +47,7 @@ export function Input({
       {error && (
         <span 
           id={`${inputId}-error`}
-          className="text-[11px] font-semibold text-danger-700 dark:text-danger-400"
+          className="text-xs font-semibold text-danger-700 dark:text-danger-400"
           style={{ letterSpacing: 'normal' }}
         >
           {error}

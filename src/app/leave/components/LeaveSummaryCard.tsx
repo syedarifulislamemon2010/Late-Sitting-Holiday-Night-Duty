@@ -21,7 +21,7 @@ export default function LeaveSummaryCard({ leaveDetails, leaveType, toBanglaDigi
         <Info size={14} />
         ছুটি হিসাব বিবরণী (স্যান্ডউইচ নিয়ম অনুসারে):
       </h4>
-      <div className="text-[11px] text-amber-805 dark:text-amber-305 font-medium space-y-1">
+      <div className="text-xs text-amber-805 dark:text-amber-305 font-medium space-y-1">
         <p>• মোট ক্যালেন্ডার দিন: <span className="font-bold">{toBanglaDigits(leaveDetails.totalDays)} দিন</span></p>
         <p>• অডিট টাইপ: <span className="font-bold">{getLeaveTypePhraseForRecommendation(leaveType)}</span></p>
         <p>• স্যান্ডউইচ পরিস্থিতি: <span className="font-bold">{leaveDetails.isSandwiched ? 'হ্যাঁ (ছুটির মাঝখানে Sandwich হয়েছে)' : 'না'}</span></p>

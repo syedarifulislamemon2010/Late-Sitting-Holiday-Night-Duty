@@ -1,4 +1,4 @@
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Upload } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { toBanglaDigits } from '@/lib/bengali-converter';
@@ -21,6 +21,8 @@ interface CalendarGridCardProps {
   myDuties: DashboardDuty[];
   selectedDates: string[];
   handleDateClick: (dateStr: string) => void;
+  isAdmin?: boolean;
+  onOpenHolidayModal?: () => void;
 }
 
 export function CalendarGridCard({
@@ -38,7 +40,9 @@ export function CalendarGridCard({
   todayStr,
   myDuties,
   selectedDates,
-  handleDateClick
+  handleDateClick,
+  isAdmin,
+  onOpenHolidayModal
 }: CalendarGridCardProps) {
   const showCustomActiveYear = !availableYears.includes(selectedYear);
 
@@ -53,7 +57,19 @@ export function CalendarGridCard({
         </span>
       }
       actions={
-        <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 font-sans">
+        <div className="flex flex-wrap items-center gap-2 font-sans">
+          {isAdmin && onOpenHolidayModal && (
+            <button
+              type="button"
+              onClick={onOpenHolidayModal}
+              aria-label={isEn ? 'Upload or manage holidays' : 'ছুটির তালিকা আপলোড বা ব্যবস্থাপনা'}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer border border-primary/20"
+            >
+              <Upload size={13} />
+              <span>{isEn ? 'Manage Holidays' : 'ছুটি আপলোড'}</span>
+            </button>
+          )}
+          <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
           <button
             type="button"
             onClick={() => setSelectedYear(Math.max(2020, selectedYear - 1))}
@@ -98,6 +114,7 @@ export function CalendarGridCard({
           >
             <ChevronRight size={13} />
           </button>
+        </div>
         </div>
       }
       className="flex-1 flex flex-col justify-between"

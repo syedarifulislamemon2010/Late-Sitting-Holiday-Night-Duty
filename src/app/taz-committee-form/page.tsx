@@ -561,7 +561,7 @@ export default function TazCommitteeFormPage() {
             </p>
           </div>
 
-          <div className="flex gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl">
+          <div className="flex flex-wrap gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl">
             <button
               onClick={() => {
                 setActiveTab('NEW');
@@ -679,7 +679,7 @@ export default function TazCommitteeFormPage() {
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1.5">
                           <label className="text-xs font-bold text-slate-750 block">Application Name:</label>
                           <input 
@@ -730,7 +730,7 @@ export default function TazCommitteeFormPage() {
                   <div className="space-y-3 border-t border-slate-100 dark:border-slate-800/80 pt-4">
                     <h3 className="text-xs font-black text-indigo-655 dark:text-indigo-400 uppercase tracking-wider">Access Requirements</h3>
                     
-                    <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div className="space-y-1">
                         <label className="font-bold text-slate-650 block">Backend Access?</label>
                         <select 
@@ -785,7 +785,7 @@ export default function TazCommitteeFormPage() {
                       <select 
                         value={duringTxHour} 
                         onChange={(e) => setDuringTxHour(e.target.value)}
-                        className="w-48 px-2 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl outline-none font-bold cursor-pointer"
+                        className="w-full sm:w-48 px-2 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl outline-none font-bold cursor-pointer"
                       >
                         <option value="Yes">Yes</option>
                         <option value="No">No</option>
@@ -804,6 +804,7 @@ export default function TazCommitteeFormPage() {
                         <div className="flex items-center gap-2">
                           <button 
                             type="button" 
+                            aria-label="Decrease team members"
                             onClick={() => setNumTeamMembers(Math.max(1, numTeamMembers - 1))}
                             className="text-slate-500 hover:text-red-500 cursor-pointer"
                           >
@@ -813,12 +814,14 @@ export default function TazCommitteeFormPage() {
                             type="number" 
                             min={1} 
                             max={10} 
+                            aria-label="Number of team members"
                             value={numTeamMembers} 
                             onChange={(e) => setNumTeamMembers(Math.min(10, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                             className="w-16 px-2 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-xl outline-none text-center text-sm font-bold"
                           />
                           <button 
                             type="button" 
+                            aria-label="Increase team members"
                             onClick={() => setNumTeamMembers(Math.min(10, numTeamMembers + 1))}
                             className="text-slate-500 hover:text-indigo-650 cursor-pointer"
                           >
@@ -827,7 +830,7 @@ export default function TazCommitteeFormPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div className="space-y-1">
                           <label className="font-bold text-slate-650 block">Approx Start Schedule:</label>
                           <input 
@@ -956,7 +959,7 @@ export default function TazCommitteeFormPage() {
                               <span className="text-xs font-bold text-indigo-650 dark:text-indigo-400">Implementer #{idx + 1} Selection:</span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 text-xs">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                               <div>
                                 <label className="text-xs font-bold text-slate-500 block">Select Cell:</label>
                                 <select
@@ -1075,7 +1078,7 @@ export default function TazCommitteeFormPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 dark:border-slate-800/60 pt-2">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 dark:border-slate-800/60 pt-2">
                           <button
                             onClick={() => {
                               // Load this form data into live state to display preview on the right
@@ -1113,6 +1116,8 @@ export default function TazCommitteeFormPage() {
                             <Eye size={12} /> Live Preview
                           </button>
                           <button
+                            type="button"
+                            aria-label={`Edit form ${form.id}`}
                             onClick={() => handleEdit(form)}
                             className="p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/20 rounded-lg cursor-pointer"
                             title="Edit Form"
@@ -1120,6 +1125,8 @@ export default function TazCommitteeFormPage() {
                             <Edit2 size={13} />
                           </button>
                           <button
+                            type="button"
+                            aria-label={`Delete form ${form.id}`}
                             onClick={() => handleDelete(form.id)}
                             className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-955/20 rounded-lg cursor-pointer"
                             title="Delete Form"

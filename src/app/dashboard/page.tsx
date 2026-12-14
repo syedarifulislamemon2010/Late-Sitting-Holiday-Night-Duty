@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { toBanglaDigits } from '@/lib/bengali-converter';
@@ -15,10 +16,12 @@ import { UpcomingHolidaysCard } from './components/UpcomingHolidaysCard';
 import { RatesGuidelineCard } from './components/RatesGuidelineCard';
 import { AnalyticsDrillDownPanel } from './components/AnalyticsDrillDownPanel';
 import { DutySelectionModal } from './components/DutySelectionModal';
+import { HolidayImportModal } from './components/HolidayImportModal';
 
 export default function DashboardPage() {
   const { lang, formatNumber, formatMonthYear, getWeekdays } = useLanguage();
   const isEn = lang === 'en';
+  const [isHolidayModalOpen, setIsHolidayModalOpen] = useState(false);
 
   const {
     holidays,
@@ -49,6 +52,7 @@ export default function DashboardPage() {
     checkIsHolidayOrWeekend,
     handleDateClick,
     handleSaveDutyForDate,
+    refreshHolidays,
     selectedMonthHolidays
   } = useDashboardData();
 
@@ -67,6 +71,7 @@ export default function DashboardPage() {
         holidays={holidays}
         showHolidayReminder={showHolidayReminder}
         setShowHolidayReminder={setShowHolidayReminder}
+        onOpenHolidayModal={() => setIsHolidayModalOpen(true)}
       />
 
       {/* Personal Summary Card Widget */}
@@ -95,6 +100,8 @@ export default function DashboardPage() {
             myDuties={myDuties}
             selectedDates={selectedDates}
             handleDateClick={handleDateClick}
+            isAdmin={isAdmin}
+            onOpenHolidayModal={() => setIsHolidayModalOpen(true)}
           />
         </div>
 
@@ -162,6 +169,17 @@ export default function DashboardPage() {
           />
         );
       })()}
+
+      {/* Admin-only Future Year Holiday Upload & Management Modal */}
+      {isAdmin && (
+        <HolidayImportModal
+          isOpen={isHolidayModalOpen}
+          onClose={() => setIsHolidayModalOpen(false)}
+          selectedYear={selectedYear}
+          existingHolidays={holidays}
+          onSaved={refreshHolidays}
+        />
+      )}
     </div>
   );
 }

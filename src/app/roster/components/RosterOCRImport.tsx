@@ -68,7 +68,7 @@ export default function RosterOCRImport({
         </h3>
       </div>
       {disabled && (
-        <p className="text-[11px] text-amber-600 dark:text-amber-505 font-bold mb-3 flex items-center gap-1 font-sans">
+        <p className="text-xs text-amber-600 dark:text-amber-505 font-bold mb-3 flex items-center gap-1 font-sans">
           <span>⚠️ ইমেজ থেকে ইম্পোর্ট করতে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন</span>
         </p>
       )}
