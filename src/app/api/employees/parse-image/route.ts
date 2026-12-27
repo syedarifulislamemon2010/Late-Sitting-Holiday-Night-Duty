@@ -1,24 +1,30 @@
 import { auditRbacRequest } from '@/lib/rbac-audit';
 import logger from '@/lib/logger';
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI, GenerativeModel, GenerateContentResult, Part } from '@google/generative-ai';
+import { GoogleGenAI, GenerateContentResponse, Part } from '@google/genai';
 import { imageParseSchema } from '@/validations/imageParse.schema';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 
 // Helper function to handle API calls with exponential backoff retries
 async function generateContentWithRetry(
-  model: GenerativeModel, 
-  content: string | Array<string | Part>, 
-  retries = 2, 
+  ai: GoogleGenAI,
+  contents: Array<string | Part>,
+  retries = 2,
   delayMs = 1000
-): Promise<GenerateContentResult> {
+): Promise<GenerateContentResponse> {
   try {
-    return await model.generateContent(content);
+    return await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
   } catch (error) {
     if (retries > 0) {
       logger.warn(`Gemini API call failed. Retrying in ${delayMs}ms... (Remaining retries: ${retries})`, error);
       await new Promise(resolve => setTimeout(resolve, delayMs));
-      return generateContentWithRetry(model, content, retries - 1, delayMs * 2);
+      return generateContentWithRetry(ai, contents, retries - 1, delayMs * 2);
     }
     throw error;
   }
@@ -56,11 +62,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-2.5-flash',
-      generationConfig: { responseMimeType: 'application/json' }
-    });
+    const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `You are a professional administrative assistant. Analyze the provided image which contains a list, table, or handwritten/printed document showing names and designations of officers (employees).
 Extract the names and designations of all officers listed in the image.
@@ -75,7 +77,7 @@ Provide only the JSON array as output, no markdown wrappers, no formatting, just
     const base64Data = fileData.split(',')[1] || fileData;
     
     // Call Gemini API with automatic retry fallback
-    const result = await generateContentWithRetry(model, [
+    const result = await generateContentWithRetry(ai, [
       prompt,
       {
         inlineData: {
@@ -85,7 +87,7 @@ Provide only the JSON array as output, no markdown wrappers, no formatting, just
       }
     ]);
 
-    const responseText = result.response.text().trim();
+    const responseText = (result.text ?? '').trim();
     let parsedEmployees = JSON.parse(responseText);
 
     if (Array.isArray(parsedEmployees)) {

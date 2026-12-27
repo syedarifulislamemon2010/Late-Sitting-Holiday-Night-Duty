@@ -4,41 +4,26 @@ import logger from '@/lib/logger';
 import { Suspense, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-const loadPdfJs = (): Promise<any> => {
-  if (typeof window === 'undefined') return Promise.reject(new Error('Window unavailable'));
-  if ((window as any).pdfjsLib) {
-    return Promise.resolve((window as any).pdfjsLib);
+const loadPdfJs = async (): Promise<typeof import('pdfjs-dist')> => {
+  if (typeof window === 'undefined') {
+    throw new Error('Window unavailable');
   }
-  return new Promise((resolve, reject) => {
-    let script = document.querySelector('script[data-pdfjs="local"]') as HTMLScriptElement;
-    if (script) {
-      if ((window as any).pdfjsLib) {
-        return resolve((window as any).pdfjsLib);
-      }
-      script.addEventListener('load', () => resolve((window as any).pdfjsLib));
-      script.addEventListener('error', (e) => reject(e));
-      return;
-    }
-    script = document.createElement('script');
-    script.setAttribute('data-pdfjs', 'local');
-    script.src = '/vendor/pdfjs/pdf.min.js';
-    script.async = true;
-    script.onload = () => {
-      const pdfjsLib = (window as any).pdfjsLib;
-      if (pdfjsLib) {
-        try {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
-        } catch {
-          // ignore if setting workerSrc throws
-        }
-        resolve(pdfjsLib);
-      } else {
-        reject(new Error('pdfjsLib is undefined'));
-      }
-    };
-    script.onerror = (err) => reject(err);
-    document.head.appendChild(script);
-  });
+  const win = window as unknown as { pdfjsLib?: typeof import('pdfjs-dist') };
+  if (win.pdfjsLib) {
+    return win.pdfjsLib;
+  }
+  const moduleUrl = `${window.location.origin}/vendor/pdfjs/pdf.min.mjs`;
+  const pdfjsLib = (await import(/* webpackIgnore: true */ moduleUrl)) as typeof import('pdfjs-dist');
+  if (!pdfjsLib || typeof pdfjsLib.getDocument !== 'function') {
+    throw new Error('pdfjsLib failed to load');
+  }
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+  } catch {
+    // ignore if setting workerSrc throws
+  }
+  win.pdfjsLib = pdfjsLib;
+  return pdfjsLib;
 };
 
 function PreviewContent() {
@@ -145,6 +130,7 @@ function PreviewContent() {
               canvas.width = viewport.width;
 
               const renderContext = {
+                canvas,
                 canvasContext: context,
                 viewport: viewport,
               };

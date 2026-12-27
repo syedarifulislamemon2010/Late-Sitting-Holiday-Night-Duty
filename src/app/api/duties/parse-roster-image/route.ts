@@ -1,7 +1,7 @@
 import { auditRbacRequest } from '@/lib/rbac-audit';
 import logger from '@/lib/logger';
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { getCurrentUser } from "@/lib/auth-wrapper";
 import { logActivity } from "@/lib/audit";
 import { rosterImageParseFormSchema } from "@/validations/imageParse.schema";
@@ -44,11 +44,7 @@ export async function POST(req: NextRequest) {
     const base64Image = Buffer.from(imageBytes).toString("base64");
     const mimeType = imageFile.type;
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.5-flash",
-      generationConfig: { responseMimeType: "application/json" }
-    });
+    const ai = new GoogleGenAI({ apiKey });
 
     const extractionPrompt = `
       এটি একটি বাংলাদেশের ব্যাংকের ডিউটি রোস্টারের ছবি। এই ছবি থেকে নিম্নলিখিত তথ্য বের করে JSON ফরম্যাটে দাও।
@@ -71,17 +67,23 @@ export async function POST(req: NextRequest) {
       যদি কোনো তথ্য অস্পষ্ট হয়, সেটি বাদ দাও। শুধু নিশ্চিত তথ্য অন্তর্ভুক্ত করো।
     `;
 
-    const result = await model.generateContent([
-      extractionPrompt,
-      {
-        inlineData: {
-          mimeType,
-          data: base64Image,
+    const result = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [
+        extractionPrompt,
+        {
+          inlineData: {
+            mimeType,
+            data: base64Image,
+          },
         },
+      ],
+      config: {
+        responseMimeType: "application/json",
       },
-    ]);
+    });
 
-    const responseText = result.response.text().trim();
+    const responseText = (result.text ?? "").trim();
     
     // Clean up markdown code blocks if Gemini wraps in ```json
     const cleanJson = responseText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
