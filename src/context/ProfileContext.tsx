@@ -17,6 +17,8 @@ export interface UserProfile {
   mobile?: string | null;
   cells?: UserCell[];
   primaryCellId?: number | null;
+  cellDuties?: Record<string, string>;
+  isInchargeOrAdditional?: boolean;
   mustChangePassword?: boolean;
 }
 

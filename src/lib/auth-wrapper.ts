@@ -15,6 +15,8 @@ export interface UserSessionData {
   mobile: string | null;
   cells: { id: number; name: string }[];
   primaryCellId?: number | null;
+  cellDuties?: Record<string, string>;
+  isInchargeOrAdditional?: boolean;
 }
 
 interface CachedUser {
@@ -59,16 +61,22 @@ export async function getCurrentUser(): Promise<UserSessionData | null> {
             .innerJoin(cells, eq(userCells.A, cells.id))
             .where(eq(userCells.B, user.id));
 
-          // Lookup actual primary cell from employees table
+          const rawAssignedCount = assignedCells.length;
+
+          // Lookup actual primary cell & designation from employees table
           let primaryCellId: number | null = null;
+          let ownDesignation: string | null = null;
           try {
             const empList = await db
-              .select({ cellId: employees.cellId })
+              .select({ cellId: employees.cellId, designation: employees.designation })
               .from(employees)
               .where(eq(employees.bankId, user.username))
               .limit(1);
             if (empList[0]?.cellId) {
               primaryCellId = Number(empList[0].cellId);
+            }
+            if (empList[0]?.designation) {
+              ownDesignation = empList[0].designation;
             }
           } catch {
             // fail-soft
@@ -76,6 +84,25 @@ export async function getCurrentUser(): Promise<UserSessionData | null> {
           if (!primaryCellId && assignedCells.length > 0) {
             primaryCellId = Number(assignedCells[0].id);
           }
+
+          let parsedCellDuties: Record<string, string> = {};
+          if (user.cellDuties) {
+            try {
+              parsedCellDuties = JSON.parse(user.cellDuties) as Record<string, string>;
+            } catch {
+              parsedCellDuties = {};
+            }
+          }
+
+          const hasSpecialDuty = Object.values(parsedCellDuties).some(
+            (duty) => duty === 'INCHARGE' || duty === 'ADDITIONAL'
+          );
+          const hasInchargeDesignation = Boolean(
+            ownDesignation &&
+              (ownDesignation.includes('ইনচার্জ') || ownDesignation.toLowerCase().includes('incharge'))
+          );
+          const isInchargeOrAdditional =
+            hasSpecialDuty || rawAssignedCount > 1 || hasInchargeDesignation;
 
           const hasR09 = assignedCells.some(c => c.name.includes('R09'));
           const hasCBS = assignedCells.some(c => c.name.includes('CBS Integrated'));
@@ -105,6 +132,8 @@ export async function getCurrentUser(): Promise<UserSessionData | null> {
             mobile: user.mobile,
             cells: assignedCells,
             primaryCellId,
+            cellDuties: parsedCellDuties,
+            isInchargeOrAdditional,
           };
 
           userCache.set(nextAuthUserId, {

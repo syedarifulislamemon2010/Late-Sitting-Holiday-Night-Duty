@@ -38,50 +38,109 @@ export async function POST(request: Request) {
     }
 
     const isAdmin = currentUser.role === 'ADMIN';
+    const isAdminOrAdminCell =
+      isAdmin ||
+      Boolean(
+        currentUser.cells?.some(
+          (c) => c.name.toLowerCase().includes('admin') || c.name.includes('প্রশাসন')
+        )
+      );
 
     const payload = await request.json();
     const parseResult = employeeListGenerateSchema.safeParse(payload);
     if (!parseResult.success) {
       return handleApiError(parseResult.error);
     }
-    const { cellFilter } = parseResult.data; 
+    const { cellFilter, cellIds: rawCellIds, cellId: singleCellId } = parseResult.data;
 
     if (cellFilter === 'select') {
       return NextResponse.json({ error: 'invalid_filter', message: 'অনুগ্রহ করে কোনো সেল নির্বাচন করুন।' }, { status: 400 });
     }
 
-    let cellIds: number[] = [];
-    if (!isAdmin) {
-      const ownEmployeeResult = await db.select().from(employees)
-        .where(eq(employees.bankId, currentUser.username))
+    const parsedCellIds = Array.from(
+      new Set(
+        (rawCellIds ?? [])
+          .map((id) => (typeof id === 'number' ? id : parseInt(String(id), 10)))
+          .filter((id) => Number.isInteger(id) && id > 0)
+      )
+    );
+
+    const ownEmployeeResult = await db
+      .select()
+      .from(employees)
+      .where(eq(employees.bankId, currentUser.username))
+      .limit(1);
+    const ownEmployee = ownEmployeeResult[0] || null;
+
+    let isSeniorSpoIncharge = false;
+    if (
+      !isAdminOrAdminCell &&
+      !currentUser.isInchargeOrAdditional &&
+      ownEmployee &&
+      ownEmployee.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)'
+    ) {
+      const sameCellSpos = await db
+        .select({ id: employees.id })
+        .from(employees)
+        .where(
+          and(
+            eq(employees.cellId, ownEmployee.cellId),
+            eq(employees.designation, 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)')
+          )
+        )
+        .orderBy(asc(employees.id))
         .limit(1);
-      const ownEmployee = ownEmployeeResult[0] || null;
+      if (sameCellSpos[0]?.id === ownEmployee.id) {
+        isSeniorSpoIncharge = true;
+      }
+    }
+
+    const canMultiSelectCells =
+      isAdminOrAdminCell ||
+      Boolean(currentUser.isInchargeOrAdditional) ||
+      Boolean(
+        ownEmployee?.designation &&
+          (ownEmployee.designation.includes('ইনচার্জ') ||
+            ownEmployee.designation.toLowerCase().includes('incharge'))
+      ) ||
+      isSeniorSpoIncharge;
+
+    let cellIds: number[] = [];
+    let restrictToNone = false;
+
+    if (!canMultiSelectCells) {
       const ownCellId = ownEmployee ? ownEmployee.cellId : (currentUser.cells[0]?.id || null);
-      
       if (ownCellId) {
         cellIds = [ownCellId];
       } else {
-        cellIds = [];
+        restrictToNone = true;
       }
     } else {
-      if (cellFilter === 'select') {
-        const ownEmployeeResult = await db.select().from(employees)
-          .where(eq(employees.bankId, currentUser.username))
-          .limit(1);
-        const ownEmployee = ownEmployeeResult[0] || null;
-        const ownCellId = ownEmployee ? ownEmployee.cellId : (currentUser.cells[0]?.id || null);
-        if (ownCellId) {
-          cellIds = [ownCellId];
-        } else {
-          cellIds = [];
+      if (parsedCellIds.length > 0) {
+        cellIds = parsedCellIds;
+      } else if (cellFilter === 'multi') {
+        return NextResponse.json({ error: 'invalid_filter', message: 'অনুগ্রহ করে অন্তত একটি সেল নির্বাচন করুন।' }, { status: 400 });
+      } else if (cellFilter === 'all' || cellFilter === 'executives') {
+        cellIds = [];
+      } else if (cellFilter) {
+        const parsedSingle = parseInt(cellFilter, 10);
+        if (Number.isInteger(parsedSingle) && parsedSingle > 0) {
+          cellIds = [parsedSingle];
         }
-      } else if (cellFilter && cellFilter !== 'all' && cellFilter !== 'executives') {
-        cellIds = [parseInt(cellFilter, 10)];
+      } else if (singleCellId !== undefined) {
+        const parsedSingle = typeof singleCellId === 'number' ? singleCellId : parseInt(String(singleCellId), 10);
+        if (Number.isInteger(parsedSingle) && parsedSingle > 0) {
+          cellIds = [parsedSingle];
+        }
+      }
+
+      if (cellFilter !== 'all' && cellFilter !== 'executives' && cellIds.length === 0) {
+        return NextResponse.json({ error: 'invalid_filter', message: 'অনুগ্রহ করে কোনো সেল নির্বাচন করুন।' }, { status: 400 });
       }
     }
 
     let cond: SQL | undefined = ne(cells.name, 'Combined Departmental Sheet');
-    if (cellFilter === 'executives') {
+    if ((isAdminOrAdminCell && cellFilter === 'executives') || restrictToNone) {
       cond = eq(cells.id, -1);
     } else if (cellIds.length > 0) {
       cond = and(cond, inArray(cells.id, cellIds));
@@ -186,16 +245,8 @@ export async function POST(request: Request) {
         }
       }
       
-      // 3. Apply the visibility filtering:
-      // If dutyType is 'ADDITIONAL', and current user is not ADMIN, and it's not the employee themselves:
-      const visibleEmps = cellEmps.filter(emp => {
-        const isAdditional = emp.dutyType === 'ADDITIONAL';
-        const isSelf = !!(emp.bankId && currentUser?.username && emp.bankId.trim() === currentUser.username.trim());
-        if (isAdditional && currentUser?.role !== 'ADMIN' && !isSelf) {
-          return false;
-        }
-        return true;
-      });
+      // 3. Exclude ADDITIONAL officers completely from printed cell lists
+      const visibleEmps = cellEmps.filter(emp => emp.dutyType !== 'ADDITIONAL');
       
       return {
         ...cell,
@@ -204,7 +255,7 @@ export async function POST(request: Request) {
     });
 
     let executives: (typeof executivesTable.$inferSelect)[] = [];
-    if (isAdmin && cellFilter === 'executives') {
+    if (isAdminOrAdminCell && cellFilter === 'executives') {
       const execList = await db.select().from(executivesTable);
       executives = execList.filter(e => {
         const d = e.designation.trim();
@@ -329,10 +380,11 @@ export async function POST(request: Request) {
       });
 
       let rowsHtml = '';
+      const hasExplicitIncharge = sortedEmployees.some((emp) => emp.dutyType === 'INCHARGE');
       let hasFoundFirstSPO = false;
       sortedEmployees.forEach((emp: CellEmployeeItem, index) => {
         let isCellIncharge = emp.dutyType === 'INCHARGE';
-        if (!emp.dutyType) {
+        if (!hasExplicitIncharge && !isCellIncharge) {
           if (emp.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)' && !hasFoundFirstSPO) {
             isCellIncharge = true;
             hasFoundFirstSPO = true;
@@ -344,8 +396,6 @@ export async function POST(request: Request) {
         let badgeHtml = '';
         if (isCellIncharge) {
           badgeHtml = ' <span style="font-size: 11px; font-weight: bold; background-color: #ccfbf1; color: #0f766e; padding: 1.5px 4px; border-radius: 4px; margin-left: 6px; display: inline-block; vertical-align: middle; border: 1px solid #99f6e4;">ইনচার্জ</span>';
-        } else if (emp.dutyType === 'ADDITIONAL') {
-          badgeHtml = ' <span style="font-size: 11px; font-weight: bold; background-color: #fef3c7; color: #92400e; padding: 1.5px 4px; border-radius: 4px; margin-left: 6px; display: inline-block; vertical-align: middle; border: 1px solid #fde68a;">অতিরিক্ত দায়িত্ব</span>';
         }
 
         rowsHtml += `
@@ -361,9 +411,9 @@ export async function POST(request: Request) {
       });
 
       tablesHtml += `
-        <div class="cell-block" style="margin-bottom: 20px; page-break-inside: avoid;">
+        <div class="cell-block">
           <div class="cell-header">
-            <span>সেল: ${escapeHtml(cell.name)} (${toBnDigits(cell.employees.length)} জন কর্মকর্তা)</span>
+            <span>${escapeHtml(cell.name)} (${toBnDigits(sortedEmployees.length)} জন কর্মকর্তা)</span>
           </div>
           <table>
             <thead>
@@ -446,59 +496,64 @@ export async function POST(request: Request) {
     }
     @page {
       size: legal portrait;
-      margin-top: 0.5in;
-      margin-bottom: 0.5in;
-      margin-left: 0.5in;
-      margin-right: 0.5in;
+      margin-top: 0.35in;
+      margin-bottom: 0.35in;
+      margin-left: 0.45in;
+      margin-right: 0.45in;
     }
     body {
       font-family: 'Kalpurush', 'SolaimanLipi', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      line-height: 1.3;
+      font-size: 13px;
+      line-height: 1.25;
       color: #000;
       background-color: #fff;
     }
     .report-meta {
       width: 100%;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       font-weight: bold;
       border-bottom: 1.2px solid #000;
       padding-bottom: 4px;
-      font-size: 14px;
+      font-size: 13px;
     }
     .cell-title {
-      font-size: 14px;
+      font-size: 13px;
       color: #111;
     }
     .report-date {
-      font-size: 14px;
+      font-size: 13px;
     }
     .report-title-box {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
     .report-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       text-decoration: underline;
       display: inline-block;
     }
+    .cell-block {
+      margin-bottom: 10px;
+      page-break-inside: auto;
+    }
     .cell-header {
       background-color: #f1f5f9;
-      padding: 5px 8px;
+      padding: 4px 8px;
       font-weight: bold;
       border: 1px solid #000;
       border-bottom: none;
-      font-size: 14px;
+      font-size: 13px;
+      page-break-after: avoid;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 15px;
-      font-size: 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
       page-break-inside: auto;
     }
     tr {
@@ -507,7 +562,7 @@ export async function POST(request: Request) {
     }
     th, td {
       border: 1px solid #000;
-      padding: 5px 4px;
+      padding: 3.5px 4px;
       text-align: center;
       vertical-align: middle;
     }

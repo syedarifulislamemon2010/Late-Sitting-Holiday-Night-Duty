@@ -34,6 +34,11 @@ export default function EmployeesPage() {
     setSearchQuery,
     cellFilter,
     setCellFilter,
+    selectedCellIds,
+    toggleCellSelection,
+    selectAllCellsForPrint,
+    clearMultiCellSelection,
+    canMultiSelectCells,
     showAdvancedFilters,
     setShowAdvancedFilters,
     filterDesignation,
@@ -139,10 +144,15 @@ export default function EmployeesPage() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         isAdminOrAdminCell={isAdminOrAdminCell}
+        canMultiSelectCells={canMultiSelectCells}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         cellFilter={cellFilter}
         setCellFilter={setCellFilter}
+        selectedCellIds={selectedCellIds}
+        toggleCellSelection={toggleCellSelection}
+        selectAllCellsForPrint={selectAllCellsForPrint}
+        clearMultiCellSelection={clearMultiCellSelection}
         cells={cells}
         showAdvancedFilters={showAdvancedFilters}
         setShowAdvancedFilters={setShowAdvancedFilters}

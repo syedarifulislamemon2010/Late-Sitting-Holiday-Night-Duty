@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import logger from '@/lib/logger';
 import { UserProfile } from '@/context/ProfileContext';
 import { Cell, Employee, Executive, BulkEmployeeInput } from '../types';
@@ -21,6 +21,8 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [cellFilter, setCellFilter] = useState('select');
+  const [selectedCellIds, setSelectedCellIds] = useState<number[]>([]);
+  const hasInitOwnCellRef = useRef(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [filterDesignation, setFilterDesignation] = useState('ALL');
   const [filterPhoneStatus, setFilterPhoneStatus] = useState('ALL');
@@ -109,12 +111,41 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   const ownCellId = ownEmployee ? ownEmployee.cellId : (currentUser?.cells?.[0]?.id || null);
 
+  const canMultiSelectCells = useMemo(() => {
+    if (!currentUser) return false;
+    if (isAdminOrAdminCell) return true;
+    if (currentUser.isInchargeOrAdditional) return true;
+    if (ownEmployee) {
+      if (ownEmployee.dutyType === 'INCHARGE' || ownEmployee.dutyType === 'ADDITIONAL') {
+        return true;
+      }
+      if (
+        ownEmployee.designation.includes('ইনচার্জ') ||
+        ownEmployee.designation.toLowerCase().includes('incharge')
+      ) {
+        return true;
+      }
+      if (ownEmployee.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)') {
+        const sameCellEmps = employees.filter(e => e.cellId === ownEmployee.cellId);
+        const hasExplicitIncharge = sameCellEmps.some(e => e.dutyType === 'INCHARGE');
+        if (!hasExplicitIncharge) {
+          const firstSpo = sameCellEmps.find(
+            e => e.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)'
+          );
+          if (firstSpo?.id === ownEmployee.id) return true;
+        }
+      }
+    }
+    return false;
+  }, [currentUser, isAdminOrAdminCell, ownEmployee, employees]);
+
   const selectableCells = useMemo(() => {
     if (cellFilter === 'select') return [];
     if (cellFilter === 'all') return cells;
     if (cellFilter === 'executives') return [];
+    if (cellFilter === 'multi') return cells.filter(cell => selectedCellIds.includes(cell.id));
     return cells.filter(cell => cell.id.toString() === cellFilter);
-  }, [cellFilter, cells]);
+  }, [cellFilter, cells, selectedCellIds]);
 
   const formSelectableCells = useMemo(() => {
     if (!currentUser || currentUser.role === 'ADMIN') return cells;
@@ -168,15 +199,62 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    if (!isAdminOrAdminCell && ownCellId) {
+    if (!isAdminOrAdminCell && ownCellId && !hasInitOwnCellRef.current) {
+      hasInitOwnCellRef.current = true;
       timer = setTimeout(() => {
         setCellFilter(ownCellId.toString());
+        setSelectedCellIds([ownCellId]);
       }, 0);
     }
     return () => {
       if (timer) clearTimeout(timer);
     };
   }, [isAdminOrAdminCell, ownCellId]);
+
+  const handleCellFilterChange = useCallback((nextFilter: string) => {
+    setCellFilter(nextFilter);
+    if (nextFilter === 'select' || nextFilter === 'all' || nextFilter === 'executives') {
+      setSelectedCellIds([]);
+    } else if (nextFilter !== 'multi') {
+      const parsed = parseInt(nextFilter, 10);
+      if (!Number.isNaN(parsed)) {
+        setSelectedCellIds([parsed]);
+      }
+    }
+  }, []);
+
+  const toggleCellSelection = useCallback((cellId: number) => {
+    setSelectedCellIds(prev => {
+      const next = prev.includes(cellId)
+        ? prev.filter(id => id !== cellId)
+        : [...prev, cellId];
+      if (next.length === 0) {
+        setCellFilter('select');
+      } else if (next.length === 1) {
+        setCellFilter(next[0].toString());
+      } else {
+        setCellFilter('multi');
+      }
+      return next;
+    });
+  }, []);
+
+  const selectAllCellsForPrint = useCallback(() => {
+    const allIds = cells.map(c => c.id);
+    setSelectedCellIds(allIds);
+    if (allIds.length === 0) {
+      setCellFilter('select');
+    } else if (allIds.length === 1) {
+      setCellFilter(allIds[0].toString());
+    } else {
+      setCellFilter('multi');
+    }
+  }, [cells]);
+
+  const clearMultiCellSelection = useCallback(() => {
+    setSelectedCellIds([]);
+    setCellFilter('select');
+  }, []);
 
   const generateEmployeeList = async (): Promise<string | null> => {
     setGenerating(true);
@@ -185,7 +263,13 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
       const res = await fetch('/api/documents/generate-employee-list', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cellFilter })
+        body: JSON.stringify({
+          cellFilter,
+          cellIds:
+            cellFilter === 'multi' || (selectedCellIds.length > 0 && cellFilter !== 'all' && cellFilter !== 'executives')
+              ? selectedCellIds
+              : undefined
+        })
       });
       const data = await res.json();
       if (res.ok && data.success && data.filePath) {
@@ -748,6 +832,8 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
         matchesCell = true;
       } else if (cellFilter === 'executives') {
         matchesCell = false;
+      } else if (cellFilter === 'multi') {
+        matchesCell = selectedCellIds.includes(emp.cellId);
       } else {
         matchesCell = emp.cellId.toString() === cellFilter;
       }
@@ -860,7 +946,12 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     searchQuery,
     setSearchQuery,
     cellFilter,
-    setCellFilter,
+    setCellFilter: handleCellFilterChange,
+    selectedCellIds,
+    toggleCellSelection,
+    selectAllCellsForPrint,
+    clearMultiCellSelection,
+    canMultiSelectCells,
     showAdvancedFilters,
     setShowAdvancedFilters,
     filterDesignation,

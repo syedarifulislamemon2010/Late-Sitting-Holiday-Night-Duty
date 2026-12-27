@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Users, 
   Building2, 
@@ -10,18 +10,28 @@ import {
   Eye, 
   Printer, 
   Plus, 
-  Loader2 
+  Loader2,
+  CheckSquare,
+  Square,
+  ChevronDown,
+  X
 } from 'lucide-react';
+import { toBanglaDigits } from '@/lib/bengali-converter';
 import { Cell } from '../types';
 
 interface EmployeeControlsProps {
   activeTab: 'employees' | 'cells';
   setActiveTab: (tab: 'employees' | 'cells') => void;
   isAdminOrAdminCell: boolean;
+  canMultiSelectCells: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   cellFilter: string;
   setCellFilter: (filter: string) => void;
+  selectedCellIds: number[];
+  toggleCellSelection: (cellId: number) => void;
+  selectAllCellsForPrint: () => void;
+  clearMultiCellSelection: () => void;
   cells: Cell[];
   showAdvancedFilters: boolean;
   setShowAdvancedFilters: (show: boolean) => void;
@@ -42,10 +52,15 @@ export default function EmployeeControls({
   activeTab,
   setActiveTab,
   isAdminOrAdminCell,
+  canMultiSelectCells,
   searchQuery,
   setSearchQuery,
   cellFilter,
   setCellFilter,
+  selectedCellIds,
+  toggleCellSelection,
+  selectAllCellsForPrint,
+  clearMultiCellSelection,
   cells,
   showAdvancedFilters,
   setShowAdvancedFilters,
@@ -61,6 +76,24 @@ export default function EmployeeControls({
   onOpenNewEmpModal,
   canCreateEmployee
 }: EmployeeControlsProps) {
+  const [isMultiCellOpen, setIsMultiCellOpen] = useState(false);
+  const multiCellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (multiCellRef.current && !multiCellRef.current.contains(e.target as Node)) {
+        setIsMultiCellOpen(false);
+      }
+    };
+    if (isMultiCellOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isMultiCellOpen]);
+
+  const isPrintDisabled =
+    cellFilter === 'select' || (cellFilter === 'multi' && selectedCellIds.length === 0);
+
   const hasActiveFilters = 
     filterDesignation !== 'ALL' || 
     filterPhoneStatus !== 'ALL' || 
@@ -121,20 +154,114 @@ export default function EmployeeControls({
               />
             </div>
             
-            {/* Cell Selector Filter */}
-            {isAdminOrAdminCell && (
-              <select
-                value={cellFilter}
-                onChange={(e) => setCellFilter(e.target.value)}
-                className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-indigo-500 font-bold cursor-pointer"
-              >
-                <option value="select">সিলেক্ট করুন (Select Cell)</option>
-                <option value="all">সকল সেলের কর্মকর্তা (All Cells)</option>
-                <option value="executives">নির্বাহী কর্মকর্তা (Executives)</option>
-                {cells.map(c => (
-                  <option key={c.id} value={c.id.toString()}>{c.name}</option>
-                ))}
-              </select>
+            {/* Cell Selector Filter (Admin, Admin Cell, In-charge, Additional Duty) */}
+            {canMultiSelectCells && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={cellFilter}
+                  onChange={(e) => setCellFilter(e.target.value)}
+                  className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-indigo-500 font-bold cursor-pointer"
+                >
+                  <option value="select">সিলেক্ট করুন (Select Cell)</option>
+                  <option value="all">সকল সেলের কর্মকর্তা (All Cells)</option>
+                  {isAdminOrAdminCell && (
+                    <option value="executives">নির্বাহী কর্মকর্তা (Executives)</option>
+                  )}
+                  {cellFilter === 'multi' && (
+                    <option value="multi">
+                      একাধিক সেল ({toBanglaDigits(selectedCellIds.length)}টি নির্বাচিত)
+                    </option>
+                  )}
+                  {cells.map(c => (
+                    <option key={c.id} value={c.id.toString()}>{c.name}</option>
+                  ))}
+                </select>
+
+                {/* Multi-Cell Picker Popover */}
+                <div className="relative" ref={multiCellRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsMultiCellOpen(prev => !prev)}
+                    className={`h-10 flex items-center gap-1.5 px-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      selectedCellIds.length > 1 || isMultiCellOpen
+                        ? 'bg-indigo-50 border-indigo-300 text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-700 dark:text-indigo-300'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <CheckSquare size={14} />
+                    <span>
+                      {selectedCellIds.length > 0
+                        ? `একাধিক সেল (${toBanglaDigits(selectedCellIds.length)}টি)`
+                        : 'একাধিক সেল বাছাই'}
+                    </span>
+                    <ChevronDown size={14} className={`transition-transform ${isMultiCellOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isMultiCellOpen && (
+                    <div className="absolute left-0 sm:right-0 sm:left-auto top-12 z-40 w-72 sm:w-80 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-2.5">
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                        <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                          প্রিন্ট/দেখার জন্য সেল নির্বাচন করুন
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsMultiCellOpen(false)}
+                          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                          aria-label="বন্ধ করুন"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <button
+                          type="button"
+                          onClick={selectAllCellsForPrint}
+                          className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold cursor-pointer"
+                        >
+                          সবগুলো নির্বাচন
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearMultiCellSelection}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
+                        >
+                          মুছে ফেলুন
+                        </button>
+                      </div>
+
+                      <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
+                        {cells.map((cell) => {
+                          const checked = selectedCellIds.includes(cell.id);
+                          return (
+                            <button
+                              key={cell.id}
+                              type="button"
+                              onClick={() => toggleCellSelection(cell.id)}
+                              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs font-semibold transition-colors cursor-pointer ${
+                                checked
+                                  ? 'bg-indigo-50/80 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300'
+                                  : 'hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'
+                              }`}
+                            >
+                              {checked ? (
+                                <CheckSquare size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                              ) : (
+                                <Square size={15} className="text-slate-400 shrink-0" />
+                              )}
+                              <span className="truncate flex-1">{cell.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <p className="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+                        ১টি সেল নিলে শুধু সেটিই এবং একাধিক সেল নিলে একসাথে প্রিন্ট প্রিভিউতে দেখাবে।
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
 
             {/* Advanced Filter Toggle Button */}
@@ -160,7 +287,7 @@ export default function EmployeeControls({
             <button
               type="button"
               onClick={exportEmployeesToCSV}
-              disabled={cellFilter === 'select'}
+              disabled={isPrintDisabled}
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <Download size={14} />
@@ -171,7 +298,7 @@ export default function EmployeeControls({
             <button
               type="button"
               onClick={handlePrintPreview}
-              disabled={generating || cellFilter === 'select'}
+              disabled={generating || isPrintDisabled}
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors border border-slate-200 dark:border-slate-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
             >
               {generating ? <Loader2 className="animate-spin" size={14} /> : <Eye size={14} />}
@@ -182,7 +309,7 @@ export default function EmployeeControls({
             <button
               type="button"
               onClick={handleDirectPrint}
-              disabled={generating || cellFilter === 'select'}
+              disabled={generating || isPrintDisabled}
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {generating ? <Loader2 className="animate-spin" size={14} /> : <Printer size={14} />}
