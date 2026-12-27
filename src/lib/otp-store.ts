@@ -81,6 +81,14 @@ export function checkCanSendOtp(bankId: string): CheckCanSendResult {
 }
 
 /**
+ * Clears an active OTP record when SMS delivery fails so the user is not stuck in a false cooldown.
+ */
+export function clearOtp(bankId: string): void {
+  const key = bankId.trim().toLowerCase();
+  otpMap.delete(key);
+}
+
+/**
  * Generates and stores a new 6-digit numeric OTP valid for 5 minutes.
  */
 export function issueOtp(bankId: string, mobile: string): { otp: string; expiresAt: number; resendCount: number } {

@@ -6,7 +6,7 @@ import { toEnglishDigits } from '@/lib/bengali-converter';
 import { normalizeBankId, normalizeMobile, getBankIdSearchCandidates } from '@/lib/bank-id-helper';
 import { hashPassword } from '@/lib/password';
 import { sendJanataSms } from '@/lib/sms';
-import { checkCanSendOtp, issueOtp, verifyAndConsumeOtp } from '@/lib/otp-store';
+import { checkCanSendOtp, clearOtp, issueOtp, verifyAndConsumeOtp } from '@/lib/otp-store';
 import { invalidateUserCache } from '@/lib/auth-wrapper';
 import { logActivity } from '@/lib/audit';
 import logger from '@/lib/logger';
@@ -98,6 +98,7 @@ export async function POST(request: Request) {
 
       const smsResult = await sendJanataSms(registeredMobile, smsMessage);
       if (!smsResult.success) {
+        clearOtp(cleanBankId);
         logger.error(`[Forgot Password] SMS delivery failed for @${cleanBankId}:`, smsResult.error);
         return NextResponse.json({
           error: 'sms_failed',

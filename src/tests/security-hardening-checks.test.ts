@@ -71,10 +71,45 @@ describe('Zero-regression security hardening checks', () => {
       expect(typeof capturedHeaders[0]?.Authorization).toBe('string');
       expect(String(capturedHeaders[0]?.Authorization)).toContain('Basic ');
 
-      process.env.SMS_API_AUTH = 'Basic custom-override-token';
+      process.env.SMS_API_AUTH = '"Basic custom-override-token"';
       const overrideResult = await sendJanataSms('01712345678', 'Test OTP 2');
       expect(overrideResult.success).toBe(true);
       expect(capturedHeaders[1]?.Authorization).toBe('Basic custom-override-token');
+    } finally {
+      reqSpy.mockRestore();
+    }
+  });
+
+  it('sendJanataSms reports clear HTTP 401 auth error instead of invalid JSON error and clearOtp resets cooldown', async () => {
+    const reqSpy = vi.spyOn(http, 'request').mockImplementation(((
+      _options: http.RequestOptions,
+      cb?: (res: http.IncomingMessage) => void
+    ) => {
+      const reqEmitter = new EventEmitter() as unknown as http.ClientRequest & EventEmitter;
+      reqEmitter.write = vi.fn(() => true);
+      reqEmitter.end = vi.fn(() => {
+        const resEmitter = new EventEmitter() as unknown as http.IncomingMessage & EventEmitter;
+        resEmitter.statusCode = 401;
+        cb?.(resEmitter);
+        resEmitter.emit('end');
+        return reqEmitter;
+      });
+      reqEmitter.destroy = vi.fn(() => reqEmitter);
+      return reqEmitter;
+    }) as typeof http.request);
+
+    try {
+      const { sendJanataSms } = await import('@/lib/sms');
+      const result = await sendJanataSms('01712345678', 'Test OTP');
+      expect(result.success).toBe(false);
+      expect(result.statusCode).toBe(401);
+      expect(result.error).toContain('HTTP 401');
+
+      const { issueOtp, checkCanSendOtp, clearOtp } = await import('@/lib/otp-store');
+      issueOtp('099999', '01712345678');
+      expect(checkCanSendOtp('099999').allowed).toBe(false);
+      clearOtp('099999');
+      expect(checkCanSendOtp('099999').allowed).toBe(true);
     } finally {
       reqSpy.mockRestore();
     }

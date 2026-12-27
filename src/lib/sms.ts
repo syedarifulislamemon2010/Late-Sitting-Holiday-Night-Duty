@@ -1,6 +1,30 @@
 import http from 'http';
+import os from 'os';
 import logger from '@/lib/logger';
 
+function resolveAuthHeader(): string {
+  const raw = (process.env.SMS_API_AUTH ?? '')
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2')
+    .trim();
+  if (!raw) {
+    return 'Basic YmFjaCZydGdzOjMhYiRjJWgmTSZSc0d0MlNxciop';
+  }
+  return raw;
+}
+
+function resolveWindowsFallbackLocalAddress(): string | undefined {
+  if (process.platform !== 'win32') return undefined;
+  const target = '172.17.22.124';
+  const interfaces = os.networkInterfaces();
+  for (const addrs of Object.values(interfaces)) {
+    if (!addrs) continue;
+    if (addrs.some((a) => a.family === 'IPv4' && a.address === target)) {
+      return target;
+    }
+  }
+  return undefined;
+}
 export interface SmsSendResult {
   success: boolean;
   smsId?: string;
@@ -31,16 +55,18 @@ export async function sendJanataSms(recipientMobile: string, message: string): P
         Message: message
       });
 
-      // Local address binding if configured or running in development with dual-NIC
-      const localAddress = process.env.SMS_LOCAL_ADDRESS || (process.platform === 'win32' ? '172.17.22.124' : undefined);
+      // Local address binding if configured or matching active dual-NIC interface on Windows
+      const localAddress = process.env.SMS_LOCAL_ADDRESS?.trim() || resolveWindowsFallbackLocalAddress();
+      const parsedPort = parseInt(process.env.SMS_API_PORT || '80', 10);
+      const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 80;
 
       const options: http.RequestOptions = {
-        hostname: process.env.SMS_API_HOST || '172.17.20.17',
-        port: parseInt(process.env.SMS_API_PORT || '80', 10),
-        path: process.env.SMS_API_PATH || '/JBSmsApi/Send',
+        hostname: (process.env.SMS_API_HOST || '172.17.20.17').trim(),
+        port,
+        path: (process.env.SMS_API_PATH || '/JBSmsApi/Send').trim(),
         method: 'POST',
         headers: {
-          'Authorization': process.env.SMS_API_AUTH || 'Basic YmFjaCZydGdzOjMhYiRjJWgmTSZSc0d0MlNxciop',
+          'Authorization': resolveAuthHeader(),
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payload)
         },
@@ -57,6 +83,17 @@ export async function sendJanataSms(recipientMobile: string, message: string): P
         let body = '';
         res.on('data', (chunk) => body += chunk);
         res.on('end', () => {
+          const httpStatus = res.statusCode ?? 0;
+
+          if (httpStatus === 401 || httpStatus === 403) {
+            logger.error(`[SMS] Gateway authentication failed (HTTP ${httpStatus}). Check SMS_API_AUTH credential.`);
+            return resolve({
+              success: false,
+              statusCode: httpStatus,
+              error: `এসএমএস গেটওয়ে অথেনটিকেশন ব্যর্থ হয়েছে (HTTP ${httpStatus})। অনুগ্রহ করে .env ফাইলে বৈধ SMS_API_AUTH ক্রেডেনশিয়াল সেট করে সার্ভার রিলোড করুন।`
+            });
+          }
+
           try {
             const data = JSON.parse(body);
             if (data.StatusCode === 1 || data.StatusText === 'SUCCESS') {
@@ -68,19 +105,22 @@ export async function sendJanataSms(recipientMobile: string, message: string): P
                 statusText: data.StatusText
               });
             } else {
-              logger.warn('[SMS] Gateway non-success response:', data);
+              logger.warn('[SMS] Gateway non-success response:', { httpStatus, data });
               resolve({
                 success: false,
-                statusCode: data.StatusCode,
+                statusCode: data.StatusCode ?? httpStatus,
                 statusText: data.StatusText,
                 error: data.Message || 'এসএমএস পাঠাতে ব্যর্থ হয়েছে।'
               });
             }
           } catch (parseErr) {
-            logger.error('[SMS] Failed to parse SMS API response:', parseErr, body);
+            logger.error('[SMS] Failed to parse SMS API response:', { httpStatus, parseErr, body });
             resolve({
               success: false,
-              error: 'এসএমএস সার্ভার থেকে অকার্যকর রেসপন্স পাওয়া গেছে।'
+              statusCode: httpStatus || undefined,
+              error: httpStatus >= 400
+                ? `এসএমএস সার্ভার ত্রুটি (HTTP ${httpStatus})।`
+                : 'এসএমএস সার্ভার থেকে অকার্যকর রেসপন্স পাওয়া গেছে।'
             });
           }
         });
