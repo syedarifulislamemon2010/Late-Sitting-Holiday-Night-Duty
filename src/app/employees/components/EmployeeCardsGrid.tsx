@@ -181,17 +181,43 @@ export default function EmployeeCardsGrid({
       )}
 
       {/* 2. Cell Groups */}
-      {cells
-        .filter(cell => {
-          const cellEmps = filteredEmployees.filter(emp => emp.cellId === cell.id);
-          return cellEmps.length > 0;
-        })
-        .map((cell) => {
-          const cellEmps = sortEmployeesBySeniority(
-            filteredEmployees.filter(emp => emp.cellId === cell.id)
-          );
-          
-          return (
+      {(() => {
+        const seenInchargeKeys = new Set<string>();
+        return cells
+          .map((cell) => {
+            const rawCellEmps = sortEmployeesBySeniority(
+              filteredEmployees.filter((emp) => emp.cellId === cell.id)
+            );
+            if (rawCellEmps.length === 0) return null;
+
+            const hasExplicitIncharge = rawCellEmps.some((e) => e.dutyType === 'INCHARGE');
+            const firstSpoId =
+              rawCellEmps.find((e) => e.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)')?.id ||
+              null;
+
+            const taggedCellEmps = rawCellEmps.map((emp) => ({
+              emp,
+              isCellIncharge:
+                emp.dutyType === 'INCHARGE' || (!hasExplicitIncharge && emp.id === firstSpoId),
+            }));
+
+            // Prevent duplicate Incharge entry across cells rendered in selection order
+            const cellEntries = taggedCellEmps.filter(({ emp, isCellIncharge }) => {
+              const empKey = emp.bankId?.trim()
+                ? `bank:${emp.bankId.trim().toLowerCase()}`
+                : `id:${emp.id}`;
+              if (isCellIncharge || emp.dutyType === 'INCHARGE') {
+                if (seenInchargeKeys.has(empKey)) return false;
+                seenInchargeKeys.add(empKey);
+              }
+              return true;
+            });
+
+            if (cellEntries.length === 0) return null;
+            return { cell, cellEntries };
+          })
+          .filter((group): group is NonNullable<typeof group> => group !== null)
+          .map(({ cell, cellEntries }) => (
             <div key={cell.id} className="space-y-4">
               {/* Cell Group Header Badge */}
               <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs border-l-4 border-l-indigo-600/80">
@@ -207,15 +233,13 @@ export default function EmployeeCardsGrid({
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold font-sans bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/40 shadow-xs">
-                  {toBanglaDigits(cellEmps.length)} জন কর্মকর্তা
+                  {toBanglaDigits(cellEntries.length)} জন কর্মকর্তা
                 </span>
               </div>
 
               {/* Employees Grid in this Cell */}
               <div className="@container grid grid-cols-1 @md:grid-cols-2 @xl:grid-cols-3 gap-5">
-                {cellEmps.map((emp) => {
-                  const firstSpoId = cellEmps.find(e => e.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)')?.id || null;
-                  const isCellIncharge = emp.dutyType === 'INCHARGE' || emp.id === firstSpoId;
+                {cellEntries.map(({ emp, isCellIncharge }) => {
                   const canUserEdit = currentUser?.role === 'ADMIN' || allowedCellIds.includes(emp.cellId);
                   const isSelf = !!(emp.bankId && currentUser?.username && emp.bankId.trim() === currentUser.username.trim());
                   const canInlineEdit = currentUser?.role === 'ADMIN' || isSelf;
@@ -223,7 +247,7 @@ export default function EmployeeCardsGrid({
                   
                   return (
                     <div 
-                      key={emp.id} 
+                      key={`${cell.id}-${emp.id}`} 
                       className={`p-5 rounded-2xl h-full flex flex-col justify-between hover:shadow-md transition-all duration-200 group border overflow-hidden ${
                         isSelected
                           ? 'border-indigo-600 ring-2 ring-indigo-500/40 bg-indigo-50/25 dark:bg-indigo-950/20'
@@ -365,8 +389,8 @@ export default function EmployeeCardsGrid({
                 })}
               </div>
             </div>
-          );
-        })}
+          ));
+      })()}
     </div>
   );
 }

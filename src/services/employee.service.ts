@@ -15,6 +15,7 @@ interface UserSession {
   username: string;
   role: 'ADMIN' | 'USER' | 'EMPLOYEE';
   cells?: { id: number; name: string; description?: string | null; createdAt?: Date | null }[];
+  isInchargeOrAdditional?: boolean;
 }
 
 interface EmployeeWithCell {
@@ -99,7 +100,8 @@ export class EmployeeService {
     let isUserRestricted = false;
 
     if (currentUser.role !== 'ADMIN') {
-      isUserRestricted = true;
+      const allowDirectoryAllCells = isDirectory && Boolean(currentUser.isInchargeOrAdditional);
+      isUserRestricted = !allowDirectoryAllCells;
       if (currentUser.cells && currentUser.cells.length > 0) {
         cellIds = currentUser.cells.map((c) => c.id);
       } else {

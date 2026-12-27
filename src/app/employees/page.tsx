@@ -29,6 +29,7 @@ export default function EmployeesPage() {
     activeTab,
     setActiveTab,
     cells,
+    orderedCells,
     loading,
     searchQuery,
     setSearchQuery,
@@ -207,7 +208,7 @@ export default function EmployeesPage() {
           currentUser={currentUser}
           isAdminOrAdminCell={isAdminOrAdminCell}
           cellFilter={cellFilter}
-          cells={cells}
+          cells={orderedCells}
           filteredEmployees={filteredEmployees}
           sortedFilteredExecutives={sortedFilteredExecutives}
           allowedCellIds={allowedCellIds}

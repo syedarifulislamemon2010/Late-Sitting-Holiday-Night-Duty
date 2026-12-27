@@ -213,6 +213,54 @@ describe('POST /api/documents/generate-employee-list multi-cell & role rules', (
     expect(html).toContain('নেটওয়ার্ক ও হার্ডওয়্যার সেল (১ জন কর্মকর্তা)');
   });
 
+  it('preserves exact selected cell order and prevents duplicate entry when Incharge is the same across cells', async () => {
+    mockGetCurrentUser.mockResolvedValue({
+      id: 1,
+      username: 'admin',
+      name: 'Admin',
+      role: 'ADMIN',
+      cells: [],
+    });
+    // Suppose 026799 is INCHARGE in both cell 1 and cell 2
+    mockUsersFindMany.mockReturnValue([
+      {
+        username: '026799',
+        cellDuties: JSON.stringify({ '1': 'INCHARGE', '2': 'INCHARGE' }),
+        userCells: [
+          { cell: { id: 1, name: 'সফটওয়্যার ও সিস্টেমস সেল' } },
+          { cell: { id: 2, name: 'নেটওয়ার্ক ও হার্ডওয়্যার সেল' } },
+        ],
+      },
+    ]);
+    // DB returned cells in alphabetical/ID order [1, 2], while user selected [2, 1]
+    mockCellsFindMany.mockResolvedValue([CELLS_FIXTURE[0], CELLS_FIXTURE[1]]);
+
+    const req = new Request('http://localhost/api/documents/generate-employee-list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cellFilter: 'multi', cellIds: [2, 1] }),
+    });
+
+    const res = await POST(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    const html = readGeneratedHtml(json.filePath);
+
+    // Cell 2 was selected first, so Cell 2 MUST appear before Cell 1 in HTML
+    const idxCell2 = html.indexOf('নেটওয়ার্ক ও হার্ডওয়্যার সেল');
+    const idxCell1 = html.indexOf('সফটওয়্যার ও সিস্টেমস সেল');
+    expect(idxCell2).toBeGreaterThan(-1);
+    expect(idxCell1).toBeGreaterThan(-1);
+    expect(idxCell2).toBeLessThan(idxCell1);
+
+    // Same Incharge (026799 / দেবাশীষ কুমার দে) must appear ONCE (no duplicate entry in second cell)
+    const inchargeOccurrences = html.match(/026799/g) ?? [];
+    expect(inchargeOccurrences).toHaveLength(1);
+    expect(html).toContain('নেটওয়ার্ক ও হার্ডওয়্যার সেল (২ জন কর্মকর্তা)');
+    expect(html).toContain('সফটওয়্যার ও সিস্টেমস সেল (১ জন কর্মকর্তা)');
+  });
+
   it('allows logged-in INCHARGE user to select and print multiple cells', async () => {
     mockGetCurrentUser.mockResolvedValue({
       id: 10,

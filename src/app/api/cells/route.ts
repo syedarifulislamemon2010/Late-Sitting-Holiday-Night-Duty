@@ -11,7 +11,7 @@ import { handleApiError } from '@/lib/errors';
 export const dynamic = 'force-dynamic';
 export const revalidate = 300; // 5 minutes
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const user = await getCurrentUser();
     if (user) auditRbacRequest('GET', '/api/cells', user);
@@ -19,10 +19,14 @@ export async function GET() {
       return NextResponse.json({ error: 'unauthorized', message: 'অননুমোদিত এক্সেস। অনুগ্রহ করে লগইন করুন।' }, { status: 401 });
     }
 
+    const isDirectory = request
+      ? new URL(request.url).searchParams.get('directory') === 'true'
+      : false;
+
     let cellIds: number[] = [];
     let isUserRestricted = false;
 
-    if (user.role === 'USER') {
+    if (user.role === 'USER' && !(isDirectory && user.isInchargeOrAdditional)) {
       isUserRestricted = true;
       cellIds = user.cells.map((c: { id: number }) => c.id);
     }

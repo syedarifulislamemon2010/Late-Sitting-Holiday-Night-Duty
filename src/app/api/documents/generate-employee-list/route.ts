@@ -146,13 +146,17 @@ export async function POST(request: Request) {
       cond = and(cond, inArray(cells.id, cellIds));
     }
     
-    const cellsList = await db.query.cells.findMany({
+    const rawCellsList = await db.query.cells.findMany({
       where: cond,
       orderBy: [asc(cells.name)],
       with: {
         employees: true
       }
     });
+    const cellOrderMap = new Map(cellIds.map((id, idx) => [id, idx]));
+    const cellsList = cellIds.length > 0
+      ? [...rawCellsList].sort((a, b) => (cellOrderMap.get(a.id) ?? 9999) - (cellOrderMap.get(b.id) ?? 9999))
+      : rawCellsList;
 
     const usersForExpansion = await db.query.users.findMany({
       with: {
@@ -361,6 +365,7 @@ export async function POST(request: Request) {
       : 'কর্মকর্তাদের সেল-ভিত্তিক তালিকা';
 
     let tablesHtml = '';
+    const seenOfficerKeys = new Set<string>();
     
     cellsListWithEmployees.forEach((cell) => {
       if (cell.employees.length === 0) return;
@@ -379,10 +384,9 @@ export async function POST(request: Request) {
         return a.id - b.id;
       });
 
-      let rowsHtml = '';
       const hasExplicitIncharge = sortedEmployees.some((emp) => emp.dutyType === 'INCHARGE');
       let hasFoundFirstSPO = false;
-      sortedEmployees.forEach((emp: CellEmployeeItem, index) => {
+      const taggedEmployees = sortedEmployees.map((emp: CellEmployeeItem) => {
         let isCellIncharge = emp.dutyType === 'INCHARGE';
         if (!hasExplicitIncharge && !isCellIncharge) {
           if (emp.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)' && !hasFoundFirstSPO) {
@@ -390,7 +394,25 @@ export async function POST(request: Request) {
             hasFoundFirstSPO = true;
           }
         }
+        return { emp, isCellIncharge };
+      });
 
+      // Deduplicate officers (especially shared In-charge) across cells in selection order
+      const renderedEmployees = taggedEmployees.filter(({ emp }) => {
+        const key = emp.bankId?.trim()
+          ? `bank:${emp.bankId.trim().toLowerCase()}`
+          : `id:${emp.id}`;
+        if (seenOfficerKeys.has(key)) {
+          return false;
+        }
+        seenOfficerKeys.add(key);
+        return true;
+      });
+
+      if (renderedEmployees.length === 0) return;
+
+      let rowsHtml = '';
+      renderedEmployees.forEach(({ emp, isCellIncharge }, index) => {
         const textColor = isCellIncharge ? '#0f766e' : '#000000';
         
         let badgeHtml = '';
@@ -413,7 +435,7 @@ export async function POST(request: Request) {
       tablesHtml += `
         <div class="cell-block">
           <div class="cell-header">
-            <span>${escapeHtml(cell.name)} (${toBnDigits(sortedEmployees.length)} জন কর্মকর্তা)</span>
+            <span>${escapeHtml(cell.name)} (${toBnDigits(renderedEmployees.length)} জন কর্মকর্তা)</span>
           </div>
           <table>
             <thead>

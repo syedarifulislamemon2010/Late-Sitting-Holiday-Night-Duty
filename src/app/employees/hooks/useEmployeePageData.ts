@@ -143,9 +143,24 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     if (cellFilter === 'select') return [];
     if (cellFilter === 'all') return cells;
     if (cellFilter === 'executives') return [];
-    if (cellFilter === 'multi') return cells.filter(cell => selectedCellIds.includes(cell.id));
+    if (cellFilter === 'multi') {
+      const orderMap = new Map(selectedCellIds.map((id, idx) => [id, idx]));
+      return cells
+        .filter(cell => selectedCellIds.includes(cell.id))
+        .sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999));
+    }
     return cells.filter(cell => cell.id.toString() === cellFilter);
   }, [cellFilter, cells, selectedCellIds]);
+
+  const orderedCells = useMemo(() => {
+    if (selectedCellIds.length === 0) return cells;
+    const orderMap = new Map(selectedCellIds.map((id, idx) => [id, idx]));
+    return [...cells].sort((a, b) => {
+      const idxA = orderMap.has(a.id) ? orderMap.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const idxB = orderMap.has(b.id) ? orderMap.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      return idxA - idxB;
+    });
+  }, [cells, selectedCellIds]);
 
   const formSelectableCells = useMemo(() => {
     if (!currentUser || currentUser.role === 'ADMIN') return cells;
@@ -157,7 +172,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     try {
       const [empRes, cellRes, execRes] = await Promise.all([
         fetch('/api/employees?directory=true'),
-        fetch('/api/cells'),
+        fetch('/api/cells?directory=true'),
         fetch('/api/executives')
       ]);
       const empData = await empRes.json();
@@ -240,7 +255,8 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
   }, []);
 
   const selectAllCellsForPrint = useCallback(() => {
-    const allIds = cells.map(c => c.id);
+    const remainingIds = cells.map(c => c.id).filter(id => !selectedCellIds.includes(id));
+    const allIds = [...selectedCellIds.filter(id => cells.some(c => c.id === id)), ...remainingIds];
     setSelectedCellIds(allIds);
     if (allIds.length === 0) {
       setCellFilter('select');
@@ -249,7 +265,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     } else {
       setCellFilter('multi');
     }
-  }, [cells]);
+  }, [cells, selectedCellIds]);
 
   const clearMultiCellSelection = useCallback(() => {
     setSelectedCellIds([]);
@@ -777,7 +793,21 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   const exportEmployeesToCSV = () => {
     let csvContent = '\uFEFFনাম,পদবী,ব্যাংক আইডি,নথি নং,মোবাইল নম্বর,সেল\n';
-    filteredEmployees.forEach(emp => {
+    const orderMap = new Map(orderedCells.map((c, idx) => [c.id, idx]));
+    const orderedFiltered = [...filteredEmployees].sort((a, b) => {
+      const idxA = orderMap.get(a.cellId) ?? 9999;
+      const idxB = orderMap.get(b.cellId) ?? 9999;
+      return idxA - idxB;
+    });
+    const seenIncharges = new Set<string>();
+    orderedFiltered.forEach(emp => {
+      const empKey = emp.bankId?.trim()
+        ? `bank:${emp.bankId.trim().toLowerCase()}`
+        : `id:${emp.id}`;
+      if (emp.dutyType === 'INCHARGE') {
+        if (seenIncharges.has(empKey)) return;
+        seenIncharges.add(empKey);
+      }
       const name = `"${emp.name.replace(/"/g, '""')}"`;
       const designation = `"${emp.designation.replace(/"/g, '""')}"`;
       const bankId = `"${(emp.bankId || '').replace(/"/g, '""')}"`;
@@ -941,6 +971,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     setActiveTab,
     employees,
     cells,
+    orderedCells,
     executives,
     loading,
     searchQuery,

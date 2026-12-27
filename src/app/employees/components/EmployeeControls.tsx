@@ -232,7 +232,8 @@ export default function EmployeeControls({
 
                       <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
                         {cells.map((cell) => {
-                          const checked = selectedCellIds.includes(cell.id);
+                          const orderIdx = selectedCellIds.indexOf(cell.id);
+                          const checked = orderIdx !== -1;
                           return (
                             <button
                               key={cell.id}
@@ -250,6 +251,11 @@ export default function EmployeeControls({
                                 <Square size={15} className="text-slate-400 shrink-0" />
                               )}
                               <span className="truncate flex-1">{cell.name}</span>
+                              {checked && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
+                                  {toBanglaDigits(orderIdx + 1)}
+                                </span>
+                              )}
                             </button>
                           );
                         })}
