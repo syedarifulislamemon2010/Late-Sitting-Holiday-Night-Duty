@@ -99,7 +99,7 @@
 ## 📖 ৪. সম্পূর্ণ ইউজার ও অপারেটর ম্যানুয়াল
 
 ### ক. অ্যাডমিনিস্ট্রেটর (`ADMIN`) গাইড
-1. **লগইন ও প্রোফাইল**: ব্যাংক আইডি (যেমন `026799`) ও পাসওয়ার্ড দিয়ে লগইন করুন। পাসওয়ার্ড ভুলে গেলে **"পাসওয়ার্ড ভুলে গেছেন?"** ব্যবহার করে ব্যাংক আইডি ও নিবন্ধিত মোবাইল নম্বরে ৬ সংখ্যার **JB Automation Portal OTP** (`৫` মিনিট মেয়াদ) নিয়ে রিসেট করা যায়।
+1. **লগইন ও প্রোফাইল**: ব্যাংক আইডি (যেমন `026799`) ও পাসওয়ার্ড দিয়ে লগইন করুন। পাসওয়ার্ড ভুলে গেলে সিস্টেম অ্যাডমিন **`/users`** পেজ থেকে নতুন পাসওয়ার্ড সেট করে দেবেন।
 2. **সেল ও ইউজার তৈরি**:
    - **সেলসমূহ (`/cells`)**: নতুন সেল তৈরি বা সম্পাদনা করুন।
    - **ইউজার ম্যানেজমেন্ট (`/users`)**: অপারেটরদের জন্য `USER`, কর্মকর্তাদের জন্য `EMPLOYEE`, বা প্রশাসনিক কাজের জন্য `ADMIN` রোল ও নির্ধারিত সেল বরাদ্দ করুন।
@@ -130,7 +130,7 @@
 ```mermaid
 graph TD
     Client["Next.js 16 + React 19 UI (Tailwind CSS 4, next-themes, BN/EN)"] --> Proxy["src/proxy.ts (NextAuth JWT Gate + Token-Bucket Rate Limiter + Security Headers)"]
-    Proxy --> API["App Router API Routes (src/app/api/* — 49 route files / 77 HTTP handlers)"]
+    Proxy --> API["App Router API Routes (src/app/api/* — 48 route files / 76 HTTP handlers)"]
     API --> RBAC["RBAC Audit Layer (src/permissions/rbac.ts & rbac-audit.ts)"]
     API --> Domain["Services & Engines (Billing Splitter, Leave Calculator, Notifications, DOCX/ExcelJS)"]
     Domain --> Drizzle["Drizzle ORM (src/db/schema.ts)"]
@@ -176,8 +176,8 @@ graph TD
 ## 🌐 ৭. পেজ রাউট এবং API এন্ডপয়েন্টসমূহ
 
 - **UI পেজ (`src/app/`, মোট ২২টি পেজ রুট)**: `/`, `/login`, `/dashboard`, `/analytics`, `/cells`, `/employees`, `/executive`, `/roster`, `/billing`, `/lunch-bill`, `/closing-bill`, `/leave`, `/hardware-requisition`, `/taz-committee-form`, `/documents`, `/documents/preview`, `/my-portal`, `/users`, `/audit`, `/backup`, `/trash`, `/help`।
-- **API রুট গ্রুপ (`src/app/api/`, মোট ৪৯টি ফাইল ও ৭৭টি HTTP হ্যান্ডলার)**:
-  - `/api/auth/*` (লগইন ও OTP পাসওয়ার্ড রিসেট)
+- **API রুট গ্রুপ (`src/app/api/`, মোট ৪৮টি ফাইল ও ৭৬টি HTTP হ্যান্ডলার)**:
+  - `/api/auth/*` (NextAuth লগইন ও সেশন ম্যানেজমেন্ট)
   - `/api/employees*`, `/api/cells*`, `/api/executives*`, `/api/users*`
   - `/api/duties*`, `/api/office-orders*`, `/api/holidays`
   - `/api/leaves*`, `/api/lunch-bills*`, `/api/documents*`, `/api/manual-documents*`
@@ -213,19 +213,7 @@ ALLOW_SEED=false                                    # প্রোডাকশ�
 GEMINI_API_KEY=your_gemini_api_key_here             # ঐচ্ছিক (AI রোস্টার পার্সিং)
 ERROR_WEBHOOK_URL=                                  # ঐচ্ছিক (Critical error webhook)
 RBAC_MODE=audit                                     # 'audit' অথবা 'off'
-SMS_API_HOST=your_sms_gateway_host                  # ইন্ট্রানেট SMS গেটওয়ের হোস্ট
-SMS_API_PORT=your_sms_gateway_port                  # ইন্ট্রানেট SMS গেটওয়ের পোর্ট
-SMS_API_PATH=your_sms_gateway_path                  # SMS সেন্ড API এন্ডপয়েন্ট পাথ
-SMS_API_AUTH="Basic your_base64_credentials_here"   # SMS গেটওয়ে Basic Auth টোকেন
 ```
-
-**SMS গেটওয়ে ভেরিয়েবল পরিচিতি ও জরুরি নোট (`.env.example` ও `src/lib/sms.ts`):**
-- `SMS_API_HOST`: ইন্ট্রানেট SMS গেটওয়ে সার্ভারের হোস্ট/ঠিকানা নির্ধারণ করে (পাসওয়ার্ড রিসেট OTP পাঠানোর জন্য ব্যবহৃত হয়)।
-- `SMS_API_PORT`: ইন্ট্রানেট SMS গেটওয়ের HTTP পোর্ট নম্বর।
-- `SMS_API_PATH`: SMS গেটওয়েতে মেসেজ পাঠানোর API রুট পাথ।
-- `SMS_API_AUTH`: SMS গেটওয়ে অথেনটিকেশন হেডার — মান দেওয়ার সময় অবশ্যই `"Basic "` prefixসহ (Basic Auth ফরম্যাটে) বসাতে হবে।
-- `.env` ফাইলে যেকোনো পরিবর্তন করার পর নতুন পরিবেশ ভেরিয়েবল লোড হতে অবশ্যই `pm2 reload office-work --update-env` (অথবা `pm2 restart office-work --update-env`) চালিয়ে PM2 প্রসেস রিলোড/রিস্টার্ট করতে হবে।
-- **বর্তমান কোডের আচরণ (`src/lib/sms.ts`)**: বর্তমান কোডে এই ভেরিয়েবলগুলো সেট করা না থাকলেও কোডে থাকা built-in fallback মান ব্যবহার করে OTP SMS পাঠানো অব্যাহত থাকে (অর্থাৎ বর্তমানে এটি fail-closed নয়); `.env`-এ মান সেট করলে সেটি fallback-কে override করে।
 
 ### ৩. ডাটাবেস স্কিমা পুশ ও ডেভ সার্ভার চালু
 ```bash
@@ -513,7 +501,7 @@ npm run verify
 # আলাদাভাবে চালানোর কমান্ডসমূহ:
 npm run typecheck           # TypeScript কম্পাইলেশন যাচাই (tsc --noEmit)
 npm run lint                # ESLint কোড কোয়ালিটি চেক
-npm run test                # ৩৮টি স্যুইটে ৪৯১টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
+npm run test                # ৩৯টি স্যুইটে ৪৯১টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
 npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
 npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
 npm run build               # প্রোডাকশন বিল্ড
