@@ -46,6 +46,7 @@ interface EmployeeControlsProps {
   onOpenBulkEmpModal: () => void;
   onOpenNewEmpModal: () => void;
   canCreateEmployee: boolean;
+  canBulkImport?: boolean;
 }
 
 export default function EmployeeControls({
@@ -74,7 +75,8 @@ export default function EmployeeControls({
   handleDirectPrint,
   onOpenBulkEmpModal,
   onOpenNewEmpModal,
-  canCreateEmployee
+  canCreateEmployee,
+  canBulkImport = true
 }: EmployeeControlsProps) {
   const [isMultiCellOpen, setIsMultiCellOpen] = useState(false);
   const multiCellRef = useRef<HTMLDivElement>(null);
@@ -325,14 +327,16 @@ export default function EmployeeControls({
             {canCreateEmployee && (
               <>
                 {/* Bulk Text Upload */}
-                <button
-                  type="button"
-                  onClick={onOpenBulkEmpModal}
-                  className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer"
-                >
-                  <Plus size={14} />
-                  <span>বাল্ক টেক্সট আপলোড</span>
-                </button>
+                {canBulkImport && (
+                  <button
+                    type="button"
+                    onClick={onOpenBulkEmpModal}
+                    className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer"
+                  >
+                    <Plus size={14} />
+                    <span>বাল্ক টেক্সট আপলোড</span>
+                  </button>
+                )}
 
                 {/* Add New Officer */}
                 <button

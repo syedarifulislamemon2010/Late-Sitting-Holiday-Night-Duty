@@ -47,6 +47,7 @@ export class EmployeeRepository {
     nameEn?: string | null;
     designation: string;
     designationEn?: string | null;
+    designationShort?: string | null;
     bankId: string | null;
     fileNo: string | null;
     mobile: string | null;
@@ -66,6 +67,7 @@ export class EmployeeRepository {
         nameEn: employees.nameEn,
         designation: employees.designation,
         designationEn: employees.designationEn,
+        designationShort: employees.designationShort,
         bankId: employees.bankId,
         fileNo: employees.fileNo,
         mobile: employees.mobile,
@@ -88,6 +90,7 @@ export class EmployeeRepository {
     nameEn?: string | null;
     designation: string;
     designationEn?: string | null;
+    designationShort?: string | null;
     bankId?: string | null;
     fileNo?: string | null;
     mobile?: string | null;
@@ -102,6 +105,7 @@ export class EmployeeRepository {
     nameEn?: string | null;
     designation?: string;
     designationEn?: string | null;
+    designationShort?: string | null;
     bankId?: string | null;
     fileNo?: string | null;
     mobile?: string | null;

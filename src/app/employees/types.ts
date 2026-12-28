@@ -39,6 +39,7 @@ export interface Employee {
   nameEn?: string | null;
   designation: string;
   designationEn?: string | null;
+  designationShort?: string | null;
   bankId: string | null;
   fileNo: string | null;
   mobile: string | null;

@@ -51,6 +51,7 @@ export const employees = pgTable('Employee', {
   nameEn: text('nameEn'),
   designation: text('designation').notNull(),
   designationEn: text('designationEn'),
+  designationShort: text('designationShort'),
   bankId: text('bankId'),
   fileNo: text('fileNo'),
   mobile: text('mobile'),

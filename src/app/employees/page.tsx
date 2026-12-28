@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useProfile } from '@/context/ProfileContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { TableSkeleton, CardSkeleton } from '@/components/ui/Skeleton';
@@ -19,8 +20,11 @@ import EmployeeDirectoryPreviewModal from './components/EmployeeDirectoryPreview
 import BulkActionToolbar from './components/BulkActionToolbar';
 
 import { useEmployeePageData, STRICT_DESIGNATIONS } from './hooks/useEmployeePageData';
+import { getDesignationDetails } from '@/constants/designations';
 
-export default function EmployeesPage() {
+function EmployeesPageContent() {
+  const searchParams = useSearchParams();
+  const initialCellId = searchParams.get('cellId');
   const { currentUser } = useProfile();
   const { lang } = useLanguage();
   const isEn = lang === 'en';
@@ -89,7 +93,7 @@ export default function EmployeesPage() {
     isImageImportLoading,
     isAdminOrAdminCell,
     allowedCellIds,
-    selectableCells,
+    ownCellId,
     formSelectableCells,
     filteredEmployees,
     sortedFilteredExecutives,
@@ -117,17 +121,43 @@ export default function EmployeesPage() {
     confirmBulkDelete,
     isBulkDeleteConfirmOpen,
     setIsBulkDeleteConfirmOpen
-  } = useEmployeePageData(currentUser);
+  } = useEmployeePageData(currentUser, initialCellId);
+
+  const isNonAdmin = currentUser?.role !== 'ADMIN';
 
   const isSelfEditingOnly = !!(
-    currentUser?.role !== 'ADMIN' &&
+    isNonAdmin &&
     editingEmp?.bankId &&
     currentUser?.username &&
     editingEmp.bankId.trim() === currentUser.username.trim() &&
     !allowedCellIds.includes(editingEmp.cellId)
   );
 
-  const canCreateEmployee = (currentUser?.role === 'ADMIN' || allowedCellIds.length > 0) && selectableCells.length > 0;
+  const canCreateEmployee =
+    currentUser?.role === 'ADMIN' || allowedCellIds.length > 0 || Boolean(ownCellId);
+  const canBulkImport = isAdminOrAdminCell || currentUser?.role === 'USER';
+
+  const resolveDefaultNewEmpCellId = () => {
+    if (isNonAdmin) {
+      if (ownCellId && formSelectableCells.some(c => c.id === ownCellId)) {
+        return ownCellId.toString();
+      }
+      return formSelectableCells[0]?.id.toString() || ownCellId?.toString() || '';
+    }
+    if (selectedCellIds.length > 0 && formSelectableCells.some(c => c.id === selectedCellIds[0])) {
+      return selectedCellIds[0].toString();
+    }
+    if (
+      cellFilter !== 'select' &&
+      cellFilter !== 'all' &&
+      cellFilter !== 'executives' &&
+      cellFilter !== 'multi' &&
+      formSelectableCells.some(c => c.id.toString() === cellFilter)
+    ) {
+      return cellFilter;
+    }
+    return formSelectableCells[0]?.id.toString() || '';
+  };
 
   if (loading) {
     return (
@@ -171,20 +201,23 @@ export default function EmployeesPage() {
         }}
         onOpenNewEmpModal={() => {
           setEditingEmp(null);
+          const defaultDesig = getDesignationDetails(STRICT_DESIGNATIONS[0]);
           setEmpForm({
             name: '',
             nameEn: '',
             designation: STRICT_DESIGNATIONS[0],
-            designationEn: '',
+            designationEn: defaultDesig.en,
+            designationShort: defaultDesig.short,
             bankId: '',
             fileNo: '',
             mobile: '',
-            cellId: formSelectableCells[0]?.id.toString() || ''
+            cellId: resolveDefaultNewEmpCellId()
           });
           setErrorMessage('');
           setIsEmpModalOpen(true);
         }}
         canCreateEmployee={canCreateEmployee}
+        canBulkImport={canBulkImport}
       />
 
       {/* 2. Advanced Filters */}
@@ -237,6 +270,10 @@ export default function EmployeesPage() {
           }}
           onStartEditCell={startEditCell}
           onDeleteCell={deleteCell}
+          onViewCellEmployees={(cellId) => {
+            setActiveTab('employees');
+            setCellFilter(cellId.toString());
+          }}
         />
       )}
 
@@ -248,6 +285,7 @@ export default function EmployeesPage() {
         setEmpForm={setEmpForm}
         formSelectableCells={formSelectableCells}
         isSelfEditingOnly={isSelfEditingOnly}
+        isCellLocked={isNonAdmin}
         errorMessage={errorMessage}
         onClose={() => setIsEmpModalOpen(false)}
         onSubmit={handleEmpSubmit}
@@ -354,5 +392,20 @@ export default function EmployeesPage() {
         onCancel={() => setIsBulkDeleteConfirmOpen(false)}
       />
     </div>
+  );
+}
+
+export default function EmployeesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 space-y-6">
+          <CardSkeleton count={3} />
+          <TableSkeleton rows={6} columns={4} />
+        </div>
+      }
+    >
+      <EmployeesPageContent />
+    </Suspense>
   );
 }

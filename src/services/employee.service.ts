@@ -8,6 +8,23 @@ import { logActivity } from '@/lib/audit';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
 import { AppError, AuthError } from '@/lib/errors';
 import { employeeCreateSchema, employeeUpdateSchema } from '@/validations/employee.schema';
+import { getDesignationDetails } from '@/constants/designations';
+
+let employeeSchemaEnsured = false;
+async function ensureEmployeeDesignationShortColumn(): Promise<void> {
+  if (employeeSchemaEnsured) return;
+  const exec = (db as unknown as { execute?: (q: SQL) => Promise<unknown> }).execute;
+  if (typeof exec !== 'function') {
+    employeeSchemaEnsured = true;
+    return;
+  }
+  try {
+    await exec.call(db, sql`ALTER TABLE "Employee" ADD COLUMN IF NOT EXISTS "designationShort" text`);
+    employeeSchemaEnsured = true;
+  } catch (err) {
+    logger.warn('[Schema Guard] Failed to ensure Employee.designationShort column:', err);
+  }
+}
 
 interface UserSession {
   id: number;
@@ -15,6 +32,7 @@ interface UserSession {
   username: string;
   role: 'ADMIN' | 'USER' | 'EMPLOYEE';
   cells?: { id: number; name: string; description?: string | null; createdAt?: Date | null }[];
+  primaryCellId?: number | null;
   isInchargeOrAdditional?: boolean;
 }
 
@@ -40,6 +58,7 @@ interface EmployeeInput {
   nameEn?: string | null;
   designation: string;
   designationEn?: string | null;
+  designationShort?: string | null;
   bankId?: string | null;
   fileNo?: string | null;
   mobile: string;
@@ -51,6 +70,7 @@ interface EmployeeUpdateInput {
   nameEn?: string | null;
   designation?: string;
   designationEn?: string | null;
+  designationShort?: string | null;
   bankId?: string | null;
   fileNo?: string | null;
   mobile?: string;
@@ -95,6 +115,7 @@ export class EmployeeService {
     if (!currentUser) {
       throw new AuthError('অননুমোদিত এক্সেস। অনুগ্রহ করে লগইন করুন।', 401, 'unauthorized');
     }
+    await ensureEmployeeDesignationShortColumn();
 
     let cellIds: number[] = [];
     let isUserRestricted = false;
@@ -247,13 +268,25 @@ export class EmployeeService {
     if (!currentUser) {
       throw new AuthError('অনুমতি নেই।', 403, 'unauthorized');
     }
+    await ensureEmployeeDesignationShortColumn();
 
-    const allowedCellIds = await getAllowedCellIds(currentUser);
-    if (!allowedCellIds.includes(body.cellId)) {
-      throw new AuthError('অনুমতি নেই। আপনি শুধুমাত্র আপনার নিজের সেলে কর্মকর্তা যোগ করতে পারবেন।', 403, 'forbidden');
+    if (currentUser.role !== 'ADMIN') {
+      const ownEmp = await EmployeeRepository.findByBankId(currentUser.username);
+      const ownCellId = ownEmp?.cellId || currentUser.primaryCellId || currentUser.cells?.[0]?.id || null;
+      if (ownCellId !== null) {
+        if (body.cellId !== ownCellId) {
+          throw new AuthError('অনুমতি নেই। আপনি শুধুমাত্র আপনার নিজের সেলে কর্মকর্তা যোগ করতে পারবেন।', 403, 'forbidden');
+        }
+      } else {
+        const allowedCellIds = await getAllowedCellIds(currentUser);
+        if (!allowedCellIds.includes(body.cellId)) {
+          throw new AuthError('অনুমতি নেই। আপনি শুধুমাত্র আপনার নিজের সেলে কর্মকর্তা যোগ করতে পারবেন।', 403, 'forbidden');
+        }
+      }
     }
 
     const validated = employeeCreateSchema.parse(body);
+    const desigDetails = getDesignationDetails(validated.designation);
 
     // Prevent duplicate entries by name or bankId
     const existingDuplicate = await EmployeeRepository.findDuplicate(validated.name, validated.bankId);
@@ -268,9 +301,10 @@ export class EmployeeService {
       name: validated.name,
       nameEn: validated.nameEn?.trim() || null,
       designation: validated.designation,
-      designationEn: validated.designationEn?.trim() || null,
+      designationEn: validated.designationEn?.trim() || desigDetails.en || null,
+      designationShort: validated.designationShort?.trim() || desigDetails.short || null,
       bankId: validated.bankId,
-      fileNo: validated.fileNo,
+      fileNo: validated.fileNo?.trim() || null,
       mobile: validated.mobile,
       cellId: validated.cellId
     });
@@ -323,6 +357,7 @@ export class EmployeeService {
     if (!currentUser) {
       throw new AuthError('অনুমতি নেই।', 403, 'unauthorized');
     }
+    await ensureEmployeeDesignationShortColumn();
 
     const validated = employeeUpdateSchema.parse(body);
 
@@ -349,6 +384,7 @@ export class EmployeeService {
       nameEn?: string | null;
       designation?: string;
       designationEn?: string | null;
+      designationShort?: string | null;
       bankId?: string | null;
       fileNo?: string | null;
       mobile?: string | null;
@@ -361,6 +397,7 @@ export class EmployeeService {
     if (validated.nameEn !== undefined) updatedData.nameEn = validated.nameEn?.trim() || null;
     if (validated.designation !== undefined) updatedData.designation = validated.designation.trim();
     if (validated.designationEn !== undefined) updatedData.designationEn = validated.designationEn?.trim() || null;
+    if (validated.designationShort !== undefined) updatedData.designationShort = validated.designationShort?.trim() || null;
     if (validated.bankId !== undefined) updatedData.bankId = validated.bankId?.trim() || null;
     if (validated.fileNo !== undefined) updatedData.fileNo = validated.fileNo?.trim() || null;
     if (validated.cellId !== undefined) updatedData.cellId = validated.cellId;

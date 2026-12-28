@@ -3,39 +3,28 @@
 import React from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { Cell, Employee } from '../types';
+import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
 
-const STRICT_DESIGNATIONS = [
-  'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)',
-  'প্রিন্সিপাল অফিসার (পিও)',
-  'সিনিয়র অফিসার-আইটি (এসও-আইটি)',
-  'অফিসার-আইটি (ও-আইটি)'
-];
+interface EmployeeFormState {
+  name: string;
+  nameEn: string;
+  designation: string;
+  designationEn: string;
+  designationShort: string;
+  bankId: string;
+  fileNo: string;
+  mobile: string;
+  cellId: string;
+}
 
 interface EmployeeFormModalProps {
   isOpen: boolean;
   editingEmp: Employee | null;
-  empForm: {
-    name: string;
-    nameEn: string;
-    designation: string;
-    designationEn: string;
-    bankId: string;
-    fileNo: string;
-    mobile: string;
-    cellId: string;
-  };
-  setEmpForm: React.Dispatch<React.SetStateAction<{
-    name: string;
-    nameEn: string;
-    designation: string;
-    designationEn: string;
-    bankId: string;
-    fileNo: string;
-    mobile: string;
-    cellId: string;
-  }>>;
+  empForm: EmployeeFormState;
+  setEmpForm: React.Dispatch<React.SetStateAction<EmployeeFormState>>;
   formSelectableCells: Cell[];
   isSelfEditingOnly: boolean;
+  isCellLocked?: boolean;
   errorMessage: string;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -48,11 +37,24 @@ export default function EmployeeFormModal({
   setEmpForm,
   formSelectableCells,
   isSelfEditingOnly,
+  isCellLocked = false,
   errorMessage,
   onClose,
   onSubmit
 }: EmployeeFormModalProps) {
   if (!isOpen) return null;
+
+  const isCellDisabled = isSelfEditingOnly || isCellLocked;
+
+  const handleDesignationChange = (bnDesignation: string) => {
+    const details = getDesignationDetails(bnDesignation);
+    setEmpForm((prev) => ({
+      ...prev,
+      designation: bnDesignation,
+      designationEn: details.en || prev.designationEn,
+      designationShort: details.short || prev.designationShort,
+    }));
+  };
 
   return (
     <div 
@@ -67,6 +69,7 @@ export default function EmployeeFormModal({
             {editingEmp ? 'কর্মকর্তার তথ্য সম্পাদনা' : 'নতুন কর্মকর্তা যোগ করুন'}
           </h3>
           <button 
+            type="button"
             onClick={onClose} 
             aria-label="মডাল বন্ধ করুন"
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
@@ -83,19 +86,7 @@ export default function EmployeeFormModal({
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label htmlFor="emp_name" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">কর্মকর্তার নাম *</label>
-            <input
-              id="emp_name"
-              type="text"
-              required
-              placeholder="যেমন: জনাব মোঃ আশরাফুল ইসলাম"
-              value={empForm.name}
-              onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })}
-              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
-            />
-          </div>
-
+          {/* 1. English Name First */}
           <div className="space-y-1.5">
             <label htmlFor="emp_nameEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ইংরেজি নাম (Name in English)</label>
             <input
@@ -108,13 +99,28 @@ export default function EmployeeFormModal({
             />
           </div>
 
+          {/* 2. Bangla Name Second */}
+          <div className="space-y-1.5">
+            <label htmlFor="emp_name" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">বাংলা নাম (Name in Bangla) *</label>
+            <input
+              id="emp_name"
+              type="text"
+              required
+              placeholder="যেমন: জনাব মোঃ আশরাফুল ইসলাম"
+              value={empForm.name}
+              onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })}
+              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+            />
+          </div>
+
+          {/* 3. Designation (Bangla) */}
           <div className="space-y-1.5">
             <label htmlFor="emp_designation" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী (বাংলা) *</label>
             <select
               id="emp_designation"
               value={empForm.designation}
               disabled={isSelfEditingOnly}
-              onChange={(e) => setEmpForm({ ...empForm, designation: e.target.value })}
+              onChange={(e) => handleDesignationChange(e.target.value)}
               className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
             >
               {STRICT_DESIGNATIONS.map((desig) => (
@@ -123,16 +129,33 @@ export default function EmployeeFormModal({
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="emp_designationEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ইংরেজি পদবী (Designation in English)</label>
-            <input
-              id="emp_designationEn"
-              type="text"
-              placeholder="যেমন: Senior Officer (IT)"
-              value={empForm.designationEn}
-              onChange={(e) => setEmpForm({ ...empForm, designationEn: e.target.value })}
-              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans"
-            />
+          {/* 4. Designation in English & Short Form (Auto-filled from Bangla designation) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2 space-y-1.5">
+              <label htmlFor="emp_designationEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ইংরেজি পদবী (Designation in English)</label>
+              <input
+                id="emp_designationEn"
+                type="text"
+                placeholder="যেমন: Senior Officer-IT"
+                value={empForm.designationEn}
+                disabled={isSelfEditingOnly}
+                onChange={(e) => setEmpForm({ ...empForm, designationEn: e.target.value })}
+                className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="emp_designationShort" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী শর্ট ফর্ম</label>
+              <input
+                id="emp_designationShort"
+                type="text"
+                placeholder="যেমন: SO-IT"
+                value={empForm.designationShort}
+                disabled={isSelfEditingOnly}
+                onChange={(e) => setEmpForm({ ...empForm, designationShort: e.target.value })}
+                className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm font-bold focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -150,13 +173,12 @@ export default function EmployeeFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথি নম্বর (File No) *</label>
+            <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথি নম্বর (File No)</label>
             <input
               id="emp_fileNo"
               type="text"
-              required
               disabled={isSelfEditingOnly}
-              placeholder="যেমন: SO(Com)-026799"
+              placeholder="যেমন: SO(Com)-026799 (ঐচ্ছিক)"
               value={empForm.fileNo}
               onChange={(e) => setEmpForm({ ...empForm, fileNo: e.target.value })}
               className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-mono ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
@@ -180,14 +202,19 @@ export default function EmployeeFormModal({
             <select
               id="emp_cellId"
               value={empForm.cellId}
-              disabled={isSelfEditingOnly}
+              disabled={isCellDisabled}
               onChange={(e) => setEmpForm({ ...empForm, cellId: e.target.value })}
-              className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-bold ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
+              className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-bold ${isCellDisabled ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
             >
               {formSelectableCells.map((c) => (
                 <option key={c.id} value={c.id.toString()}>{c.name}</option>
               ))}
             </select>
+            {isCellLocked && !isSelfEditingOnly && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                আপনি শুধুমাত্র আপনার নিজ সেলেই কর্মকর্তা যুক্ত করতে পারবেন (সেল পরিবর্তন করা যাবে না)।
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

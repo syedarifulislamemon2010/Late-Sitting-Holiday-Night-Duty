@@ -5,15 +5,11 @@ import logger from '@/lib/logger';
 import { UserProfile } from '@/context/ProfileContext';
 import { Cell, Employee, Executive, BulkEmployeeInput } from '../types';
 import { normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
+import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
 
-export const STRICT_DESIGNATIONS = [
-  'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)',
-  'প্রিন্সিপাল অফিসার (পিও)',
-  'সিনিয়র অফিসার-আইটি (এসও-আইটি)',
-  'অফিসার-আইটি (ও-আইটি)'
-];
+export { STRICT_DESIGNATIONS };
 
-export function useEmployeePageData(currentUser: UserProfile | null | undefined) {
+export function useEmployeePageData(currentUser: UserProfile | null | undefined, initialCellId?: string | null) {
   const [activeTab, setActiveTab] = useState<'employees' | 'cells'>('employees');
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [cells, setCells] = useState<Cell[]>([]);
@@ -23,6 +19,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
   const [cellFilter, setCellFilter] = useState('select');
   const [selectedCellIds, setSelectedCellIds] = useState<number[]>([]);
   const hasInitOwnCellRef = useRef(false);
+  const hasAppliedInitialCellRef = useRef(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [filterDesignation, setFilterDesignation] = useState('ALL');
   const [filterPhoneStatus, setFilterPhoneStatus] = useState('ALL');
@@ -49,11 +46,13 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
   const [selectedEmps, setSelectedEmps] = useState<number[]>([]);
 
   // Forms
+  const defaultDesigDetails = getDesignationDetails(STRICT_DESIGNATIONS[0]);
   const [empForm, setEmpForm] = useState({
     name: '',
     nameEn: '',
-    designation: STRICT_DESIGNATIONS[0],
-    designationEn: '',
+    designation: STRICT_DESIGNATIONS[0] as string,
+    designationEn: defaultDesigDetails.en,
+    designationShort: defaultDesigDetails.short,
     bankId: '',
     fileNo: '',
     mobile: '',
@@ -164,8 +163,12 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   const formSelectableCells = useMemo(() => {
     if (!currentUser || currentUser.role === 'ADMIN') return cells;
+    if (ownCellId) {
+      const ownOnly = cells.filter(cell => cell.id === ownCellId);
+      if (ownOnly.length > 0) return ownOnly;
+    }
     return cells.filter(cell => allowedCellIds.includes(cell.id));
-  }, [currentUser, cells, allowedCellIds]);
+  }, [currentUser, cells, allowedCellIds, ownCellId]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -214,7 +217,27 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    if (!isAdminOrAdminCell && ownCellId && !hasInitOwnCellRef.current) {
+    if (initialCellId && cells.length > 0 && !hasAppliedInitialCellRef.current) {
+      const trimmed = initialCellId.trim();
+      const parsedId = parseInt(trimmed, 10);
+      if (Number.isInteger(parsedId) && cells.some(c => c.id === parsedId) && (canMultiSelectCells || parsedId === ownCellId)) {
+        hasAppliedInitialCellRef.current = true;
+        hasInitOwnCellRef.current = true;
+        timer = setTimeout(() => {
+          setActiveTab('employees');
+          setCellFilter(parsedId.toString());
+          setSelectedCellIds([parsedId]);
+        }, 0);
+      } else if ((trimmed === 'all' || trimmed === 'executives') && isAdminOrAdminCell) {
+        hasAppliedInitialCellRef.current = true;
+        hasInitOwnCellRef.current = true;
+        timer = setTimeout(() => {
+          setActiveTab('employees');
+          setCellFilter(trimmed);
+          setSelectedCellIds([]);
+        }, 0);
+      }
+    } else if (!isAdminOrAdminCell && ownCellId && !hasInitOwnCellRef.current) {
       hasInitOwnCellRef.current = true;
       timer = setTimeout(() => {
         setCellFilter(ownCellId.toString());
@@ -224,7 +247,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [isAdminOrAdminCell, ownCellId]);
+  }, [initialCellId, cells, canMultiSelectCells, isAdminOrAdminCell, ownCellId]);
 
   const handleCellFilterChange = useCallback((nextFilter: string) => {
     setCellFilter(nextFilter);
@@ -329,8 +352,8 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     e.preventDefault();
     setErrorMessage('');
 
-    if (!empForm.name.trim() || !empForm.designation.trim() || !empForm.cellId || !empForm.bankId.trim() || !empForm.fileNo.trim()) {
-      setErrorMessage('নাম, পদবী, ব্যাংক আইডি, নথি নম্বর এবং সেল অবশ্যই পূরণ করতে হবে।');
+    if (!empForm.name.trim() || !empForm.designation.trim() || !empForm.cellId || !empForm.bankId.trim()) {
+      setErrorMessage('বাংলা নাম, পদবী, ব্যাংক আইডি এবং সেল অবশ্যই পূরণ করতে হবে।');
       return;
     }
 
@@ -351,7 +374,18 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
       setIsEmpModalOpen(false);
       setEditingEmp(null);
-      setEmpForm({ name: '', nameEn: '', designation: STRICT_DESIGNATIONS[0], designationEn: '', bankId: '', fileNo: '', mobile: '', cellId: '' });
+      const resetMeta = getDesignationDetails(STRICT_DESIGNATIONS[0]);
+      setEmpForm({
+        name: '',
+        nameEn: '',
+        designation: STRICT_DESIGNATIONS[0],
+        designationEn: resetMeta.en,
+        designationShort: resetMeta.short,
+        bankId: '',
+        fileNo: '',
+        mobile: '',
+        cellId: ''
+      });
       await loadData();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('user-profile-updated'));
@@ -767,11 +801,16 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
 
   const startEditEmp = (emp: Employee) => {
     setEditingEmp(emp);
+    const matchedBn = (STRICT_DESIGNATIONS as readonly string[]).includes(emp.designation)
+      ? emp.designation
+      : STRICT_DESIGNATIONS[0];
+    const details = getDesignationDetails(matchedBn);
     setEmpForm({
       name: emp.name,
       nameEn: emp.nameEn || '',
-      designation: STRICT_DESIGNATIONS.includes(emp.designation) ? emp.designation : STRICT_DESIGNATIONS[0],
-      designationEn: emp.designationEn || '',
+      designation: matchedBn,
+      designationEn: emp.designationEn || details.en,
+      designationShort: emp.designationShort || details.short,
       bankId: emp.bankId || '',
       fileNo: emp.fileNo || '',
       mobile: emp.mobile || '',
@@ -1033,6 +1072,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined)
     isAdminOrAdminCell,
     allowedCellIds,
     ownEmployee,
+    ownCellId,
     selectableCells,
     formSelectableCells,
     filteredEmployees,

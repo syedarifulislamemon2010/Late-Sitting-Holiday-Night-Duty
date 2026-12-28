@@ -12,6 +12,7 @@ interface CellsTabProps {
   onOpenNewCellModal: () => void;
   onStartEditCell: (cell: Cell) => void;
   onDeleteCell: (cell: Cell) => void;
+  onViewCellEmployees?: (cellId: number) => void;
 }
 
 export default function CellsTab({
@@ -21,7 +22,8 @@ export default function CellsTab({
   onOpenBulkCellModal,
   onOpenNewCellModal,
   onStartEditCell,
-  onDeleteCell
+  onDeleteCell,
+  onViewCellEmployees
 }: CellsTabProps) {
   return (
     <div className="space-y-6">
@@ -99,24 +101,38 @@ export default function CellsTab({
                 )}
               </div>
 
-              {currentUser?.role === 'ADMIN' && (
-                <div className="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                  <button
-                    type="button"
-                    onClick={() => onStartEditCell(cell)}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
-                    title="সম্পাদনা"
-                  >
-                    <Edit2 size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteCell(cell)}
-                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                    title="মুছে ফেলুন"
-                  >
-                    <Trash2 size={13} />
-                  </button>
+              {(onViewCellEmployees || currentUser?.role === 'ADMIN') && (
+                <div className="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                  {onViewCellEmployees ? (
+                    <button
+                      type="button"
+                      onClick={() => onViewCellEmployees(cell.id)}
+                      className="text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 cursor-pointer"
+                    >
+                      কর্মকর্তা তালিকা দেখুন →
+                    </button>
+                  ) : <span />}
+
+                  {currentUser?.role === 'ADMIN' && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onStartEditCell(cell)}
+                        className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
+                        title="সম্পাদনা"
+                      >
+                        <Edit2 size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteCell(cell)}
+                        className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                        title="মুছে ফেলুন"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

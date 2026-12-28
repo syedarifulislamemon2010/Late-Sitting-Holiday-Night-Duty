@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EmployeeService } from '../employee.service';
 import { EmployeeRepository } from '@/repositories/employee.repository';
+import { getDesignationDetails } from '@/constants/designations';
 
 vi.mock('@/lib/db', () => {
   const queryMock: Record<string, ReturnType<typeof vi.fn>> = {
@@ -21,12 +22,12 @@ vi.mock('@/lib/db', () => {
   return {
     db: {
       select: vi.fn(() => queryMock),
-      insert: vi.fn().mockReturnThis(),
+      insert: vi.fn(() => queryMock),
       values: vi.fn().mockReturnThis(),
       returning: vi.fn().mockResolvedValue([]),
-      update: vi.fn().mockReturnThis(),
+      update: vi.fn(() => queryMock),
       set: vi.fn().mockReturnThis(),
-      delete: vi.fn().mockReturnThis(),
+      delete: vi.fn(() => queryMock),
       transaction: vi.fn(async (cb) => cb(queryMock))
     }
   };
@@ -182,5 +183,99 @@ describe('EmployeeService', () => {
         { ipAddress: '127.0.0.1', userAgent: 'test' }
       )
     ).rejects.toThrow('ডুপ্লিকেট এন্ট্রি গ্রহণযোগ্য নয়');
+  });
+
+  it('maps Bangla designations to English full and short forms automatically', () => {
+    expect(getDesignationDetails('সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)')).toEqual({
+      en: 'Senior Principal Officer',
+      short: 'SPO',
+    });
+    expect(getDesignationDetails('প্রিন্সিপাল অফিসার (পিও)')).toEqual({
+      en: 'Principal Officer',
+      short: 'PO',
+    });
+    expect(getDesignationDetails('সিনিয়র অফিসার-আইটি (এসও-আইটি)')).toEqual({
+      en: 'Senior Officer-IT',
+      short: 'SO-IT',
+    });
+    expect(getDesignationDetails('অফিসার-আইটি (ও-আইটি)')).toEqual({
+      en: 'Officer-IT',
+      short: 'O-IT',
+    });
+  });
+
+  it('allows non-admin officer to add an employee to own cell without fileNo and blocks changing cell', async () => {
+    const employeeUser = {
+      id: 9,
+      username: '026799',
+      name: 'অফিসার',
+      role: 'EMPLOYEE' as const,
+      primaryCellId: 2,
+      cells: [{ id: 2, name: 'R22 Cell' }, { id: 3, name: 'Business IT' }],
+    };
+
+    vi.mocked(EmployeeRepository.findByBankId).mockResolvedValue({
+      id: 50,
+      cellId: 2,
+      bankId: '026799',
+      name: 'অফিসার',
+      designation: 'সিনিয়র অফিসার-আইটি (এসও-আইটি)',
+    } as unknown as typeof import('@/db/schema').employees.$inferSelect);
+
+    vi.mocked(EmployeeRepository.findDuplicate).mockResolvedValue(null);
+    vi.mocked(EmployeeRepository.create).mockResolvedValue({
+      id: 51,
+      name: 'জনাব নতুন কর্মকর্তা',
+      nameEn: 'New Officer',
+      designation: 'সিনিয়র অফিসার-আইটি (এসও-আইটি)',
+      designationEn: 'Senior Officer-IT',
+      designationShort: 'SO-IT',
+      bankId: '034305',
+      fileNo: null,
+      mobile: '',
+      cellId: 2,
+      userId: null,
+      createdAt: new Date(),
+    } as unknown as typeof import('@/db/schema').employees.$inferSelect);
+
+    // Allowed in own primary cell (2) without fileNo
+    const created = await EmployeeService.createEmployee(
+      employeeUser,
+      {
+        name: 'জনাব নতুন কর্মকর্তা',
+        nameEn: 'New Officer',
+        designation: 'সিনিয়র অফিসার-আইটি (এসও-আইটি)',
+        bankId: '034305',
+        fileNo: '',
+        mobile: '',
+        cellId: 2,
+      },
+      { ipAddress: '127.0.0.1', userAgent: 'test' }
+    );
+
+    expect(created.id).toBe(51);
+    expect(EmployeeRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        designationEn: 'Senior Officer-IT',
+        designationShort: 'SO-IT',
+        fileNo: null,
+        cellId: 2,
+      })
+    );
+
+    // Blocked from adding to another cell (3) even if userCells has cell 3
+    await expect(
+      EmployeeService.createEmployee(
+        employeeUser,
+        {
+          name: 'অন্য সেলের কর্মকর্তা',
+          designation: 'প্রিন্সিপাল অফিসার (পিও)',
+          bankId: '034306',
+          mobile: '',
+          cellId: 3,
+        },
+        { ipAddress: '127.0.0.1', userAgent: 'test' }
+      )
+    ).rejects.toThrow('আপনি শুধুমাত্র আপনার নিজের সেলে কর্মকর্তা যোগ করতে পারবেন');
   });
 });
