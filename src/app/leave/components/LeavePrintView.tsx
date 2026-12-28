@@ -143,7 +143,7 @@ export default function LeavePrintView({
     return toBanglaDigits(val);
   };
 
-  const appYear = applicationDate ? applicationDate.split('-')[0] : new Date().getFullYear().toString();
+  const appYear = startDate ? startDate.split('-')[0] : (applicationDate ? applicationDate.split('-')[0] : new Date().getFullYear().toString());
   const displayDaysWord = isSingleDay ? getBanglaDayWord(1) : (leaveDetails.actualDeducted > 0 ? getBanglaDayWord(leaveDetails.actualDeducted) : '');
 
   const currentCasualUsed = parseInt(String(casualUsed || 0), 10) || 0;

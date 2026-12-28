@@ -308,40 +308,65 @@ export function useLeaveData(currentUser: UserSession | null) {
     }
   }, [currentUser, employees, hasSyncedProfile]);
 
-  // Prepopulate balance sheet editor when active employee changes
+  const parsedStartYear = startDate ? parseInt(startDate.slice(0, 4), 10) : NaN;
+  const parsedAppYear = applicationDate ? parseInt(applicationDate.slice(0, 4), 10) : NaN;
+  const targetLeaveYear =
+    !Number.isNaN(parsedStartYear) && parsedStartYear >= 2000
+      ? parsedStartYear
+      : !Number.isNaN(parsedAppYear) && parsedAppYear >= 2000
+        ? parsedAppYear
+        : new Date().getFullYear();
+
+  const lastTargetYearRef = useRef<number>(targetLeaveYear);
+
+  // Prepopulate balance sheet editor when active employee or target year changes
   useEffect(() => {
     if (!editingLeaveId) {
       const activeBankId = selectedApplicantEmp?.bankId || '';
-      if (activeBankId !== lastLoadedBankIdRef.current) {
+      const balanceKey = `${activeBankId}:${targetLeaveYear}`;
+      if (lastTargetYearRef.current !== targetLeaveYear) {
+        lastTargetYearRef.current = targetLeaveYear;
+        if (leaveCategory !== 'OL') {
+          userEditedBalanceRef.current.casual = false;
+        }
+      }
+      if (balanceKey !== lastLoadedBankIdRef.current) {
+        const isSameYearLeave = Boolean(
+          latestLeave?.startDate && latestLeave.startDate.startsWith(String(targetLeaveYear))
+        );
         if (latestLeave) {
-          setCasualTotal(latestLeave.casualTotal ?? 20);
-          setCasualUsed(latestLeave.casualUsed ?? 0);
+          if (!userEditedBalanceRef.current.casual) {
+            setCasualTotal(isSameYearLeave ? (latestLeave.casualTotal ?? 20) : 20);
+            setCasualUsed(isSameYearLeave ? (latestLeave.casualUsed ?? 0) : 0);
+          }
           setOrdinaryTotal(latestLeave.ordinaryTotal ?? 0);
           setOrdinaryUsed(latestLeave.ordinaryUsed ?? 0);
           setSpecialTotal(latestLeave.specialTotal ?? 0);
           setSpecialUsed(latestLeave.specialUsed ?? 0);
         } else {
-          setCasualTotal(20);
-          setCasualUsed(0);
+          if (!userEditedBalanceRef.current.casual) {
+            setCasualTotal(20);
+            setCasualUsed(0);
+          }
           setOrdinaryTotal(0);
           setOrdinaryUsed(0);
           setSpecialTotal(0);
           setSpecialUsed(0);
         }
-        lastLoadedBankIdRef.current = activeBankId;
+        lastLoadedBankIdRef.current = balanceKey;
         userEditedBalanceRef.current = { casual: false, ordinary: false, special: false };
       }
     }
-  }, [latestLeave, editingLeaveId, selectedApplicantEmp]);
+  }, [latestLeave, editingLeaveId, selectedApplicantEmp, targetLeaveYear, leaveCategory]);
 
   useEffect(() => {
-    if (!isAutoBalance || !bankId) return;
+    if (!isAutoBalance || !bankId || editingLeaveId) return;
+    let cancelled = false;
     const fetchBalance = async () => {
       setBalanceLoading(true);
       try {
-        const year = new Date().getFullYear();
-        const res = await fetch(`/api/leaves/balance?bankId=${encodeURIComponent(bankId)}&year=${year}`);
-        if (res.ok) {
+        const res = await fetch(`/api/leaves/balance?bankId=${encodeURIComponent(bankId)}&year=${targetLeaveYear}`);
+        if (res.ok && !cancelled) {
           const data = await res.json();
           const cUsed = data.casualUsed ?? data.casual?.used;
           const cTotal = data.casualTotal ?? data.casual?.total;
@@ -365,10 +390,15 @@ export function useLeaveData(currentUser: UserSession | null) {
           }
         }
       } catch { /* silent */ }
-      setBalanceLoading(false);
+      if (!cancelled) {
+        setBalanceLoading(false);
+      }
     };
     fetchBalance();
-  }, [bankId, isAutoBalance]);
+    return () => {
+      cancelled = true;
+    };
+  }, [bankId, isAutoBalance, targetLeaveYear, editingLeaveId]);
 
   // Date Check logic: public holiday or weekend
   const isNonWorkingDay = (dateStr: string): boolean => {

@@ -144,4 +144,61 @@ describe('LeaveBalanceService', () => {
     expect(result.casualUsed).toBe(7);
     expect(result.casualRemaining).toBe(13);
   });
+
+  it('should reset casual leave balance to 20 / 0 / 20 for new calendar year 2027 even if 2026 had custom total or full usage', async () => {
+    const mockYearApps2027: unknown[] = [];
+    const mockLatestAppsFrom2026 = [
+      {
+        id: 25,
+        bankId: '026799',
+        startDate: '2026-12-20',
+        endDate: '2026-12-20',
+        leaveType: 'CASUAL',
+        casualTotal: 15,
+        casualUsed: 15,
+        ordinaryTotal: 180,
+        ordinaryUsed: 12,
+        specialTotal: 10,
+        specialUsed: 2,
+      }
+    ];
+    const mockHolidays: unknown[] = [];
+
+    let selectCallCount = 0;
+    (db.select as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
+      from: vi.fn().mockImplementation(() => {
+        selectCallCount++;
+        if (selectCallCount === 1) {
+          return {
+            where: vi.fn().mockReturnValue({
+              orderBy: vi.fn().mockResolvedValue(mockYearApps2027),
+            }),
+          };
+        } else if (selectCallCount === 2) {
+          return {
+            where: vi.fn().mockReturnValue({
+              orderBy: vi.fn().mockReturnValue({
+                limit: vi.fn().mockResolvedValue(mockLatestAppsFrom2026),
+              }),
+            }),
+          };
+        } else {
+          return Promise.resolve(mockHolidays);
+        }
+      }),
+    }));
+
+    const result = await LeaveBalanceService.calculateLeaveBalance('026799', 2027);
+    expect(result.year).toBe(2027);
+    expect(result.casualTotal).toBe(20);
+    expect(result.casualUsed).toBe(0);
+    expect(result.casualRemaining).toBe(20);
+    // Service Book ordinary & special balances carry forward from latestApp
+    expect(result.ordinaryTotal).toBe(180);
+    expect(result.ordinaryUsed).toBe(12);
+    expect(result.ordinaryRemaining).toBe(168);
+    expect(result.specialTotal).toBe(10);
+    expect(result.specialUsed).toBe(2);
+    expect(result.specialRemaining).toBe(8);
+  });
 });

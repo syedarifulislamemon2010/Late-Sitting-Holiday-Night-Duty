@@ -502,7 +502,7 @@ npm run verify
 # আলাদাভাবে চালানোর কমান্ডসমূহ:
 npm run typecheck           # TypeScript কম্পাইলেশন যাচাই (tsc --noEmit)
 npm run lint                # ESLint কোড কোয়ালিটি চেক
-npm run test                # ৪০টি স্যুইটে ৪৯৮টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
+npm run test                # ৪০টি স্যুইটে ৪৯৯টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
 npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
 npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
 npm run build               # প্রোডাকশন বিল্ড

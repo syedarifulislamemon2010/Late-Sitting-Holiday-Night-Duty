@@ -74,10 +74,11 @@ export class LeaveBalanceService {
       isWorkingDay: h.isWorkingDay
     }));
 
-    // 4. Calculate Casual Leave entitlement
+    // 4. Calculate Casual Leave entitlement (resets to 20 each new calendar year)
     let casualTotal = DEFAULT_CASUAL_LEAVE_ENTITLEMENT;
-    if (latestApp && latestApp.casualTotal) {
-      casualTotal = Number(latestApp.casualTotal);
+    const latestYearApp = yearApplications[0] ?? null;
+    if (latestYearApp && latestYearApp.casualTotal) {
+      casualTotal = Number(latestYearApp.casualTotal);
     }
 
     let appliedCasualDaysSum = 0;
