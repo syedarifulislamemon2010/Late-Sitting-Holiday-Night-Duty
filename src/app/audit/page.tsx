@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -30,6 +31,8 @@ interface AuditLog {
 }
 
 export default function AuditPage() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -133,8 +136,8 @@ export default function AuditPage() {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">সিস্টেম অডিট লগ</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">জনতা ব্যাংক পোর্টালের সমস্ত কার্যক্রমের বিস্তারিত সময়ানুক্রমিক রেকর্ড ও অডিট ট্রেইল।</p>
+            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'System Audit Logs' : 'সিস্টেম অডিট লগ'}</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{isEn ? 'Chronological record & audit trail of all actions across JB Automation Portal.' : 'জনতা ব্যাংক পোর্টালের সমস্ত কার্যক্রমের বিস্তারিত সময়ানুক্রমিক রেকর্ড ও অডিট ট্রেইল।'}</p>
           </div>
           
           <button
@@ -143,7 +146,7 @@ export default function AuditPage() {
             className="flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-sm font-semibold transition-all shadow-sm cursor-pointer"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            রিলোড করুন
+            {isEn ? 'Refresh' : 'রিলোড করুন'}
           </button>
         </div>
 
@@ -151,8 +154,8 @@ export default function AuditPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="glass-card p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase">মোট কার্যক্রম ট্র‍্যাকড</p>
-              <h2 className="app-kpi-value text-slate-800 font-sans">{toBanglaDigits(totalCount)}টি</h2>
+              <p className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Total Tracked Actions' : 'মোট কার্যক্রম ট্র‍্যাকড'}</p>
+              <h2 className="app-kpi-value text-slate-800 font-sans">{formatNumber(totalCount)}{isEn ? '' : 'টি'}</h2>
             </div>
             <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100">
               <ClipboardList size={22} />
@@ -161,8 +164,8 @@ export default function AuditPage() {
 
           <div className="glass-card p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase">সক্রিয় ইউজার সংখ্যা</p>
-              <h2 className="app-kpi-value text-slate-800 font-sans">{toBanglaDigits(uniqueUsers)} জন</h2>
+              <p className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Active Users' : 'সক্রিয় ইউজার সংখ্যা'}</p>
+              <h2 className="app-kpi-value text-slate-800 font-sans">{formatNumber(uniqueUsers)} {isEn ? 'users' : 'জন'}</h2>
             </div>
             <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 border border-teal-100">
               <User size={22} />
@@ -171,8 +174,8 @@ export default function AuditPage() {
 
           <div className="glass-card p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-400 uppercase">সংবেদনশীল অপারেশন</p>
-              <h2 className="app-kpi-value text-slate-800 font-sans">{toBanglaDigits(criticalActions)}টি</h2>
+              <p className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Critical Operations' : 'সংবেদনশীল অপারেশন'}</p>
+              <h2 className="app-kpi-value text-slate-800 font-sans">{formatNumber(criticalActions)}{isEn ? '' : 'টি'}</h2>
             </div>
             <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 border border-rose-100">
               <ShieldAlert size={22} />
@@ -184,13 +187,13 @@ export default function AuditPage() {
         <div className="glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
           <div className="flex items-center gap-2 text-slate-800 font-bold text-sm border-b border-slate-100 pb-3 mb-2">
             <SlidersHorizontal size={16} />
-            <span>ফিল্টার ও অনুসন্ধান অপশন</span>
+            <span>{isEn ? 'Filters & Search Options' : 'ফিল্টার ও অনুসন্ধান অপশন'}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Search Input */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-search" className="text-xs font-bold text-slate-400 uppercase">ইউজার, রেকর্ড বা বিবরণ</label>
+              <label htmlFor="audit-search" className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'User, Record or Details' : 'ইউজার, রেকর্ড বা বিবরণ'}</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                   <Search size={15} />
@@ -208,14 +211,14 @@ export default function AuditPage() {
 
             {/* Action Select */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-action" className="text-xs font-bold text-slate-400 uppercase">কার্যক্রমের ধরণ</label>
+              <label htmlFor="audit-action" className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Action Type' : 'কার্যক্রমের ধরণ'}</label>
               <select
                 id="audit-action"
                 value={selectedAction}
                 onChange={(e) => setSelectedAction(e.target.value)}
                 className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
               >
-                <option value="ALL">সব কার্যক্রম</option>
+                <option value="ALL">{isEn ? 'All Actions' : 'সব কার্যক্রম'}</option>
                 {uniqueActions.map(act => (
                   <option key={act} value={act}>{act}</option>
                 ))}
@@ -224,14 +227,14 @@ export default function AuditPage() {
 
             {/* Cell Select */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-cell" className="text-xs font-bold text-slate-400 uppercase">সংশ্লিষ্ট সেল (Cell)</label>
+              <label htmlFor="audit-cell" className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Cell / Unit' : 'সংশ্লিষ্ট সেল (Cell)'}</label>
               <select
                 id="audit-cell"
                 value={selectedCell}
                 onChange={(e) => setSelectedCell(e.target.value)}
                 className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-sans h-9 font-semibold text-slate-700"
               >
-                <option value="ALL">সব সেল</option>
+                <option value="ALL">{isEn ? 'All Cells' : 'সব সেল'}</option>
                 {uniqueCells.map(c => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -240,7 +243,7 @@ export default function AuditPage() {
 
             {/* Date Range Picker */}
             <div className="space-y-1.5">
-              <label htmlFor="audit-date-range" className="text-xs font-bold text-slate-400 uppercase">তারিখের পরিসীমা</label>
+              <label htmlFor="audit-date-range" className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'Date Range' : 'তারিখের পরিসীমা'}</label>
               <div className="flex items-center gap-1.5 h-9">
                 <input
                   id="audit-date-range"
@@ -265,7 +268,7 @@ export default function AuditPage() {
         <div className="glass-card p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 mb-5">
             <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm">
-              অ্যাক্টিভিটি ডাটা ({toBanglaDigits(totalCount)}টি রেকর্ড)
+              অ্যাক্টিভিটি ডাটা ({formatNumber(totalCount)}{isEn ? '' : 'টি'} রেকর্ড)
             </h3>
             <div className="flex bg-slate-100 dark:bg-slate-850 p-0.5 rounded-xl border border-slate-200/50 dark:border-slate-700/60 font-sans">
               <button 
@@ -436,7 +439,7 @@ export default function AuditPage() {
             <div className="bg-slate-50 border-b border-slate-100 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2 text-indigo-600">
                 <ClipboardList size={18} />
-                <h3 className="font-extrabold text-slate-800 text-sm">বিস্তারিত অ্যাক্টিভিটি লগ</h3>
+                <h3 className="font-extrabold text-slate-800 text-sm">{isEn ? 'Activity Log Details' : 'বিস্তারিত অ্যাক্টিভিটি লগ'}</h3>
               </div>
               <button 
                 onClick={() => setSelectedLog(null)}

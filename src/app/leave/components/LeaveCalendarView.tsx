@@ -14,15 +14,14 @@ import {
   MapPin,
   UserCheck,
   Filter,
+  Building2,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 import { getLeaveTypeShortLabel, isOrdinaryLeaveType } from '@/constants/leave';
 import { Cell, Employee, Holiday, Leave, UserSession } from '../types';
 import {
-  BN_MONTH_NAMES,
-  BN_WEEKDAY_HEADERS,
   buildLeaveMonthMatrix,
   summarizeMonthLeaves,
 } from '../leave-calendar-utils';
@@ -50,9 +49,10 @@ export default function LeaveCalendarView({
   onEditLeave,
   onQuickApplyDate,
 }: LeaveCalendarViewProps) {
+  const { lang, formatNumber, formatMonthYear, getWeekdays } = useLanguage();
+  const isEn = lang === 'en';
   const isAdmin = currentUser?.role === 'ADMIN';
 
-  // For ADMIN, load all leaves across the department so switching an applicant in the New tab does not hide colleagues in the calendar
   const [departmentLeaves, setDepartmentLeaves] = useState<Leave[] | null>(null);
   const [loadingDepartment, setLoadingDepartment] = useState(false);
 
@@ -95,6 +95,16 @@ export default function LeaveCalendarView({
   const viewYear = viewDate.getFullYear();
   const viewMonth = viewDate.getMonth();
 
+  const monthNamesList = useMemo(
+    () =>
+      isEn
+        ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        : ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+    [isEn]
+  );
+
+  const weekdayHeaders = getWeekdays(true);
+
   const availableCellNames = useMemo(() => {
     const set = new Set<string>();
     cells.forEach((c) => {
@@ -113,12 +123,13 @@ export default function LeaveCalendarView({
       if (categoryFilter === 'OL' && !isOrdinaryLeaveType(lv.leaveType)) return false;
       if (categoryFilter === 'CL' && isOrdinaryLeaveType(lv.leaveType)) return false;
       if (q) {
-        const hay = `${lv.applicantName} ${lv.bankId} ${lv.designation} ${lv.cellName}`.toLowerCase();
+        const matchedEmp = employees.find((e) => e.bankId?.trim() === lv.bankId?.trim());
+        const hay = `${lv.applicantName} ${matchedEmp?.nameEn || ''} ${lv.bankId} ${lv.designation} ${lv.cellName}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [allVisibleLeaves, cellFilter, categoryFilter, searchQuery]);
+  }, [allVisibleLeaves, cellFilter, categoryFilter, searchQuery, employees]);
 
   const monthMatrix = useMemo(
     () => buildLeaveMonthMatrix(viewYear, viewMonth, filteredLeaves, dbHolidays, todayStr),
@@ -154,16 +165,25 @@ export default function LeaveCalendarView({
     if (todayStr) setSelectedDateStr(todayStr);
   };
 
-  const formatBnDate = (iso: string) => {
+  const formatDisplayDate = (iso: string) => {
     const parts = iso.split('-');
     if (parts.length !== 3) return iso;
-    return `${toBanglaDigits(parts[2])}-${toBanglaDigits(parts[1])}-${toBanglaDigits(parts[0])}`;
+    return `${formatNumber(parts[2])}-${formatNumber(parts[1])}-${formatNumber(parts[0])}`;
+  };
+
+  const getApplicantDisplayName = (lv: Leave) => {
+    if (!isEn) return lv.applicantName;
+    const emp = employees.find((e) => e.bankId?.trim() === lv.bankId?.trim());
+    return emp?.nameEn?.trim() || lv.applicantName;
   };
 
   const getCoveringOfficerName = (delegateId?: string | null) => {
     if (!delegateId) return null;
     const emp = employees.find((e) => String(e.id) === String(delegateId));
-    return emp ? `${emp.name} (${emp.designation})` : null;
+    if (!emp) return null;
+    const dispName = isEn && emp.nameEn ? emp.nameEn : emp.name;
+    const dispDesig = isEn && emp.designationEn ? emp.designationEn : emp.designation;
+    return `${dispName} (${dispDesig})`;
   };
 
   const yearOptions = useMemo(() => {
@@ -181,9 +201,11 @@ export default function LeaveCalendarView({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">এই মাসে মোট আবেদন</p>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {isEn ? 'Monthly Applications' : 'এই মাসে মোট আবেদন'}
+            </p>
             <p className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100 mt-1 tabular-nums">
-              {toBanglaDigits(monthSummary.totalApplications)}টি
+              {formatNumber(monthSummary.totalApplications)}{isEn ? '' : 'টি'}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -193,9 +215,11 @@ export default function LeaveCalendarView({
 
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">ছুটিতে থাকা কর্মকর্তা</p>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {isEn ? 'Officers on Leave' : 'ছুটিতে থাকা কর্মকর্তা'}
+            </p>
             <p className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1 tabular-nums">
-              {toBanglaDigits(monthSummary.uniqueApplicants)} জন
+              {formatNumber(monthSummary.uniqueApplicants)} {isEn ? 'officers' : 'জন'}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -205,11 +229,13 @@ export default function LeaveCalendarView({
 
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">নৈমিত্তিক / সাধারণ</p>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {isEn ? 'Casual / Ordinary' : 'নৈমিত্তিক / সাধারণ'}
+            </p>
             <p className="text-lg sm:text-xl font-black text-slate-800 dark:text-slate-100 mt-1 tabular-nums">
-              <span className="text-blue-600 dark:text-sky-400">{toBanglaDigits(monthSummary.casualApplications)}</span>
+              <span className="text-blue-600 dark:text-sky-400">{formatNumber(monthSummary.casualApplications)}</span>
               <span className="text-slate-400 mx-1">/</span>
-              <span className="text-amber-600 dark:text-amber-400">{toBanglaDigits(monthSummary.ordinaryApplications)}</span>
+              <span className="text-amber-600 dark:text-amber-400">{formatNumber(monthSummary.ordinaryApplications)}</span>
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -219,9 +245,11 @@ export default function LeaveCalendarView({
 
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">আজ ছুটিতে আছেন</p>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              {isEn ? 'On Leave Today' : 'আজ ছুটিতে আছেন'}
+            </p>
             <p className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
-              {toBanglaDigits(todayLeaveCount)} জন
+              {formatNumber(todayLeaveCount)} {isEn ? 'officers' : 'জন'}
             </p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -235,9 +263,13 @@ export default function LeaveCalendarView({
         title={
           <span className="flex items-center gap-2">
             <CalendarDays size={18} className="text-primary" />
-            মাসিক ছুটির ক্যালেন্ডার — {BN_MONTH_NAMES[viewMonth]} {toBanglaDigits(viewYear)}
+            {isEn
+              ? `Monthly Leave Calendar — ${formatMonthYear(viewMonth, viewYear)}`
+              : `মাসিক ছুটির ক্যালেন্ডার — ${formatMonthYear(viewMonth, viewYear)}`}
             {loadingDepartment && (
-              <span className="text-xs font-semibold text-slate-400">(লোড হচ্ছে...)</span>
+              <span className="text-xs font-semibold text-slate-400">
+                {isEn ? '(Loading...)' : '(লোড হচ্ছে...)'}
+              </span>
             )}
           </span>
         }
@@ -246,42 +278,42 @@ export default function LeaveCalendarView({
             <button
               type="button"
               onClick={goToPrevMonth}
-              aria-label="পূর্ববর্তী মাস"
+              aria-label={isEn ? 'Previous Month' : 'পূর্ববর্তী মাস'}
               className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <ChevronLeft size={15} />
             </button>
 
             <select
-              aria-label="মাস নির্বাচন করুন"
+              aria-label={isEn ? 'Select Month' : 'মাস নির্বাচন করুন'}
               value={viewMonth}
               onChange={(e) => setViewDate(new Date(viewYear, parseInt(e.target.value, 10), 1))}
               className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
             >
-              {BN_MONTH_NAMES.map((mName, idx) => (
+              {monthNamesList.map((mName, idx) => (
                 <option key={mName} value={idx}>{mName}</option>
               ))}
             </select>
 
             <select
-              aria-label="সাল নির্বাচন করুন"
+              aria-label={isEn ? 'Select Year' : 'সাল নির্বাচন করুন'}
               value={viewYear}
               onChange={(e) => setViewDate(new Date(parseInt(e.target.value, 10), viewMonth, 1))}
               className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               {yearOptions.map((yr) => (
-                <option key={yr} value={yr}>{toBanglaDigits(yr)}</option>
+                <option key={yr} value={yr}>{formatNumber(yr)}</option>
               ))}
             </select>
 
             <Button type="button" variant="secondary" size="sm" onClick={goToToday}>
-              আজ
+              {isEn ? 'Today' : 'আজ'}
             </Button>
 
             <button
               type="button"
               onClick={goToNextMonth}
-              aria-label="পরবর্তী মাস"
+              aria-label={isEn ? 'Next Month' : 'পরবর্তী মাস'}
               className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <ChevronRight size={15} />
@@ -298,8 +330,8 @@ export default function LeaveCalendarView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="কর্মকর্তার নাম বা ব্যাংক আইডি দিয়ে খুঁজুন"
-                placeholder="নাম, ব্যাংক আইডি বা পদবী খুঁজুন..."
+                aria-label={isEn ? 'Search by name, Bank ID, or designation' : 'কর্মকর্তার নাম বা ব্যাংক আইডি দিয়ে খুঁজুন'}
+                placeholder={isEn ? 'Search name, Bank ID, or designation...' : 'নাম, ব্যাংক আইডি বা পদবী খুঁজুন...'}
                 className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-primary"
               />
             </div>
@@ -307,12 +339,12 @@ export default function LeaveCalendarView({
             <div className="flex items-center gap-2">
               <Filter size={14} className="text-slate-400 shrink-0" />
               <select
-                aria-label="শাখা বা সেল ফিল্টার"
+                aria-label={isEn ? 'Filter by Cell' : 'শাখা বা সেল ফিল্টার'}
                 value={cellFilter}
                 onChange={(e) => setCellFilter(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="ALL">সকল সেল / শাখা</option>
+                <option value="ALL">{isEn ? 'All Cells / Units' : 'সকল সেল / শাখা'}</option>
                 {availableCellNames.map((name) => (
                   <option key={name} value={name}>{name}</option>
                 ))}
@@ -321,14 +353,14 @@ export default function LeaveCalendarView({
 
             <div>
               <select
-                aria-label="ছুটির ধরণ ফিল্টার"
+                aria-label={isEn ? 'Filter by Leave Category' : 'ছুটির ধরণ ফিল্টার'}
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value as 'ALL' | 'CL' | 'OL')}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                <option value="ALL">সকল ছুটির ধরণ (C/L + O/L)</option>
-                <option value="CL">শুধু নৈমিত্তিক ছুটি (C/L)</option>
-                <option value="OL">শুধু সাধারণ ছুটি (O/L)</option>
+                <option value="ALL">{isEn ? 'All Leave Types (C/L + O/L)' : 'সকল ছুটির ধরণ (C/L + O/L)'}</option>
+                <option value="CL">{isEn ? 'Casual Leave Only (C/L)' : 'শুধু নৈমিত্তিক ছুটি (C/L)'}</option>
+                <option value="OL">{isEn ? 'Ordinary Leave Only (O/L)' : 'শুধু সাধারণ ছুটি (O/L)'}</option>
               </select>
             </div>
           </div>
@@ -337,19 +369,25 @@ export default function LeaveCalendarView({
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded bg-indigo-100 border border-indigo-400 dark:bg-indigo-950 dark:border-indigo-700" />
-              নৈমিত্তিক ছুটি (C/L)
+              {isEn ? 'Casual Leave (C/L)' : 'নৈমিত্তিক ছুটি (C/L)'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded bg-amber-100 border border-amber-400 dark:bg-amber-950 dark:border-amber-700" />
-              সাধারণ ছুটি (O/L)
+              {isEn ? 'Ordinary Leave (O/L)' : 'সাধারণ ছুটি (O/L)'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded bg-rose-50 border border-rose-300 dark:bg-rose-950/40 dark:border-rose-800" />
-              সরকারি / সাপ্তাহিক ছুটি
+              {isEn ? 'Public / Weekly Holiday' : 'সরকারি / সাপ্তাহিক ছুটি'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded ring-2 ring-primary bg-primary/10" />
-              আজ / নির্বাচিত তারিখ
+              {isEn ? 'Today / Selected Date' : 'আজ / নির্বাচিত তারিখ'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold leading-none">
+                {formatNumber(1)} {isEn ? 'off' : 'জন'}
+              </span>
+              {isEn ? '= Officers on leave that day' : '= ঐ তারিখে ছুটিতে থাকা কর্মকর্তা সংখ্যা'}
             </span>
           </div>
 
@@ -358,7 +396,7 @@ export default function LeaveCalendarView({
             {/* Calendar Grid */}
             <div className="xl:col-span-8">
               <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-extrabold text-slate-500 dark:text-slate-400 pb-2">
-                {BN_WEEKDAY_HEADERS.map((wd, idx) => (
+                {weekdayHeaders.map((wd, idx) => (
                   <div key={wd} className={idx === 5 || idx === 6 ? 'text-rose-500 dark:text-rose-400' : ''}>
                     {wd}
                   </div>
@@ -368,7 +406,7 @@ export default function LeaveCalendarView({
               <div className="grid grid-cols-7 gap-1.5">
                 {monthMatrix.map((cell, idx) => {
                   if (cell.day === null || !cell.dateStr) {
-                    return <div key={`blank-${idx}`} className="min-h-[76px] sm:min-h-[96px] rounded-xl bg-slate-50/40 dark:bg-slate-900/20" />;
+                    return <div key={`blank-${idx}`} className="min-h-[78px] sm:min-h-[96px] rounded-xl bg-slate-50/40 dark:bg-slate-900/20" />;
                   }
 
                   const isSelected = cell.dateStr === selectedDateStr;
@@ -381,9 +419,9 @@ export default function LeaveCalendarView({
                       key={cell.dateStr}
                       type="button"
                       onClick={() => setSelectedDateStr(cell.dateStr!)}
-                      aria-label={`${formatBnDate(cell.dateStr)}${cell.holidayName ? `, ${cell.holidayName}` : ''}, ${toBanglaDigits(cell.leavesOnDay.length)}টি ছুটি`}
+                      aria-label={`${formatDisplayDate(cell.dateStr)}${cell.holidayName ? `, ${cell.holidayName}` : ''}, ${formatNumber(cell.leavesOnDay.length)} ${isEn ? 'leaves' : 'টি ছুটি'}`}
                       aria-pressed={isSelected}
-                      className={`min-h-[76px] sm:min-h-[96px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer overflow-hidden ${
+                      className={`min-h-[78px] sm:min-h-[96px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer overflow-hidden ${
                         isSelected
                           ? 'ring-2 ring-primary border-primary bg-primary/5 dark:bg-primary/15 shadow-sm'
                           : isOffDay
@@ -401,12 +439,19 @@ export default function LeaveCalendarView({
                               : 'text-slate-800 dark:text-slate-100'
                           }`}
                         >
-                          {toBanglaDigits(cell.day)}
+                          {formatNumber(cell.day)}
                         </span>
 
                         {cell.leavesOnDay.length > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold leading-none tabular-nums">
-                            {toBanglaDigits(cell.leavesOnDay.length)}
+                          <span
+                            title={
+                              isEn
+                                ? `${cell.leavesOnDay.length} officer(s) on leave`
+                                : `এই তারিখে ${formatNumber(cell.leavesOnDay.length)} জন কর্মকর্তা ছুটিতে`
+                            }
+                            className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold leading-none tabular-nums whitespace-nowrap"
+                          >
+                            {formatNumber(cell.leavesOnDay.length)} {isEn ? 'off' : 'জন'}
                           </span>
                         )}
                       </div>
@@ -423,23 +468,24 @@ export default function LeaveCalendarView({
                       <div className="space-y-0.5 mt-1 w-full">
                         {visibleLeaves.map((lv) => {
                           const isOl = isOrdinaryLeaveType(lv.leaveType);
+                          const dispName = getApplicantDisplayName(lv);
                           return (
                             <div
                               key={`${cell.dateStr}-${lv.id}`}
-                              title={`${lv.applicantName} (${getLeaveTypeShortLabel(lv.leaveType)})`}
+                              title={`${dispName} (${getLeaveTypeShortLabel(lv.leaveType, lang)})`}
                               className={`px-1.5 py-0.5 rounded text-xs font-bold truncate ${
                                 isOl
                                   ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                                   : 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300'
                               }`}
                             >
-                              {lv.applicantName}
+                              {dispName}
                             </div>
                           );
                         })}
                         {hiddenCount > 0 && (
                           <div className="text-xs font-bold text-slate-500 dark:text-slate-400 pl-1">
-                            +{toBanglaDigits(hiddenCount)} জন
+                            +{formatNumber(hiddenCount)} {isEn ? 'more' : 'জন'}
                           </div>
                         )}
                       </div>
@@ -449,20 +495,32 @@ export default function LeaveCalendarView({
               </div>
             </div>
 
-            {/* Selected Date Detail Panel */}
-            <div className="xl:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-4 space-y-4">
-              <div className="flex items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                <div>
-                  <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                    {selectedDateStr ? `তারিখ: ${formatBnDate(selectedDateStr)}` : 'যেকোনো তারিখ নির্বাচন করুন'}
-                  </h4>
+            {/* Polished Selected Date Detail Sidebar Panel */}
+            <div className="xl:col-span-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+              {/* Top Accent Header Band */}
+              <div className="bg-gradient-to-r from-indigo-50/90 via-sky-50/70 to-white dark:from-slate-800/90 dark:via-slate-800/50 dark:to-slate-900 px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-50 tracking-tight">
+                      {selectedDateStr
+                        ? (isEn ? `Date: ${formatDisplayDate(selectedDateStr)}` : `তারিখ: ${formatDisplayDate(selectedDateStr)}`)
+                        : (isEn ? 'Select a Date' : 'যেকোনো তারিখ নির্বাচন করুন')}
+                    </h4>
+                    {selectedCell && selectedCell.leavesOnDay.length > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-extrabold tabular-nums">
+                        {formatNumber(selectedCell.leavesOnDay.length)} {isEn ? 'on leave' : 'জন ছুটিতে'}
+                      </span>
+                    )}
+                  </div>
                   {selectedCell?.holidayName && (
                     <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-1">
                       {selectedCell.holidayName}
                     </p>
                   )}
                   {!selectedCell?.holidayName && selectedCell?.isWeekend && (
-                    <p className="text-xs font-bold text-rose-500 mt-1">সাপ্তাহিক ছুটি</p>
+                    <p className="text-xs font-bold text-rose-500 mt-1">
+                      {isEn ? 'Weekly Holiday' : 'সাপ্তাহিক ছুটি'}
+                    </p>
                   )}
                 </div>
 
@@ -472,92 +530,114 @@ export default function LeaveCalendarView({
                     variant="primary"
                     size="sm"
                     onClick={() => onQuickApplyDate(selectedDateStr)}
+                    className="shrink-0 whitespace-nowrap"
                   >
-                    <PlusCircle size={13} className="mr-1 inline" /> নতুন আবেদন
+                    <PlusCircle size={13} className="mr-1 inline" />
+                    {isEn ? 'Apply' : 'নতুন আবেদন'}
                   </Button>
                 )}
               </div>
 
-              {!selectedCell || selectedCell.leavesOnDay.length === 0 ? (
-                <div className="py-8 text-center space-y-2">
-                  <CalendarDays size={28} className="mx-auto text-slate-300 dark:text-slate-600" />
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    এই তারিখে কোনো অনুমোদিত/সংরক্ষিত ছুটির আবেদন নেই।
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
-                  {selectedCell.leavesOnDay.map((lv) => {
-                    const isOl = isOrdinaryLeaveType(lv.leaveType);
-                    const coveringName = getCoveringOfficerName(lv.delegateId);
+              <div className="p-4 bg-slate-50/40 dark:bg-slate-950/30">
+                {!selectedCell || selectedCell.leavesOnDay.length === 0 ? (
+                  <div className="py-10 text-center space-y-2.5">
+                    <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center mx-auto text-slate-400 dark:text-slate-500">
+                      <CalendarDays size={24} />
+                    </div>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {isEn
+                        ? 'No saved or approved leave applications on this date.'
+                        : 'এই তারিখে কোনো অনুমোদিত/সংরক্ষিত ছুটির আবেদন নেই।'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                    {selectedCell.leavesOnDay.map((lv) => {
+                      const isOl = isOrdinaryLeaveType(lv.leaveType);
+                      const coveringName = getCoveringOfficerName(lv.delegateId);
+                      const dispName = getApplicantDisplayName(lv);
 
-                    return (
-                      <div
-                        key={`detail-${lv.id}`}
-                        className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-2"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h5 className="text-xs font-black text-slate-800 dark:text-slate-100 truncate">
-                              {lv.applicantName}
-                            </h5>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                              {lv.designation} · ID: {toBanglaDigits(lv.bankId)}
-                            </p>
-                          </div>
-                          <span
-                            className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-bold ${
-                              isOl
-                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
-                            }`}
-                          >
-                            {getLeaveTypeShortLabel(lv.leaveType)}
-                          </span>
-                        </div>
-
-                        <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                          <div>
-                            <strong>সেল:</strong> {lv.cellName}
-                          </div>
-                          <div>
-                            <strong>সময়কাল:</strong> {formatBnDate(lv.startDate)} থেকে {formatBnDate(lv.endDate)}
-                          </div>
-                          {(lv.selectedDistrict || lv.leaveLocation) && (
-                            <div className="flex items-center gap-1">
-                              <MapPin size={12} className="text-slate-400 shrink-0" />
-                              <span>অবস্থান: {lv.selectedDistrict || lv.leaveLocation}</span>
+                      return (
+                        <div
+                          key={`detail-${lv.id}`}
+                          className={`p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 border-l-4 ${
+                            isOl ? 'border-l-amber-500' : 'border-l-indigo-600'
+                          } shadow-xs space-y-2.5`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <h5 className="text-sm font-extrabold text-slate-900 dark:text-slate-50 leading-snug">
+                                {dispName}
+                              </h5>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 leading-snug">
+                                {lv.designation} · ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{formatNumber(lv.bankId)}</span>
+                              </p>
                             </div>
-                          )}
-                          {coveringName && (
-                            <div className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                              <UserCheck size={12} className="shrink-0" />
-                              <span className="truncate">দায়িত্বপ্রাপ্ত: {coveringName}</span>
-                            </div>
-                          )}
-                        </div>
+                            <span
+                              className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
+                                isOl
+                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                  : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+                              }`}
+                            >
+                              {getLeaveTypeShortLabel(lv.leaveType, lang)}
+                            </span>
+                          </div>
 
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                          <button
-                            type="button"
-                            onClick={() => onLoadLeavePreview(lv)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Eye size={12} /> প্রিভিউ
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onEditLeave(lv)}
-                            className="px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <Edit2 size={12} /> এডিট
-                          </button>
+                          <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                            <div className="flex items-start gap-1.5">
+                              <Building2 size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                              <span className="leading-snug">
+                                <strong>{isEn ? 'Cell:' : 'সেল:'}</strong> {lv.cellName}
+                              </span>
+                            </div>
+                            <div className="flex items-start gap-1.5">
+                              <CalendarDays size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                              <span className="leading-snug">
+                                <strong>{isEn ? 'Duration:' : 'সময়কাল:'}</strong>{' '}
+                                {formatDisplayDate(lv.startDate)} {isEn ? 'to' : 'থেকে'} {formatDisplayDate(lv.endDate)}
+                              </span>
+                            </div>
+                            {(lv.selectedDistrict || lv.leaveLocation) && (
+                              <div className="flex items-start gap-1.5">
+                                <MapPin size={13} className="text-slate-400 shrink-0 mt-0.5" />
+                                <span className="leading-snug">
+                                  <strong>{isEn ? 'Location:' : 'অবস্থান:'}</strong> {lv.selectedDistrict || lv.leaveLocation}
+                                </span>
+                              </div>
+                            )}
+                            {coveringName && (
+                              <div className="flex items-start gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 py-1.5 rounded-lg">
+                                <UserCheck size={13} className="shrink-0 mt-0.5" />
+                                <span className="leading-snug">
+                                  {isEn ? 'Covering:' : 'দায়িত্বপ্রাপ্ত:'} {coveringName}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <button
+                              type="button"
+                              onClick={() => onLoadLeavePreview(lv)}
+                              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <Eye size={13} /> {isEn ? 'Preview' : 'প্রিভিউ'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onEditLeave(lv)}
+                              className="px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary dark:text-sky-400 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <Edit2 size={13} /> {isEn ? 'Edit' : 'এডিট'}
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

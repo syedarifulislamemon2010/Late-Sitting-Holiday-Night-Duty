@@ -16,6 +16,7 @@ import {
 } from '@/constants/leave';
 import { LeaveDetails } from '@/lib/leave-calculator';
 import { toBanglaDigits, toEnglishDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface LeaveFormProps {
   currentUser: UserSession | null;
@@ -152,6 +153,9 @@ export default function LeaveForm({
   onEditLeave,
   onDeleteLeave,
 }: LeaveFormProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
+
   const toDisplayDateStr = (dateStr: string): string => {
     if (!dateStr) return '';
     const parts = dateStr.split('-');
@@ -219,7 +223,7 @@ export default function LeaveForm({
           {isProfileUnresolved && (
             <div className="p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs font-bold rounded-xl flex items-center gap-3 shadow-sm animate-pulse">
               <AlertCircle size={18} className="text-rose-600 shrink-0" />
-              <p>আপনার কর্মকর্তা প্রোফাইল সিস্টেমে খুঁজে পাওয়া যায়নি। অনুগ্রহ করে সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+              <p>{isEn ? 'Your officer profile was not found in the system. Please contact the system admin.' : 'আপনার কর্মকর্তা প্রোফাইল সিস্টেমে খুঁজে পাওয়া যায়নি। অনুগ্রহ করে সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।'}</p>
             </div>
           )}
           
@@ -229,7 +233,7 @@ export default function LeaveForm({
             title={
               <span className="flex items-center gap-2">
                 <User size={16} className="text-indigo-600 dark:text-indigo-400" />
-                আবেদনকারীর তথ্য
+                {isEn ? 'Applicant Information' : 'আবেদনকারীর তথ্য'}
               </span>
             }
           >
@@ -237,7 +241,7 @@ export default function LeaveForm({
               {currentUser?.role === 'ADMIN' && (
                 <>
                   <div className="space-y-1.5 pb-2">
-                    <label htmlFor="selectedCellId" className="font-bold text-indigo-700 dark:text-indigo-400 block">শাখা/সেল নির্বাচন করুন:</label>
+                    <label htmlFor="selectedCellId" className="font-bold text-indigo-700 dark:text-indigo-400 block">{isEn ? 'Select Cell / Unit:' : 'শাখা/সেল নির্বাচন করুন:'}</label>
                     <select
                       id="selectedCellId"
                       value={selectedCellId}
@@ -255,7 +259,7 @@ export default function LeaveForm({
                       }}
                       className="w-full px-3 py-2 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900 rounded-xl outline-none focus:border-indigo-500 font-bold cursor-pointer text-indigo-900 dark:text-indigo-300"
                     >
-                      <option value="">শাখা/সেল নির্বাচন করুন...</option>
+                      <option value="">{isEn ? 'Select Cell / Unit...' : 'শাখা/সেল নির্বাচন করুন...'}</option>
                       {cells.map(cell => (
                         <option key={cell.id} value={cell.id}>{cell.name}</option>
                       ))}
@@ -263,7 +267,7 @@ export default function LeaveForm({
                   </div>
 
                   <div className="space-y-1.5 pb-2 border-b border-dashed border-indigo-100 dark:border-indigo-950">
-                    <label htmlFor="selectedEmployeeId" className="font-bold text-indigo-700 dark:text-indigo-400 block">আবেদনকারী কর্মকর্তা নির্বাচন:</label>
+                    <label htmlFor="selectedEmployeeId" className="font-bold text-indigo-700 dark:text-indigo-400 block">{isEn ? 'Select Applicant Officer:' : 'আবেদনকারী কর্মকর্তা নির্বাচন:'}</label>
                     <select
                       id="selectedEmployeeId"
                       value={selectedApplicantEmp?.id || ''}
@@ -295,7 +299,7 @@ export default function LeaveForm({
                       }}
                       className="w-full px-3 py-2 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900 rounded-xl outline-none focus:border-indigo-500 font-bold cursor-pointer text-indigo-900 dark:text-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <option value="">কর্মকর্তা নির্বাচন করুন...</option>
+                      <option value="">{isEn ? 'Select Officer...' : 'কর্মকর্তা নির্বাচন করুন...'}</option>
                       {employees
                         .filter(emp => selectedCellId ? emp.cellId === selectedCellId : true)
                         .map(emp => (
@@ -311,7 +315,7 @@ export default function LeaveForm({
               {/* Readonly/Editable fields */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="applicantName" className="font-bold text-slate-700 dark:text-slate-300">নাম:</label>
+                  <label htmlFor="applicantName" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Name:' : 'নাম:'}</label>
                   <input
                     id="applicantName"
                     type="text"
@@ -322,7 +326,7 @@ export default function LeaveForm({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="designation" className="font-bold text-slate-700 dark:text-slate-300">পদবী:</label>
+                  <label htmlFor="designation" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Designation:' : 'পদবী:'}</label>
                   <input
                     id="designation"
                     type="text"
@@ -336,7 +340,7 @@ export default function LeaveForm({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="bankId" className="font-bold text-slate-700 dark:text-slate-300">ব্যাংক আইডি:</label>
+                  <label htmlFor="bankId" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Bank ID:' : 'ব্যাংক আইডি:'}</label>
                   <input
                     id="bankId"
                     type="text"
@@ -347,7 +351,7 @@ export default function LeaveForm({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="fileNo" className="font-bold text-slate-700 dark:text-slate-300">নথি নম্বর (File No):</label>
+                  <label htmlFor="fileNo" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'File No:' : 'নথি নম্বর (File No):'}</label>
                   <input
                     id="fileNo"
                     type="text"
@@ -361,7 +365,7 @@ export default function LeaveForm({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="cellName" className="font-bold text-slate-700 dark:text-slate-300">শাখা/সেল:</label>
+                  <label htmlFor="cellName" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Cell / Unit:' : 'শাখা/সেল:'}</label>
                   <input
                     id="cellName"
                     type="text"
@@ -372,7 +376,7 @@ export default function LeaveForm({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="mobileNo" className="font-bold text-slate-700 dark:text-slate-300">মোবাইল নম্বর:</label>
+                  <label htmlFor="mobileNo" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Mobile No:' : 'মোবাইল নম্বর:'}</label>
                   <input
                     id="mobileNo"
                     type="text"
@@ -385,7 +389,7 @@ export default function LeaveForm({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="selectedDistrict" className="font-bold text-slate-700 dark:text-slate-300 block">ছুটিতে থাকাকালীন অবস্থান (জেলা):</label>
+                <label htmlFor="selectedDistrict" className="font-bold text-slate-700 dark:text-slate-300 block">{isEn ? 'Stay Location During Leave (District):' : 'ছুটিতে থাকাকালীন অবস্থান (জেলা):'}</label>
                 <select
                   id="selectedDistrict"
                   value={selectedDistrict}
@@ -401,7 +405,7 @@ export default function LeaveForm({
                       : 'border-slate-200 dark:border-slate-800 focus:border-indigo-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100'
                   }`}
                 >
-                  <option value="">জেলা নির্বাচন করুন...</option>
+                  <option value="">{isEn ? 'Select District...' : 'জেলা নির্বাচন করুন...'}</option>
                   {Object.entries(BANGLADESH_AREAS).map(([division, { districts }]) => (
                     <optgroup key={division} label={division}>
                       {Object.keys(districts).map(districtName => (
@@ -420,13 +424,13 @@ export default function LeaveForm({
             title={
               <span className="flex items-center gap-2">
                 <CalendarRange size={16} className="text-indigo-600 dark:text-indigo-400" />
-                ছুটির সময়কাল ও ধরণ
+                {isEn ? 'Leave Duration & Type' : 'ছুটির সময়কাল ও ধরণ'}
               </span>
             }
           >
             <div className="space-y-3.5 text-xs font-sans">
               <div className="space-y-1">
-                <label htmlFor="leaveCategory" className="font-bold text-slate-700 dark:text-slate-300">ছুটির ধরণ:</label>
+                <label htmlFor="leaveCategory" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Leave Category:' : 'ছুটির ধরণ:'}</label>
                 <select
                   id="leaveCategory"
                   value={leaveCategory}
@@ -437,16 +441,16 @@ export default function LeaveForm({
                       : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 focus:border-indigo-500'
                   }`}
                 >
-                  <option value="">ছুটির ধরণ নির্বাচন করুন...</option>
-                  <option value="CL">নৈমিত্তিক ছুটি (C/L)</option>
-                  <option value="OL">সাধারণ ছুটি (O/L)</option>
+                  <option value="">{isEn ? 'Select Leave Category...' : 'ছুটির ধরণ নির্বাচন করুন...'}</option>
+                  <option value="CL">{isEn ? 'Casual Leave (C/L)' : 'নৈমিত্তিক ছুটি (C/L)'}</option>
+                  <option value="OL">{isEn ? 'Ordinary Leave (O/L)' : 'সাধারণ ছুটি (O/L)'}</option>
                 </select>
               </div>
 
               {leaveCategory && (
                 <div className="space-y-1">
                   <label htmlFor="leaveType" className="font-bold text-slate-700 dark:text-slate-300">
-                    {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির ধরণ:' : 'সাধারণ ছুটির ধরণ:'}
+                    {leaveCategory === 'CL' ? (isEn ? 'Casual Leave Type:' : 'নৈমিত্তিক ছুটির ধরণ:') : (isEn ? 'Ordinary Leave Type:' : 'সাধারণ ছুটির ধরণ:')}
                   </label>
                   <select
                     id="leaveType"
@@ -459,7 +463,7 @@ export default function LeaveForm({
                     }`}
                   >
                     <option value="">
-                      {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির উপ-ধরণ নির্বাচন করুন...' : 'সাধারণ ছুটির উপ-ধরণ নির্বাচন করুন...'}
+                      {leaveCategory === 'CL' ? (isEn ? 'Select Casual Leave Type...' : 'নৈমিত্তিক ছুটির উপ-ধরণ নির্বাচন করুন...') : (isEn ? 'Select Ordinary Leave Type...' : 'সাধারণ ছুটির উপ-ধরণ নির্বাচন করুন...')}
                     </option>
                     {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -470,7 +474,7 @@ export default function LeaveForm({
 
               {/* Duration Mode Radio Toggle */}
               <div className="space-y-1">
-                <label className="font-bold text-slate-700 dark:text-slate-300 block">ছুটির ব্যপ্তিকাল:</label>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block">{isEn ? 'Leave Duration Mode:' : 'ছুটির ব্যপ্তিকাল:'}</label>
                 <div className="flex gap-4 p-1 bg-slate-100 dark:bg-slate-900/60 rounded-xl p-1.5 border border-slate-200/60 dark:border-slate-800">
                   <label className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg cursor-pointer text-xs font-bold transition-all ${
                     durationMode === 'SINGLE' 
@@ -488,7 +492,7 @@ export default function LeaveForm({
                       }} 
                       className="hidden" 
                     />
-                    <span>১ দিন (Single Day)</span>
+                    <span>{isEn ? 'Single Day (1 Day)' : '১ দিন (Single Day)'}</span>
                   </label>
                   
                   <label className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg cursor-pointer text-xs font-bold transition-all ${
@@ -504,7 +508,7 @@ export default function LeaveForm({
                       onChange={() => setDurationMode('MULTIPLE')} 
                       className="hidden" 
                     />
-                    <span>একাধিক দিন (Multiple Days)</span>
+                    <span>{isEn ? 'Multiple Days' : 'একাধিক দিন (Multiple Days)'}</span>
                   </label>
                 </div>
               </div>
@@ -512,7 +516,7 @@ export default function LeaveForm({
               {/* Date Pickers */}
               {durationMode === 'SINGLE' ? (
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700 dark:text-slate-300">ছুটির তারিখ:</label>
+                  <label className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Leave Date:' : 'ছুটির তারিখ:'}</label>
                   <CalendarDatePicker 
                     value={startDate}
                     onChange={(d) => {
@@ -529,7 +533,7 @@ export default function LeaveForm({
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="font-bold text-slate-700 dark:text-slate-300">শুরুর তারিখ:</label>
+                    <label className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Start Date:' : 'শুরুর তারিখ:'}</label>
                     <CalendarDatePicker 
                       value={startDate}
                       onChange={setStartDate}
@@ -541,7 +545,7 @@ export default function LeaveForm({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="font-bold text-slate-700 dark:text-slate-300">শেষের তারিখ:</label>
+                    <label className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'End Date:' : 'শেষের তারিখ:'}</label>
                     <CalendarDatePicker 
                       value={endDate}
                       onChange={setEndDate}
@@ -558,7 +562,7 @@ export default function LeaveForm({
 
               {/* Delegate Officer dropdown */}
               <div className="space-y-1">
-                <label htmlFor="delegateId" className="font-bold text-slate-700 dark:text-slate-300">ছুটিতে দায়িত্ব পালনকারী কর্মকর্তা:</label>
+                <label htmlFor="delegateId" className="font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Covering / Relieving Officer:' : 'ছুটিতে দায়িত্ব পালনকারী কর্মকর্তা:'}</label>
                 <select
                   id="delegateId"
                   value={delegateId}
@@ -574,7 +578,7 @@ export default function LeaveForm({
                       : 'border-slate-200 dark:border-slate-800 focus:border-indigo-500 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100'
                   }`}
                 >
-                  <option value="">দায়িত্বপ্রাপ্ত কর্মকর্তা নির্বাচন করুন...</option>
+                  <option value="">{isEn ? 'Select Covering Officer...' : 'দায়িত্বপ্রাপ্ত কর্মকর্তা নির্বাচন করুন...'}</option>
                   {eligibleCoveringOfficers.map((emp: Employee) => (
                     <option key={emp.id} value={emp.id}>
                       {emp.name} ({cleanDesignationForLeave(emp.designation)})
@@ -591,7 +595,7 @@ export default function LeaveForm({
             title={
               <span className="flex items-center gap-2">
                 <Settings size={16} className="text-indigo-600 dark:text-indigo-400" />
-                ছুটির ব্যালেন্স শিট এডিটর
+                {isEn ? 'Leave Balance Sheet Editor' : 'ছুটির ব্যালেন্স শিট এডিটর'}
               </span>
             }
           >
@@ -600,7 +604,7 @@ export default function LeaveForm({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-sm">🔄</span>
-                    <h4 className="font-bold text-indigo-900 dark:text-indigo-300 text-sm">অটো ব্যালেন্স ট্র্যাকিং</h4>
+                    <h4 className="font-bold text-indigo-900 dark:text-indigo-300 text-sm">{isEn ? 'Auto Balance Tracking' : 'অটো ব্যালেন্স ট্র্যাকিং'}</h4>
                   </div>
                   <button 
                     type="button"
@@ -610,7 +614,7 @@ export default function LeaveForm({
                     <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${isAutoBalance ? 'translate-x-4.5' : 'translate-x-1'}`} style={{ transform: isAutoBalance ? 'translateX(18px)' : 'translateX(4px)' }} />
                   </button>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">আবেদনকারীর ব্যাংক আইডি অনুযায়ী স্বয়ংক্রিয়ভাবে ভোগকৃত ছুটি হিসাব করা হয়েছে</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">{isEn ? 'Leave balance is automatically calculated using the applicant Bank ID.' : 'আবেদনকারীর ব্যাংক আইডি অনুযায়ী স্বয়ংক্রিয়ভাবে ভোগকৃত ছুটি হিসাব করা হয়েছে'}</p>
                 {balanceLoading && (
                   <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded overflow-hidden">
                     <div className="h-full bg-indigo-500 w-1/3 rounded animate-pulse" />
@@ -621,7 +625,7 @@ export default function LeaveForm({
               {/* Row 1 Casual leaves config */}
               <div className="p-3 bg-indigo-50/20 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 rounded-xl space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-extrabold text-indigo-900 dark:text-indigo-400">নৈমিত্তিক ছুটি ব্যালেন্স:</p>
+                  <p className="font-extrabold text-indigo-900 dark:text-indigo-400">{isEn ? 'Casual Leave (C/L) Balance:' : 'নৈমিত্তিক ছুটি ব্যালেন্স:'}</p>
                   {(() => {
                     const tNum = parseInt(toEnglishDigits(String(casualTotal ?? '')), 10);
                     const uNum = parseInt(toEnglishDigits(String(casualUsed ?? '')), 10);
@@ -632,14 +636,14 @@ export default function LeaveForm({
                           ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                           : 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
                       }`}>
-                        অবশিষ্ট: {rem === '-' ? '-' : toBanglaDigits(rem)} দিন
+                        {isEn ? `Remaining: ${rem === '-' ? '-' : rem} day(s)` : `অবশিষ্ট: ${rem === '-' ? '-' : toBanglaDigits(rem)} দিন`}
                       </span>
                     );
                   })()}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <label htmlFor="casualTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">প্রাপ্তব্য:</label>
+                    <label htmlFor="casualTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Entitled:' : 'প্রাপ্তব্য:'}</label>
                     <input 
                       id="casualTotal"
                       type="text" 
@@ -649,7 +653,7 @@ export default function LeaveForm({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="casualUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">ভোগকৃত (আগের):</label>
+                    <label htmlFor="casualUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Used (Previous):' : 'ভোগকৃত (আগের):'}</label>
                     <input 
                       id="casualUsed"
                       type="text" 
@@ -663,10 +667,10 @@ export default function LeaveForm({
 
               {/* Row 2 Earned leaves config */}
               <div className="p-3 bg-teal-50/20 dark:bg-teal-950/20 border border-teal-100 dark:border-teal-900/50 rounded-xl space-y-2">
-                <p className="font-extrabold text-teal-900 dark:text-teal-400">সাধারণ ছুটি ব্যালেন্স:</p>
+                <p className="font-extrabold text-teal-900 dark:text-teal-400">{isEn ? 'Ordinary Leave (O/L) Balance:' : 'সাধারণ ছুটি ব্যালেন্স:'}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <label htmlFor="ordinaryTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">প্রাপ্তব্য:</label>
+                    <label htmlFor="ordinaryTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Entitled:' : 'প্রাপ্তব্য:'}</label>
                     <input 
                       id="ordinaryTotal"
                       type="text" 
@@ -676,7 +680,7 @@ export default function LeaveForm({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="ordinaryUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">ভোগকৃত:</label>
+                    <label htmlFor="ordinaryUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Used:' : 'ভোগকৃত:'}</label>
                     <input 
                       id="ordinaryUsed"
                       type="text" 
@@ -690,10 +694,10 @@ export default function LeaveForm({
 
               {/* Row 3 Special leaves config */}
               <div className="p-3 bg-purple-50/20 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/50 rounded-xl space-y-2">
-                <p className="font-extrabold text-purple-900 dark:text-purple-400">বিশেষ ছুটি ব্যালেন্স:</p>
+                <p className="font-extrabold text-purple-900 dark:text-purple-400">{isEn ? 'Special Leave Balance:' : 'বিশেষ ছুটি ব্যালেন্স:'}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
-                    <label htmlFor="specialTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">প্রাপ্তব্য:</label>
+                    <label htmlFor="specialTotal" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Entitled:' : 'প্রাপ্তব্য:'}</label>
                     <input 
                       id="specialTotal"
                       type="text" 
@@ -703,7 +707,7 @@ export default function LeaveForm({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="specialUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">ভোগকৃত:</label>
+                    <label htmlFor="specialUsed" className="text-xs text-slate-500 dark:text-slate-300 font-bold">{isEn ? 'Used:' : 'ভোগকৃত:'}</label>
                     <input 
                       id="specialUsed"
                       type="text" 
@@ -738,7 +742,7 @@ export default function LeaveForm({
                     : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/10 hover:shadow-indigo-500/20 cursor-pointer'
               }`}
             >
-              {editingLeaveId ? 'আর্কাইভ আপডেট করুন (Update)' : 'আর্কাইভে সংরক্ষণ করুন (Save)'}
+              {editingLeaveId ? (isEn ? 'Update Archive' : 'আর্কাইভ আপডেট করুন (Update)') : (isEn ? 'Save to Archive' : 'আর্কাইভে সংরক্ষণ করুন (Save)')}
             </button>
           </div>
         </div>
@@ -750,21 +754,21 @@ export default function LeaveForm({
               <div className="flex justify-between items-center mb-2.5 border-b border-indigo-100/50 dark:border-indigo-950/50 pb-2">
                 <h4 className="font-extrabold text-indigo-950 dark:text-indigo-400 text-xs flex items-center gap-1.5">
                   <FileText size={14} className="text-indigo-600" />
-                  লাস্ট বা লেটেস্ট এপ্লিকেশন (সর্বশেষ আবেদন)
+                  {isEn ? 'Latest Leave Application' : 'লাস্ট বা লেটেস্ট এপ্লিকেশন (সর্বশেষ আবেদন)'}
                 </h4>
                 <span className="text-xs bg-indigo-100 dark:bg-indigo-950 text-indigo-850 dark:text-indigo-300 px-2 py-0.5 rounded-full font-bold">
                   {toDisplayDateStr(latestLeave.applicationDate)}
                 </span>
               </div>
               <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 space-y-1.5 mb-3 bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                <p>ছুটির ধরণ: <span className="font-bold text-slate-900 dark:text-slate-100">
-                  {getLeaveTypeShortLabel(latestLeave.leaveType)}
+                <p>{isEn ? 'Leave Type:' : 'ছুটির ধরণ:'} <span className="font-bold text-slate-900 dark:text-slate-100">
+                  {getLeaveTypeShortLabel(latestLeave.leaveType, lang)}
                 </span></p>
-                <p>সময়কাল: <span className="font-bold text-slate-900 dark:text-slate-100">{toDisplayDateStr(latestLeave.startDate)} হতে {toDisplayDateStr(latestLeave.endDate)}</span></p>
-                <p>ভোগকৃত ছুটি দিন: <span className="font-bold text-slate-900 dark:text-slate-100">{toBanglaDigits(
+                <p>{isEn ? 'Duration:' : 'সময়কাল:'} <span className="font-bold text-slate-900 dark:text-slate-100">{toDisplayDateStr(latestLeave.startDate)} হতে {toDisplayDateStr(latestLeave.endDate)}</span></p>
+                <p>{isEn ? 'Leave Days:' : 'ভোগকৃত ছুটি দিন:'} <span className="font-bold text-slate-900 dark:text-slate-100">{formatNumber(
                   latestLeave.startDate === latestLeave.endDate ? 1 : 
                   Math.round((new Date(latestLeave.endDate).getTime() - new Date(latestLeave.startDate).getTime()) / (1000 * 60 * 60 * 24)) + 1
-                )} দিন</span></p>
+                )} {isEn ? 'day(s)' : 'দিন'}</span></p>
               </div>
               <div className="flex gap-2">
                 <button
@@ -772,20 +776,20 @@ export default function LeaveForm({
                   onClick={() => onLoadLeavePreview(latestLeave)}
                   className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all text-center cursor-pointer shadow-sm shadow-indigo-500/10 hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  আর্কাইভ থেকে প্রিভিউ দেখুন
+                  {isEn ? 'Preview from Archive' : 'আর্কাইভ থেকে প্রিভিউ দেখুন'}
                 </button>
                 <button
                   type="button"
                   onClick={() => onEditLeave(latestLeave)}
                   className="py-2 px-4 bg-white dark:bg-slate-900 hover:bg-slate-50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold transition-all text-center cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  এডিট করুন
+                  {isEn ? 'Edit' : 'এডিট করুন'}
                 </button>
               </div>
             </div>
           ) : (
             <div className="glass-card p-6 text-center rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50">
-              <p className="text-xs text-slate-500 font-bold">কোনো পূর্ববর্তী আবেদন পাওয়া যায়নি।</p>
+              <p className="text-xs text-slate-500 font-bold">{isEn ? 'No previous application found.' : 'কোনো পূর্ববর্তী আবেদন পাওয়া যায়নি।'}</p>
             </div>
           )}
 

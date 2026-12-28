@@ -1,9 +1,10 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import React, { useState, useEffect } from 'react';
 import { useProfile } from '@/context/ProfileContext';
 import { TableSkeleton, CardSkeleton } from '@/components/ui/Skeleton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
+import { getBanglaNumberWords } from '@/lib/bengali-converter';
 
 import { useBillingData } from './hooks/useBillingData';
 import { useBillGeneration } from './hooks/useBillGeneration';
@@ -22,6 +23,8 @@ import PrintableLedgerLayout from './components/PrintableLedgerLayout';
 
 export default function BillingPage() {
   const { currentUser } = useProfile();
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [activeTab, setActiveTab] = useState<'ledger' | 'orders' | 'reports'>('ledger');
   const [viewingOrder, setViewingOrder] = useState<OfficeOrder | null>(null);
   const [viewingOrders, setViewingOrders] = useState<OfficeOrder[] | null>(null);
@@ -101,7 +104,7 @@ export default function BillingPage() {
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
               }`}
             >
-              বিলিং খতিয়ান (Billing Ledger)
+              {isEn ? 'Billing Ledger' : 'বিলিং খতিয়ান (Billing Ledger)'}
             </button>
             <button
               onClick={() => setActiveTab('orders')}
@@ -111,13 +114,13 @@ export default function BillingPage() {
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
               }`}
             >
-              অপেক্ষমান বিল জেনারেট করুন
+              {isEn ? 'Generate Pending Bills' : 'অপেক্ষমান বিল জেনারেট করুন'}
               <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                 activeTab === 'orders'
                   ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                   : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
               }`}>
-                {toBanglaDigits(billing.pendingBillingOfficeOrders.length)}
+                {formatNumber(billing.pendingBillingOfficeOrders.length)}
               </span>
             </button>
 
@@ -129,7 +132,7 @@ export default function BillingPage() {
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
               }`}
             >
-              রিপোর্ট ও বিশ্লেষণ (Reports)
+              {isEn ? 'Reports & Analytics' : 'রিপোর্ট ও বিশ্লেষণ (Reports)'}
             </button>
           </div>
 
@@ -255,14 +258,14 @@ export default function BillingPage() {
       {/* Confirm Delete Order/Bill Dialog */}
       <ConfirmDialog
         isOpen={!!billing.orderToDelete}
-        title={billing.orderToDelete?.isBill ? 'বিল মেমো মুছে ফেলার নিশ্চিতকরণ' : 'অফিস আদেশ মুছে ফেলার নিশ্চিতকরণ'}
+        title={billing.orderToDelete?.isBill ? (isEn ? 'Confirm Delete Bill Memo' : 'বিল মেমো মুছে ফেলার নিশ্চিতকরণ') : (isEn ? 'Confirm Delete Office Order' : 'অফিস আদেশ মুছে ফেলার নিশ্চিতকরণ')}
         description={
           billing.orderToDelete?.isBill
             ? `আপনি কি নিশ্চিত যে এই বিল স্মারক বিবরণীটি (${billing.orderToDelete?.orderRef}) আর্কাইভ থেকে মুছে ফেলতে চান? এটি ডিলিট করলে বিলের রেকর্ডটি রিসাইকেল বিনে স্থানান্তরিত হবে।`
             : `আপনি কি নিশ্চিত যে এই অফিস আদেশ স্মারক বিবরণীটি (${billing.orderToDelete?.orderRef}) আর্কাইভ থেকে মুছে ফেলতে চান? এটি ডিলিট করলে এটি রিসাইকেল বিনে স্থানান্তরিত হবে।`
         }
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={billing.confirmDeleteOrder}
         onCancel={() => billing.setOrderToDelete(null)}

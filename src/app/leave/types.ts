@@ -5,7 +5,9 @@ export type { LeaveCategory, LeaveTypeValue };
 export interface Employee {
   id: number;
   name: string;
+  nameEn?: string | null;
   designation: string;
+  designationEn?: string | null;
   bankId: string | null;
   fileNo: string | null;
   mobile: string | null;

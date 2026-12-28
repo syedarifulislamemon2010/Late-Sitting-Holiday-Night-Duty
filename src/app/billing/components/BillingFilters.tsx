@@ -1,3 +1,6 @@
+'use client';
+
+import { useLanguage } from '@/context/LanguageContext';
 import React, { useState, useRef, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toBanglaDigits, getBanglaMonthYearLabel } from '@/lib/bengali-converter';
@@ -25,6 +28,8 @@ export default function BillingFilters({
   selectedMonth,
   setSelectedMonth
 }: BillingFiltersProps) {
+  const { lang, formatMonthYear } = useLanguage();
+  const isEn = lang === 'en';
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
   const [currentPickerYear, setCurrentPickerYear] = useState(() => new Date().getFullYear());
   const monthPickerRef = useRef<HTMLDivElement>(null);
@@ -42,8 +47,8 @@ export default function BillingFilters({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
       <div>
-        <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base font-sans">বিলিং ও স্মারক ফিল্টার</h3>
-        <p className="text-xs text-slate-400 mt-0.5 font-sans">মাসিক ভিউ ফিল্টার এবং আপ্যায়ন ভাতার হিসাব বিবরণী।</p>
+        <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base font-sans">{isEn ? 'Billing & Reference Filters' : 'বিলিং ও স্মারক ফিল্টার'}</h3>
+        <p className="text-xs text-slate-400 mt-0.5 font-sans">{isEn ? 'Monthly view filters and allowance calculation summary.' : 'মাসিক ভিউ ফিল্টার এবং আপ্যায়ন ভাতার হিসাব বিবরণী।'}</p>
       </div>
       
       <div className="flex flex-wrap gap-2">
@@ -54,7 +59,7 @@ export default function BillingFilters({
           className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold focus:outline-none cursor-pointer"
         >
           {(currentUser?.role === 'ADMIN' || (currentUser?.cells && currentUser.cells.length > 1)) && (
-            <option value="all">সকল সেল (All Cells)</option>
+            <option value="all">{isEn ? 'All Cells' : 'সকল সেল (All Cells)'}</option>
           )}
           {cells
             .filter(c => currentUser?.role === 'ADMIN' || currentUser?.cells?.some((uc: UserCell) => uc.id === c.id))
@@ -68,10 +73,10 @@ export default function BillingFilters({
           onChange={(e) => handleCategoryChange(e.target.value)}
           className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold focus:outline-none cursor-pointer"
         >
-          <option value="all">সকল ক্যাটাগরি (All Categories)</option>
-          <option value="LATE_SITTING">Late Sitting (লেট সিটিং)</option>
-          <option value="HOLIDAY">Holiday Duty (ছুটির দিনে)</option>
-          <option value="NIGHT_SHIFT">Night Shift (রাত্রিকালীন)</option>
+          <option value="all">{isEn ? 'All Categories' : 'সকল ক্যাটাগরি (All Categories)'}</option>
+          <option value="LATE_SITTING">{isEn ? 'Late Sitting' : 'Late Sitting (লেট সিটিং)'}</option>
+          <option value="HOLIDAY">{isEn ? 'Holiday Duty' : 'Holiday Duty (ছুটির দিনে)'}</option>
+          <option value="NIGHT_SHIFT">{isEn ? 'Night Shift' : 'Night Shift (রাত্রিকালীন)'}</option>
         </select>
 
         {/* Custom Modern Single-Month Picker */}
@@ -82,7 +87,7 @@ export default function BillingFilters({
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none transition-all shadow-sm cursor-pointer"
           >
             <Calendar size={13} className="text-indigo-500 shrink-0" />
-            <span>{selectedMonth === 'all' ? 'সকল মাস' : (selectedMonth ? getBanglaMonthYearLabel(selectedMonth) : 'মাস নির্বাচন করুন')}</span>
+            <span>{selectedMonth === 'all' ? (isEn ? 'All Months' : 'সকল মাস') : (selectedMonth ? (isEn ? (() => { const [yy, mm] = selectedMonth.split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonth : formatMonthYear(mi, parseInt(yy, 10)); })() : getBanglaMonthYearLabel(selectedMonth)) : (isEn ? 'Select Month' : 'মাস নির্বাচন করুন'))}</span>
             <svg
               className={`w-3.5 h-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200 ${isMonthPickerOpen ? 'rotate-180' : ''}`}
               fill="none"

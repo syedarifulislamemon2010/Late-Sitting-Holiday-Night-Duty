@@ -1,11 +1,15 @@
+'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import Link from 'next/link';
 
 export function QuickAccessSection() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const links = [
-    { label: "রোস্টার", href: "/roster" },
-    { label: "বিলিং", href: "/billing" },
-    { label: "কর্মকর্তা", href: "/employees" },
-    { label: "ছুটি", href: "/leave" },
+    { label: isEn ? "Duty Roster" : "রোস্টার", href: "/roster" },
+    { label: isEn ? "Billing" : "বিলিং", href: "/billing" },
+    { label: isEn ? "Employees" : "কর্মকর্তা", href: "/employees" },
+    { label: isEn ? "Leave" : "ছুটি", href: "/leave" },
   ];
 
   return (
@@ -14,7 +18,7 @@ export function QuickAccessSection() {
         className="font-bold text-gray-700 dark:text-slate-300 mb-4 text-base"
         style={{ fontFamily: "'Kalpurush', 'SolaimanLipi', 'Nikosh', sans-serif" }}
       >
-        দ্রুত অ্যাক্সেস
+        {isEn ? 'Quick Access' : 'দ্রুত অ্যাক্সেস'}
       </h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {links.map((link) => (

@@ -1,8 +1,8 @@
 'use client';
 
+import { useLanguage } from '@/context/LanguageContext';
 import React from 'react';
 import { Archive, UploadCloud, FileText, CheckCircle, AlertCircle, X, Receipt } from 'lucide-react';
-import { toBanglaDigits } from '@/lib/bengali-converter';
 import { UserSession } from '../types';
 
 interface DocumentsHeaderProps {
@@ -36,6 +36,8 @@ export default function DocumentsHeader({
   error,
   setError,
 }: DocumentsHeaderProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const isAdmin = currentUser?.role === 'ADMIN';
 
   return (
@@ -86,10 +88,10 @@ export default function DocumentsHeader({
         <div>
           <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide flex items-center gap-3">
             <Archive className="text-indigo-600 dark:text-indigo-400" size={28} />
-            নথিপত্র ও অফিস আদেশ সংরক্ষণাগার
+            {isEn ? 'Documents & Office Order Archive' : 'নথিপত্র ও অফিস আদেশ সংরক্ষণাগার'}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            সিস্টেমে প্রস্তুতকৃত অফিস আদেশ, বিল মেমো এবং অন্যান্য প্রয়োজনীয় ডকুমেন্টেশনের কেন্দ্রীয় সংরক্ষণাগার।
+            {isEn ? 'Central archive for system-generated office orders, bill memos, and uploaded documents.' : 'সিস্টেমে প্রস্তুতকৃত অফিস আদেশ, বিল মেমো এবং অন্যান্য প্রয়োজনীয় ডকুমেন্টেশনের কেন্দ্রীয় সংরক্ষণাগার।'}
           </p>
         </div>
 
@@ -105,9 +107,9 @@ export default function DocumentsHeader({
               }`}
             >
               <UploadCloud size={14} />
-              <span>পিডিএফ ড্রাইভ</span>
+              <span>{isEn ? 'PDF Drive' : 'পিডিএফ ড্রাইভ'}</span>
               <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {toBanglaDigits(filesCount)}
+                {formatNumber(filesCount)}
               </span>
             </button>
           )}
@@ -121,9 +123,9 @@ export default function DocumentsHeader({
             }`}
           >
             <FileText size={14} />
-            <span>অন্যান্য নথিপত্র</span>
+            <span>{isEn ? 'Other Documents' : 'অন্যান্য নথিপত্র'}</span>
             <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              {toBanglaDigits(manualDocsCount)}
+              {formatNumber(manualDocsCount)}
             </span>
           </button>
 
@@ -136,9 +138,9 @@ export default function DocumentsHeader({
             }`}
           >
             <FileText size={14} />
-            <span>অফিস আদেশ খতিয়ান</span>
+            <span>{isEn ? 'Office Orders' : 'অফিস আদেশ খতিয়ান'}</span>
             <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              {toBanglaDigits(officeOrdersCount)}
+              {formatNumber(officeOrdersCount)}
             </span>
           </button>
 
@@ -151,9 +153,9 @@ export default function DocumentsHeader({
             }`}
           >
             <Receipt size={14} />
-            <span>বিল মেমো খতিয়ান</span>
+            <span>{isEn ? 'Bill Memos' : 'বিল মেমো খতিয়ান'}</span>
             <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              {toBanglaDigits(billsCount)}
+              {formatNumber(billsCount)}
             </span>
           </button>
         </div>

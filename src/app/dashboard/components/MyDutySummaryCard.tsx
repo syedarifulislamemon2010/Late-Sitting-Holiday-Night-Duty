@@ -17,18 +17,6 @@ import {
 
 import { useLanguage } from '@/context/LanguageContext';
 
-
-function getBanglaMonthLabel(yearMonth: string): string {
-  if (!yearMonth) return '';
-  const [year, month] = yearMonth.split('-');
-  const monthNames = [
-    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
-  ];
-  const mIndex = parseInt(month, 10) - 1;
-  return `${monthNames[mIndex]} ${toBanglaDigits(year)}`;
-}
-
 interface Duty {
   id: number;
   type: string;
@@ -55,7 +43,8 @@ interface Employee {
 }
 
 export default function MyDutySummaryCard() {
-  useLanguage();
+  const { lang, formatNumber, formatMonthYear } = useLanguage();
+  const isEn = lang === 'en';
 
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [duties, setDuties] = useState<Duty[]>([]);
@@ -264,9 +253,9 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-indigo-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">চলতি মাসের ডিউটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Current Month Duties' : 'চলতি মাসের ডিউটি'}</p>
               <p className="app-metric-hero text-indigo-600 dark:text-indigo-400 mt-1">
-                {toBanglaDigits(currentMonthCount)} টি
+                {formatNumber(currentMonthCount)} {isEn ? 'duties' : 'টি'}
               </p>
             </div>
             <span className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -276,13 +265,13 @@ export default function MyDutySummaryCard() {
           
           <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs font-semibold">
             <span className="px-2 py-0.5 bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-400 rounded-md border border-indigo-100/40 dark:border-indigo-900/30">
-              লেট সিটিং: {toBanglaDigits(staticLateSittingCount)}
+              {isEn ? 'Late Sitting:' : 'লেট সিটিং:'} {formatNumber(staticLateSittingCount)}
             </span>
             <span className="px-2 py-0.5 bg-sky-50/50 dark:bg-sky-950/20 text-sky-700 dark:text-sky-400 rounded-md border border-sky-100/40 dark:border-sky-900/30">
-              ছুটি: {toBanglaDigits(staticHolidayCount)}
+              {isEn ? 'Holiday:' : 'ছুটি:'} {formatNumber(staticHolidayCount)}
             </span>
             <span className="px-2 py-0.5 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 rounded-md border border-emerald-100/40 dark:border-indigo-900/30">
-              নাইট: {toBanglaDigits(staticNightShiftCount)}
+              {isEn ? 'Night:' : 'নাইট:'} {formatNumber(staticNightShiftCount)}
             </span>
           </div>
         </div>
@@ -291,9 +280,9 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-amber-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অমীমাংসিত (অ-বিল্ড) ডিউটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Pending (Unbilled) Duties' : 'অমীমাংসিত (অ-বিল্ড) ডিউটি'}</p>
               <p className="app-metric-hero text-amber-600 dark:text-amber-400 mt-1">
-                {toBanglaDigits(pendingCount)} টি
+                {formatNumber(pendingCount)} {isEn ? 'duties' : 'টি'}
               </p>
             </div>
             <span className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
@@ -304,10 +293,10 @@ export default function MyDutySummaryCard() {
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1">
               <Banknote size={13} className="text-emerald-500" />
-              <span>প্রাক্কলিত ভাতা:</span>
+              <span>{isEn ? 'Estimated Allowance:' : 'প্রাক্কলিত ভাতা:'}</span>
             </span>
             <span className="app-amount-text text-slate-800 dark:text-slate-200">
-              ৳{toBanglaDigits(pendingTotalAmount.toLocaleString('bn-BD'))}
+              ৳{formatNumber(pendingTotalAmount.toLocaleString(isEn ? 'en-US' : 'bn-BD'))}
             </span>
           </div>
         </div>
@@ -316,9 +305,9 @@ export default function MyDutySummaryCard() {
         <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 border-t-3 border-t-rose-500 rounded-2xl flex flex-col justify-between space-y-3 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-normal ease-premium">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">অবশিষ্ট নৈমিত্তিক ছুটি</p>
+              <p className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Remaining Casual Leave' : 'অবশিষ্ট নৈমিত্তিক ছুটি'}</p>
               <p className="app-metric-hero text-rose-600 dark:text-rose-455 mt-1">
-                {toBanglaDigits(remainingLeave)} দিন
+                {formatNumber(remainingLeave)} {isEn ? 'days' : 'দিন'}
               </p>
             </div>
             <span className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-455 shrink-0">
@@ -327,7 +316,7 @@ export default function MyDutySummaryCard() {
           </div>
 
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs text-slate-400 dark:text-slate-400 font-semibold leading-normal">
-            * স্টেশন ত্যাগ ও ঘটনোত্তর আবেদন এই ছুটির হিসাবের অন্তর্ভুক্ত।
+            {isEn ? '* Station leave & post-facto applications are included in this balance.' : '* স্টেশন ত্যাগ ও ঘটনোত্তর আবেদন এই ছুটির হিসাবের অন্তর্ভুক্ত।'}
           </div>
         </div>
       </div>
@@ -340,7 +329,7 @@ export default function MyDutySummaryCard() {
           <div className="flex items-center gap-2">
             <Sparkles className="text-indigo-650 dark:text-indigo-400 shrink-0 animate-pulse" size={18} />
             <h3 className="app-card-heading text-slate-850 dark:text-slate-150">
-              ব্যক্তিগত ডিউটি ও ভাতার বিবরণী ({employee.name})
+              {isEn ? `Personal Duty & Allowance Statement (${employee.name})` : `ব্যক্তিগত ডিউটি ও ভাতার বিবরণী (${employee.name})`}
             </h3>
           </div>
 
@@ -356,7 +345,7 @@ export default function MyDutySummaryCard() {
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                 }`}
               >
-                সর্বমোট
+                {isEn ? 'All Total' : 'সর্বমোট'}
               </button>
               <button
                 type="button"
@@ -367,7 +356,7 @@ export default function MyDutySummaryCard() {
                     : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                 }`}
               >
-                মাস ভিত্তিক
+                {isEn ? 'By Month' : 'মাস ভিত্তিক'}
               </button>
               {latestBillDate && (
                 <button
@@ -380,7 +369,7 @@ export default function MyDutySummaryCard() {
                   }`}
                   title={`লেটেস্ট বিলের তারিখ: ${latestBillDate}`}
                 >
-                  লেটেস্ট বিল
+                  {isEn ? 'Latest Bill' : 'লেটেস্ট বিল'}
                 </button>
               )}
             </div>
@@ -395,10 +384,10 @@ export default function MyDutySummaryCard() {
                 >
                   <span>
                     {selectedMonths.length === 0
-                      ? 'কোনো মাস নয়'
+                      ? (isEn ? 'No Month' : 'কোনো মাস নয়')
                       : selectedMonths.length === 1
-                      ? getBanglaMonthLabel(selectedMonths[0])
-                      : `${toBanglaDigits(selectedMonths.length)}টি মাস নির্বাচিত`}
+                      ? (() => { const [yy, mm] = String(selectedMonths[0]).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonths[0] : formatMonthYear(mi, parseInt(yy, 10)); })()
+                      : (isEn ? `${selectedMonths.length} month(s) selected` : `${toBanglaDigits(selectedMonths.length)}টি মাস নির্বাচিত`)}
                   </span>
                   <span className="text-xs text-slate-400">▼</span>
                 </button>
@@ -411,7 +400,7 @@ export default function MyDutySummaryCard() {
                     />
                     <div className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-20 p-2.5 flex flex-col gap-1 max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-150">
                       <div className="flex items-center justify-between px-2 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-400">
-                        <span>মাস নির্বাচন করুন</span>
+                        <span>{isEn ? 'Select Months' : 'মাস নির্বাচন করুন'}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -423,7 +412,7 @@ export default function MyDutySummaryCard() {
                           }}
                           className="text-indigo-650 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer"
                         >
-                          {selectedMonths.length === availableMonths.length ? 'সব মুছুন' : 'সব সিলেক্ট'}
+                          {selectedMonths.length === availableMonths.length ? (isEn ? 'Clear All' : 'সব মুছুন') : (isEn ? 'Select All' : 'সব সিলেক্ট')}
                         </button>
                       </div>
                       
@@ -446,7 +435,7 @@ export default function MyDutySummaryCard() {
                               }}
                               className="rounded border-slate-300 text-indigo-655 focus:ring-indigo-500 h-3.5 w-3.5 cursor-pointer accent-indigo-655"
                             />
-                            <span>{getBanglaMonthLabel(m)}</span>
+                            <span>{(() => { const [yy, mm] = String(m).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? m : formatMonthYear(mi, parseInt(yy, 10)); })()}</span>
                           </label>
                         );
                       })}
@@ -460,7 +449,7 @@ export default function MyDutySummaryCard() {
               href="/my-portal" 
               className="text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-bold flex items-center gap-0.5 group transition-colors pl-2"
             >
-              আমার পোর্টাল
+              {isEn ? 'My Portal' : 'আমার পোর্টাল'}
               <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
@@ -484,16 +473,16 @@ export default function MyDutySummaryCard() {
                 <Clock size={16} />
               </span>
               <div>
-                <p className="app-card-heading text-slate-850 dark:text-slate-150">লেট সিটিং বিল (Snacks + Travel)</p>
-                <p className="app-body-subtext mt-0.5">নাস্তা ৳১০০ + যাতায়াত ৳২০০ (৳৩০০/দিন)</p>
+                <p className="app-card-heading text-slate-850 dark:text-slate-150">{isEn ? 'Late Sitting Bill (Snacks + Travel)' : 'লেট সিটিং বিল (Snacks + Travel)'}</p>
+                <p className="app-body-subtext mt-0.5">{isEn ? 'Snacks ৳100 + Conveyance ৳200 (৳300/day)' : 'নাস্তা ৳১০০ + যাতায়াত ৳২০০ (৳৩০০/দিন)'}</p>
               </div>
             </div>
             <div className="text-right flex items-center gap-6 sm:gap-8">
               <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-350 font-bold text-xs font-sans tabular-nums border border-indigo-100/50 dark:border-indigo-900/30">
-                {toBanglaDigits(lateSittingCount)} দিন
+                {formatNumber(lateSittingCount)} {isEn ? 'days' : 'দিন'}
               </span>
               <span className="app-amount-text text-slate-900 dark:text-slate-100 text-sm sm:text-base font-black w-24 text-right">
-                ৳{toBanglaDigits(lateSittingAmount.toLocaleString('en-US'))}/-
+                ৳{formatNumber(lateSittingAmount.toLocaleString('en-US'))}/-
               </span>
             </div>
           </div>
@@ -505,16 +494,16 @@ export default function MyDutySummaryCard() {
                 <Award size={16} />
               </span>
               <div>
-                <p className="app-card-heading text-slate-850 dark:text-slate-150">হলিডে ডিউটি বিল (Lunch + Travel)</p>
-                <p className="app-body-subtext mt-0.5">দুপুরের খাবার ৳২৫০ + যাতায়াত ৳২৫০ (৳৫০০/দিন)</p>
+                <p className="app-card-heading text-slate-850 dark:text-slate-150">{isEn ? 'Holiday Duty Bill (Lunch + Travel)' : 'হলিডে ডিউটি বিল (Lunch + Travel)'}</p>
+                <p className="app-body-subtext mt-0.5">{isEn ? 'Lunch ৳250 + Conveyance ৳250 (৳500/day)' : 'দুপুরের খাবার ৳২৫০ + যাতায়াত ৳২৫০ (৳৫০০/দিন)'}</p>
               </div>
             </div>
             <div className="text-right flex items-center gap-6 sm:gap-8">
               <span className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-350 font-bold text-xs font-sans tabular-nums border border-sky-100/50 dark:border-sky-900/30">
-                {toBanglaDigits(holidayCount)} দিন
+                {formatNumber(holidayCount)} {isEn ? 'days' : 'দিন'}
               </span>
               <span className="app-amount-text text-slate-900 dark:text-slate-100 text-sm sm:text-base font-black w-24 text-right">
-                ৳{toBanglaDigits(holidayAmount.toLocaleString('en-US'))}/-
+                ৳{formatNumber(holidayAmount.toLocaleString('en-US'))}/-
               </span>
             </div>
           </div>
@@ -526,16 +515,16 @@ export default function MyDutySummaryCard() {
                 <ShieldCheck size={16} />
               </span>
               <div>
-                <p className="app-card-heading text-slate-850 dark:text-slate-150">নাইট শিফট বিল (Dinner + Travel)</p>
-                <p className="app-body-subtext mt-0.5">রাতের খাবার ৳৬০০ + যাতায়াত ৳৪০০ (৳১০০০/দিন)</p>
+                <p className="app-card-heading text-slate-850 dark:text-slate-150">{isEn ? 'Night Shift Bill (Dinner + Travel)' : 'নাইট শিফট বিল (Dinner + Travel)'}</p>
+                <p className="app-body-subtext mt-0.5">{isEn ? 'Dinner ৳600 + Conveyance ৳400 (৳1,000/day)' : 'রাতের খাবার ৳৬০০ + যাতায়াত ৳৪০০ (৳১০০০/দিন)'}</p>
               </div>
             </div>
             <div className="text-right flex items-center gap-6 sm:gap-8">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-350 font-bold text-xs font-sans tabular-nums border border-emerald-100/50 dark:border-emerald-900/30">
-                {toBanglaDigits(nightShiftCount)} দিন
+                {formatNumber(nightShiftCount)} {isEn ? 'days' : 'দিন'}
               </span>
               <span className="app-amount-text text-slate-900 dark:text-slate-100 text-sm sm:text-base font-black w-24 text-right">
-                ৳{toBanglaDigits(nightShiftAmount.toLocaleString('en-US'))}/-
+                ৳{formatNumber(nightShiftAmount.toLocaleString('en-US'))}/-
               </span>
             </div>
           </div>
@@ -545,22 +534,22 @@ export default function MyDutySummaryCard() {
         {/* Grand Total Row */}
         <div className="border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs sm:text-[13px] font-bold text-slate-600 dark:text-slate-300">
-            {filterType === 'all' && 'অর্জিত সর্বমোট ব্যক্তিগত ডিউটি ও প্রদেয় ভাতা:'}
+            {filterType === 'all' && (isEn ? 'Total Earned Personal Duties & Allowance:' : 'অর্জিত সর্বমোট ব্যক্তিগত ডিউটি ও প্রদেয় ভাতা:')}
             {filterType === 'month' && (
               selectedMonths.length === 0
                 ? 'কোনো মাস নির্বাচন করা হয়নি:'
                 : selectedMonths.length === 1
-                ? `${getBanglaMonthLabel(selectedMonths[0])} মাসের ডিউটি ও প্রদেয় ভাতা:`
+                ? `${(() => { const [yy, mm] = String(selectedMonths[0]).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonths[0] : formatMonthYear(mi, parseInt(yy, 10)); })()} মাসের ডিউটি ও প্রদেয় ভাতা:`
                 : `${toBanglaDigits(selectedMonths.length)}টি মাসের অর্জিত ডিউটি ও প্রদেয় ভাতা:`
             )}
-            {filterType === 'latest_bill' && 'লেটেস্ট অফিস আদেশের আওতাধীন প্রদেয় ভাতা:'}
+            {filterType === 'latest_bill' && (isEn ? 'Payable Allowance under Latest Office Order:' : 'লেটেস্ট অফিস আদেশের আওতাধীন প্রদেয় ভাতা:')}
           </div>
           <div className="text-right flex items-center justify-end gap-5 text-xs font-sans">
             <span className="px-3.5 py-1 rounded-xl bg-indigo-650 text-white font-black text-xs tabular-nums shadow-xs">
-              {toBanglaDigits(filteredCount)} দিন
+              {formatNumber(filteredCount)} {isEn ? 'days' : 'দিন'}
             </span>
             <span className="app-amount-text text-indigo-650 dark:text-indigo-400 text-base sm:text-lg font-black">
-              ৳{toBanglaDigits(totalAmountSum.toLocaleString('en-US'))}/- টাকা
+              {isEn ? `BDT ${totalAmountSum.toLocaleString('en-US')}/-` : `৳${toBanglaDigits(totalAmountSum.toLocaleString('en-US'))}/- টাকা`}
             </span>
           </div>
         </div>

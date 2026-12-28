@@ -67,22 +67,23 @@ export function mapLeaveTypeToCategory(
   }
 }
 
-export function getLeaveTypeShortLabel(type?: string | null): string {
+export function getLeaveTypeShortLabel(type?: string | null, lang: 'bn' | 'en' = 'bn'): string {
+  const isEn = lang === 'en';
   switch (type) {
     case 'CASUAL':
-      return 'নৈমিত্তিক ছুটি';
+      return isEn ? 'Casual Leave (C/L)' : 'নৈমিত্তিক ছুটি';
     case 'POST_FACTO':
-      return 'ঘটনাত্তোর নৈমিত্তিক ছুটি';
+      return isEn ? 'Post-facto C/L' : 'ঘটনাত্তোর নৈমিত্তিক ছুটি';
     case 'STATION_LEAVE':
-      return 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি';
+      return isEn ? 'Station Leave (C/L)' : 'কর্মস্থল ত্যাগের অনুমতিসহ নৈমিত্তিক ছুটি';
     case 'ORDINARY':
-      return 'সাধারণ ছুটি';
+      return isEn ? 'Ordinary Leave (O/L)' : 'সাধারণ ছুটি';
     case 'ORDINARY_POST_FACTO':
-      return 'ঘটনাত্তোর সাধারণ ছুটি';
+      return isEn ? 'Post-facto O/L' : 'ঘটনাত্তোর সাধারণ ছুটি';
     case 'ORDINARY_STATION_LEAVE':
-      return 'কর্মস্থল ত্যাগের অনুমতিসহ সাধারণ ছুটি';
+      return isEn ? 'Station Leave (O/L)' : 'কর্মস্থল ত্যাগের অনুমতিসহ সাধারণ ছুটি';
     default:
-      return type || 'নৈমিত্তিক ছুটি';
+      return type || (isEn ? 'Casual Leave' : 'নৈমিত্তিক ছুটি');
   }
 }
 

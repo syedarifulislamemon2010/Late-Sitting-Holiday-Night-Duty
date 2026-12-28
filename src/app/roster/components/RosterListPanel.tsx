@@ -25,6 +25,7 @@ import {
 } from '../types';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface RosterListPanelProps {
   currentUser: User | null;
@@ -76,6 +77,8 @@ export default function RosterListPanel({
   handleDeleteOfficeOrder
 }: RosterListPanelProps) {
   const router = useRouter();
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [activeRosterTab, setActiveRosterTab] = useState<'pending' | 'archived'>('pending');
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
   const [currentPickerYear, setCurrentPickerYear] = useState(() => new Date().getFullYear());
@@ -154,22 +157,23 @@ export default function RosterListPanel({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800">
-              <th className="p-2.5 text-xs uppercase font-bold tracking-wider text-center w-10">ক্রমিক</th>
-              <th className="p-2.5 text-xs uppercase font-bold tracking-wider max-w-[160px]">স্মারক সূত্র নং</th>
-              <th className="p-2.5 text-xs uppercase font-bold tracking-wider">তারিখ</th>
-              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>ক্যাটাগরি</th>
-              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-center font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট ডিউটি</th>
-              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>মোট বিল</th>
-              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>অ্যাকশন</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider text-center w-10">{isEn ? 'SL' : 'ক্রমিক'}</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider max-w-[160px]">{isEn ? 'Memo Ref No.' : 'স্মারক সূত্র নং'}</th>
+              <th className="p-2.5 text-xs uppercase font-bold tracking-wider">{isEn ? 'Date' : 'তারিখ'}</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Category' : 'ক্যাটাগরি'}</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-center font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Total Duties' : 'মোট ডিউটি'}</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right font-bold ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Total Bill' : 'মোট বিল'}</th>
+              <th className={`p-2.5 text-xs uppercase font-bold tracking-wider text-right ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Action' : 'অ্যাকশন'}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-slate-950/20 font-medium">
             {ordersList.map((order, index) => {
-              let catName = 'লেট সিটিং';
-              if (order.category === 'HOLIDAY') catName = 'ছুটির দিনে';
-              if (order.category === 'NIGHT_SHIFT') catName = 'রাত্রিকালীন';
+              let catName = isEn ? 'Late Sitting' : 'লেট সিটিং';
+              if (order.category === 'HOLIDAY') catName = isEn ? 'Holiday Duty' : 'ছুটির দিনে';
+              if (order.category === 'NIGHT_SHIFT') catName = isEn ? 'Night Shift' : 'রাত্রিকালীন';
               
-              const bnDate = order.orderDate ? toBanglaDigits(order.orderDate.split('-').reverse().join('-')) : '';
+              const rawDate = order.orderDate ? order.orderDate.split('-').reverse().join('-') : '';
+              const bnDate = order.orderDate ? (isEn ? rawDate : toBanglaDigits(rawDate)) : '';
               const recordCount = (order.duties || []).reduce((sum: number, g: OrderDuty) => sum + (g.dates ? g.dates.length : 0), 0);
               const ratePerDay = order.category === 'HOLIDAY' ? 500 : order.category === 'NIGHT_SHIFT' ? 1000 : 300;
               const totalAmount = recordCount * ratePerDay;
@@ -192,7 +196,7 @@ export default function RosterListPanel({
               return (
                 <tr key={order.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors font-medium">
                   <td className="p-2.5 text-center text-slate-500 font-sans font-semibold text-xs w-10">
-                    {toBanglaDigits(index + 1)}
+                    {formatNumber(index + 1)}
                   </td>
                   <td className="p-2.5 font-mono font-bold text-slate-700 dark:text-slate-300 text-xs max-w-[150px] sm:max-w-[180px] truncate select-all" title={order.orderRef}>
                     {order.orderRef}
@@ -212,10 +216,10 @@ export default function RosterListPanel({
                     </span>
                   </td>
                   <td className={`p-2.5 text-center text-slate-600 dark:text-slate-400 font-sans font-bold text-xs whitespace-nowrap ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
-                    {toBanglaDigits(recordCount)} টি
+                    {isEn ? `${formatNumber(recordCount)}` : `${toBanglaDigits(recordCount)} টি`}
                   </td>
                   <td className={`p-2.5 text-right text-indigo-600 dark:text-indigo-400 font-sans font-bold text-xs whitespace-nowrap ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
-                    ৳{toBanglaDigits(totalAmount.toLocaleString('en-US'))}
+                    ৳{formatNumber(totalAmount)}
                   </td>
                   <td className={`p-2.5 text-right whitespace-nowrap ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
                     <div className="inline-flex items-center gap-1.5 justify-end">
@@ -223,10 +227,10 @@ export default function RosterListPanel({
                       <button
                         onClick={() => handlePreviewOfficeOrder(order)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 text-indigo-650 dark:text-indigo-300 rounded-lg text-xs font-bold transition-all cursor-pointer font-sans"
-                        title="অফিস আদেশ দেখুন ও প্রিন্ট করুন"
+                        title={isEn ? 'View & Print Office Order' : 'অফিস আদেশ দেখুন ও প্রিন্ট করুন'}
                       >
                         <Eye size={12} />
-                        <span>ভিউ</span>
+                        <span>{isEn ? 'View' : 'ভিউ'}</span>
                       </button>
 
                       {/* Dropdown Action Menu (⋮) */}
@@ -261,7 +265,7 @@ export default function RosterListPanel({
                                 className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-955/30 rounded-lg transition-colors cursor-pointer"
                               >
                                 <Receipt size={13} />
-                                <span>বিল সম্পাদন</span>
+                                <span>{isEn ? 'Edit Bill' : 'বিল সম্পাদন'}</span>
                               </button>
                             ) : (
                               <button
@@ -272,7 +276,7 @@ export default function RosterListPanel({
                                 className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 rounded-lg transition-colors cursor-pointer"
                               >
                                 <Receipt size={13} />
-                                <span>বিল প্রস্তুত করুন</span>
+                                <span>{isEn ? 'Prepare Bill' : 'বিল প্রস্তুত করুন'}</span>
                               </button>
                             )}
 
@@ -285,7 +289,7 @@ export default function RosterListPanel({
                               className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
                             >
                               <FileSignature size={13} />
-                              <span>রোস্টার সম্পাদন</span>
+                              <span>{isEn ? 'Edit Roster' : 'রোস্টার সম্পাদন'}</span>
                             </button>
 
                             {/* Delete Order */}
@@ -298,7 +302,7 @@ export default function RosterListPanel({
                               className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer"
                             >
                               <Trash2 size={13} />
-                              <span>মুছে ফেলুন</span>
+                              <span>{isEn ? 'Delete' : 'মুছে ফেলুন'}</span>
                             </button>
                           </div>
                         )}
@@ -349,7 +353,7 @@ export default function RosterListPanel({
           <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl flex items-center justify-between no-print animate-in fade-in duration-200">
             <span className="text-xs font-bold text-rose-800 dark:text-rose-200 flex items-center gap-2">
               <Trash2 size={15} />
-              {toBanglaDigits(selectedDutyIds.length)} টি ডিউটি রেকর্ড নির্বাচিত করা হয়েছে
+              {isEn ? `${formatNumber(selectedDutyIds.length)} duty records selected` : `${toBanglaDigits(selectedDutyIds.length)} টি ডিউটি রেকর্ড নির্বাচিত করা হয়েছে`}
             </span>
             <button
               type="button"
@@ -357,7 +361,7 @@ export default function RosterListPanel({
               className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 size={13} />
-              নির্বাচিত টেস্ট ডাটা মুছে ফেলুন (Bulk Delete)
+              {isEn ? 'Bulk Delete Selected' : 'নির্বাচিত টেস্ট ডাটা মুছে ফেলুন (Bulk Delete)'}
             </button>
           </div>
         )}
@@ -370,21 +374,21 @@ export default function RosterListPanel({
                   <input
                     id="selectAllRosterCheckbox"
                     name="selectAllRosterCheckbox"
-                    aria-label="সব রোস্টার সিলেক্ট করুন"
+                    aria-label={isEn ? 'Select all rosters' : 'সব রোস্টার সিলেক্ট করুন'}
                     type="checkbox"
                     checked={isAllSelected}
                     onChange={toggleSelectAll}
                     className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-                    title="সব সিলেক্ট করুন"
+                    title={isEn ? 'Select all' : 'সব সিলেক্ট করুন'}
                   />
                 </th>
-                <th className="px-5 py-3">তারিখ</th>
-                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>সেল</th>
-                <th className="px-5 py-3">কর্মকর্তা</th>
-                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>পদবী</th>
-                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>ডিউটির ক্যাটাগরি</th>
-                <th className="px-5 py-3">মোট বিল</th>
-                <th className={`px-5 py-3 no-print ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>অ্যাকশন</th>
+                <th className="px-5 py-3">{isEn ? 'Date' : 'তারিখ'}</th>
+                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Cell' : 'সেল'}</th>
+                <th className="px-5 py-3">{isEn ? 'Officer' : 'কর্মকর্তা'}</th>
+                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Designation' : 'পদবী'}</th>
+                <th className={`px-5 py-3 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Duty Category' : 'ডিউটির ক্যাটাগরি'}</th>
+                <th className="px-5 py-3">{isEn ? 'Total Bill' : 'মোট বিল'}</th>
+                <th className={`px-5 py-3 no-print ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>{isEn ? 'Action' : 'অ্যাকশন'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
@@ -441,20 +445,20 @@ export default function RosterListPanel({
                       )}
                     </td>
                     <td className="px-5 py-3.5 font-bold text-indigo-600 dark:text-indigo-400 font-sans">
-                      ৳{group.totalBill.toLocaleString('bn-BD')}
+                      ৳{formatNumber(group.totalBill)}
                     </td>
                     <td className={`px-5 py-3.5 no-print flex items-center gap-1.5 ${isAssignmentPrimary ? 'hidden xl:hidden' : ''}`}>
                       <button
                         onClick={() => handleStartEdit(group.duties)}
                         className="p-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-955/20 text-slate-400 hover:text-indigo-500 transition-colors"
-                        title="সম্পাদনা (Edit)"
+                        title={isEn ? 'Edit' : 'সম্পাদনা (Edit)'}
                       >
                         <Edit2 size={13} />
                       </button>
                       <button
                         onClick={() => deleteGroupedDuties(group.duties)}
                         className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-955/20 text-slate-400 hover:text-red-500 transition-colors"
-                        title="মুছে ফেলুন"
+                        title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                       >
                         <Trash2 size={13} />
                       </button>
@@ -491,8 +495,8 @@ export default function RosterListPanel({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <div className="flex flex-col">
-          <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">ডিউটি রোস্টার তালিকা</h3>
-          <p className="text-xs text-slate-400 mt-0.5">মাসিক ভিউ ফিল্টার এবং বরাদ্দ তালিকা।</p>
+          <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">{isEn ? 'Duty Roster List' : 'ডিউটি রোস্টার তালিকা'}</h3>
+          <p className="text-xs text-slate-400 mt-0.5">{isEn ? 'Monthly filter view and assignment list.' : 'মাসিক ভিউ ফিল্টার এবং বরাদ্দ তালিকা।'}</p>
         </div>
         {isAssignmentPrimary && (
           <button
@@ -504,7 +508,7 @@ export default function RosterListPanel({
             className="hidden xl:flex items-center gap-1.5 px-3 py-1 bg-blue-50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-semibold transition-all cursor-pointer"
           >
             <ChevronRight size={14} className="animate-pulse" />
-            প্যানেল বড় করুন
+            {isEn ? 'Expand Panel' : 'প্যানেল বড় করুন'}
           </button>
         )}
       </div>
@@ -514,7 +518,7 @@ export default function RosterListPanel({
         {/* Controls Menu */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <p className="text-xs text-slate-400 mt-0.5">মাসিক ভিউ ফিল্টার এবং বরাদ্দ তালিকা।</p>
+            <p className="text-xs text-slate-400 mt-0.5">{isEn ? 'Monthly filter view and assignment list.' : 'মাসিক ভিউ ফিল্টার এবং বরাদ্দ তালিকা।'}</p>
           </div>
         
           <div className="flex flex-wrap gap-2">
@@ -522,13 +526,13 @@ export default function RosterListPanel({
             <select
               id="rosterFilterCellSelect"
               name="rosterFilterCellSelect"
-              aria-label="সেল অনুযায়ী ফিল্টার করুন"
+              aria-label={isEn ? 'Filter by cell' : 'সেল অনুযায়ী ফিল্টার করুন'}
               value={selectedCell}
               onChange={(e) => changeSelectedCell(e.target.value)}
               className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold focus:outline-none"
             >
               {(currentUser?.role === 'ADMIN' || (currentUser?.cells && currentUser.cells.length > 1)) && (
-                <option value="all">সকল সেল (All Cells)</option>
+                <option value="all">{isEn ? 'All Cells' : 'সকল সেল (All Cells)'}</option>
               )}
               {cells
                 .filter(c => currentUser?.role === 'ADMIN' || currentUser?.cells?.some(uc => uc.id === c.id))
@@ -540,27 +544,27 @@ export default function RosterListPanel({
             <select
               id="rosterFilterCategorySelect"
               name="rosterFilterCategorySelect"
-              aria-label="ক্যাটাগরি অনুযায়ী ফিল্টার করুন"
+              aria-label={isEn ? 'Filter by category' : 'ক্যাটাগরি অনুযায়ী ফিল্টার করুন'}
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold focus:outline-none"
             >
-              <option value="all">সকল ক্যাটাগরি (All Categories)</option>
-              <option value="LATE_SITTING">Late Sitting (লেট সিটিং)</option>
-              <option value="HOLIDAY">Holiday Duty (ছুটির দিনে)</option>
-              <option value="NIGHT_SHIFT">Night Shift (রাত্রিকালীন)</option>
+              <option value="all">{isEn ? 'All Categories' : 'সকল ক্যাটাগরি (All Categories)'}</option>
+              <option value="LATE_SITTING">{isEn ? 'Late Sitting' : 'Late Sitting (লেট সিটিং)'}</option>
+              <option value="HOLIDAY">{isEn ? 'Holiday Duty' : 'Holiday Duty (ছুটির দিনে)'}</option>
+              <option value="NIGHT_SHIFT">{isEn ? 'Night Shift' : 'Night Shift (রাত্রিকালীন)'}</option>
             </select>
 
             {/* Select Employee Filter */}
             <select
               id="rosterFilterEmployeeSelect"
               name="rosterFilterEmployeeSelect"
-              aria-label="কর্মকর্তা অনুযায়ী ফিল্টার করুন"
+              aria-label={isEn ? 'Filter by officer' : 'কর্মকর্তা অনুযায়ী ফিল্টার করুন'}
               value={selectedEmployee}
               onChange={(e) => setSelectedEmployee(e.target.value)}
               className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold focus:outline-none"
             >
-              <option value="all">সকল কর্মকর্তা (All Staff)</option>
+              <option value="all">{isEn ? 'All Staff' : 'সকল কর্মকর্তা (All Staff)'}</option>
               {employees
                 .filter(emp => selectedCell === 'all' || emp.cellId.toString() === selectedCell)
                 .map(emp => <option key={emp.id} value={emp.id.toString()}>{emp.name}</option>)
@@ -682,8 +686,8 @@ export default function RosterListPanel({
             return (
               <EmptyState
                 icon={Calendar}
-                title="কোনো রেকর্ড পাওয়া যায়নি"
-                description="এই সেল, মাস বা ক্যাটাগরির অধীনে কোনো অপেক্ষমাণ ডিউটি বা জেনারেটেড অফিস আদেশ নেই।"
+                title={isEn ? 'No Records Found' : 'কোনো রেকর্ড পাওয়া যায়নি'}
+                description={isEn ? 'No pending duties or generated office orders found for this selection.' : 'এই সেল, মাস বা ক্যাটাগরির অধীনে কোনো অপেক্ষমাণ ডিউটি বা জেনারেটেড অফিস আদেশ নেই।'}
               />
             );
           }
@@ -701,13 +705,13 @@ export default function RosterListPanel({
                       : 'border-transparent text-slate-400 hover:text-slate-650 dark:hover:text-slate-350'
                   }`}
                 >
-                  অপেক্ষমান অর্ডার জেনারেট করুন
+                  {isEn ? 'Pending Orders to Generate' : 'অপেক্ষমান অর্ডার জেনারেট করুন'}
                   <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     activeRosterTab === 'pending'
                       ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                       : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
                   }`}>
-                    {toBanglaDigits(pendingDuties.length)}
+                    {formatNumber(pendingDuties.length)}
                   </span>
                 </button>
 
@@ -720,13 +724,13 @@ export default function RosterListPanel({
                       : 'border-transparent text-slate-400 hover:text-slate-650 dark:hover:text-slate-350'
                   }`}
                 >
-                  জেনারেটেড এবং প্রিন্টেড সেকশন
+                  {isEn ? 'Generated & Printed Section' : 'জেনারেটেড এবং প্রিন্টেড সেকশন'}
                   <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     activeRosterTab === 'archived'
                       ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400'
                       : 'bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
                   }`}>
-                    {toBanglaDigits(filteredOfficeOrders.length)}
+                    {formatNumber(filteredOfficeOrders.length)}
                   </span>
                 </button>
               </div>
@@ -736,15 +740,15 @@ export default function RosterListPanel({
                 <div className="space-y-3">
                   <h4 className="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                    অপেক্ষমান অর্ডার জেনারেট করুন - {toBanglaDigits(pendingDuties.length)} টি
+                    {isEn ? `Pending Orders to Generate - ${formatNumber(pendingDuties.length)}` : `অপেক্ষমান অর্ডার জেনারেট করুন - ${toBanglaDigits(pendingDuties.length)} টি`}
                   </h4>
                   {pendingDuties.length > 0 ? (
                     renderDutiesTable(pendingDuties)
                   ) : (
                     <EmptyState
                       icon={Calendar}
-                      title="কোনো অপেক্ষমাণ ডিউটি নেই"
-                      description="বর্তমানে কোনো অপেক্ষমাণ ডিউটি অ্যাসাইনমেন্ট পাওয়া যায়নি।"
+                      title={isEn ? 'No Pending Duties' : 'কোনো অপেক্ষমাণ ডিউটি নেই'}
+                      description={isEn ? 'No pending duty assignments found.' : 'বর্তমানে কোনো অপেক্ষমাণ ডিউটি অ্যাসাইনমেন্ট পাওয়া যায়নি।'}
                       className="py-8"
                     />
                   )}
@@ -753,15 +757,15 @@ export default function RosterListPanel({
                 <div className="space-y-3">
                   <h4 className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    জেনারেটেড এবং প্রিন্টেড সেকশন - {toBanglaDigits(filteredOfficeOrders.length)} টি
+                    {isEn ? `Generated & Printed Section - ${formatNumber(filteredOfficeOrders.length)}` : `জেনারেটেড এবং প্রিন্টেড সেকশন - ${toBanglaDigits(filteredOfficeOrders.length)} টি`}
                   </h4>
                   {filteredOfficeOrders.length > 0 ? (
                     renderOfficeOrdersList(filteredOfficeOrders)
                   ) : (
                     <EmptyState
                       icon={FileSignature}
-                      title="কোনো জেনারেটেড অফিস আদেশ নেই"
-                      description="বর্তমানে কোনো প্রস্তুতকৃত অফিস আদেশ পাওয়া যায়নি।"
+                      title={isEn ? 'No Generated Office Orders' : 'কোনো জেনারেটেড অফিস আদেশ নেই'}
+                      description={isEn ? 'No prepared office orders found.' : 'বর্তমানে কোনো প্রস্তুতকৃত অফিস আদেশ পাওয়া যায়নি।'}
                       className="py-8"
                     />
                   )}

@@ -3,6 +3,7 @@
 import React from 'react';
 import logger from '@/lib/logger';
 import { useProfile } from '@/context/ProfileContext';
+import { useLanguage } from '@/context/LanguageContext';
 import AuthGuard from '@/components/AuthGuard';
 import { FormSkeleton, TableSkeleton } from '@/components/ui/Skeleton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -24,6 +25,8 @@ import {
 
 export default function LeaveGeneratorPage() {
   const { currentUser } = useProfile();
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   
   const {
     selectedApplicantEmp,
@@ -331,7 +334,7 @@ export default function LeaveGeneratorPage() {
                 }`}
               >
                 <FilePlus2 size={14} />
-                নতুন আবেদন ফর্ম
+                {isEn ? 'New Application Form' : 'নতুন আবেদন ফর্ম'}
               </button>
               <button
                 type="button"
@@ -343,7 +346,9 @@ export default function LeaveGeneratorPage() {
                 }`}
               >
                 <Archive size={14} />
-                আর্কাইভ ও বিগত আবেদনসমূহ ({toBanglaDigits(archivedLeaves.length)})
+                {isEn
+                  ? `Archive & Past Applications (${formatNumber(archivedLeaves.length)})`
+                  : `আর্কাইভ ও বিগত আবেদনসমূহ (${toBanglaDigits(archivedLeaves.length)})`}
               </button>
               <button
                 type="button"
@@ -355,7 +360,7 @@ export default function LeaveGeneratorPage() {
                 }`}
               >
                 <CalendarDays size={14} />
-                ক্যালেন্ডার ভিউ
+                {isEn ? 'Calendar View' : 'ক্যালেন্ডার ভিউ'}
               </button>
             </div>
 
@@ -628,10 +633,14 @@ export default function LeaveGeneratorPage() {
       `}</style>
       <ConfirmDialog
         isOpen={deleteConfirmModal.isOpen}
-        title="ছুটির আবেদন মুছে ফেলা"
-        description="প্রিন্টেড বা প্রিভিউড এপ্লিকেশন ডিলেট না করাই বেটার। আপনি কি সত্যিই এটা ডিলেট করতে চান?"
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Delete Leave Application' : 'ছুটির আবেদন মুছে ফেলা'}
+        description={
+          isEn
+            ? 'It is recommended not to delete printed or previewed applications. Are you sure you want to delete this?'
+            : 'প্রিন্টেড বা প্রিভিউড এপ্লিকেশন ডিলেট না করাই বেটার। আপনি কি সত্যিই এটা ডিলেট করতে চান?'
+        }
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         isLoading={deleteConfirmModal.isLoading}
         onConfirm={executeDeleteLeave}
@@ -639,14 +648,18 @@ export default function LeaveGeneratorPage() {
       />
       <ConfirmDialog
         isOpen={ordinaryWarningModal.isOpen}
-        title="সাধারণ ছুটি (O/L) সতর্কবার্তা"
+        title={isEn ? 'Ordinary Leave (O/L) Confirmation' : 'সাধারণ ছুটি (O/L) সতর্কবার্তা'}
         description={
           casualRemainingNum > 0
-            ? `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই? (বর্তমান হিসাবে প্রাপ্তব্য ${toBanglaDigits(casualTotalNum)}, ভোগকৃত ${toBanglaDigits(casualUsedNum)}, অবশিষ্ট ${toBanglaDigits(casualRemainingNum)} দিন রয়েছে। "হ্যাঁ, কিছুই অবশিষ্ট নেই" নির্বাচন করলে নৈমিত্তিক ছুটি ভোগকৃত ${toBanglaDigits(casualTotalNum)} এবং অবশিষ্ট ০ হিসেবে গণ্য হবে।)`
-            : `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`
+            ? (isEn
+                ? `Have you exhausted all ${casualTotalNum} of your ${casualTotalNum} Casual Leaves? Is nothing remaining? (Current balance shows ${casualTotalNum} entitled, ${casualUsedNum} used, ${casualRemainingNum} remaining. Selecting "Yes, None Left" will mark ${casualTotalNum} used and 0 remaining.)`
+                : `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই? (বর্তমান হিসাবে প্রাপ্তব্য ${toBanglaDigits(casualTotalNum)}, ভোগকৃত ${toBanglaDigits(casualUsedNum)}, অবশিষ্ট ${toBanglaDigits(casualRemainingNum)} দিন রয়েছে। "হ্যাঁ, কিছুই অবশিষ্ট নেই" নির্বাচন করলে নৈমিত্তিক ছুটি ভোগকৃত ${toBanglaDigits(casualTotalNum)} এবং অবশিষ্ট ০ হিসেবে গণ্য হবে।)`)
+            : (isEn
+                ? `Have you exhausted all ${casualTotalNum} of your ${casualTotalNum} Casual Leaves with 0 remaining?`
+                : `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(casualTotalNum)} টার মধ্যে ${toBanglaDigits(casualTotalNum)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`)
         }
-        confirmText="হ্যাঁ, কিছুই অবশিষ্ট নেই"
-        cancelText="না, অবশিষ্ট আছে"
+        confirmText={isEn ? 'Yes, None Left' : 'হ্যাঁ, কিছুই অবশিষ্ট নেই'}
+        cancelText={isEn ? 'No, Leave Remains' : 'না, অবশিষ্ট আছে'}
         variant="warning"
         onConfirm={handleConfirmOrdinaryLeave}
         onCancel={handleCancelOrdinaryLeave}

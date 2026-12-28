@@ -15,6 +15,7 @@ import { toBanglaDigits } from '@/lib/bengali-converter';
 import { getCategoryConfig } from '@/lib/category-colors';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { OrderDuty } from '../types';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface OfficeOrder {
   id: number;
@@ -74,6 +75,8 @@ export default function BillsTab({
   setViewingOrder,
   onBulkPrintPreview
 }: BillsTabProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
 
   const [selectedBills, setSelectedBills] = useState<number[]>([]);
   const [actionLoading, setActionLoading] = useState(false);
@@ -209,7 +212,7 @@ export default function BillsTab({
                   />
                   <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
                     <CheckCircle size={10} className="text-emerald-555" />
-                    {order.status === 'Generated & Printed' || order.status === 'Printed' ? 'জেনারেটেড এন্ড প্রিন্টেড' : order.status}
+                    {order.status === 'Generated & Printed' || order.status === 'Printed' ? (isEn ? 'Generated & Printed' : 'জেনারেটেড এন্ড প্রিন্টেড') : order.status}
                   </span>
                 </div>
                 <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
@@ -224,18 +227,20 @@ export default function BillsTab({
                 
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
                   <div>
-                    <span className="text-slate-400 font-medium block">প্রতিনিধি কর্মকর্তা:</span>
+                    <span className="text-slate-400 font-medium block">{isEn ? 'Payee Officer:' : 'প্রতিনিধি কর্মকর্তা:'}</span>
                     <span className="text-slate-700 dark:text-slate-350 font-bold">{order.employeeName}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-medium block">তারিখ:</span>
+                    <span className="text-slate-400 font-medium block">{isEn ? 'Date:' : 'তারিখ:'}</span>
                     <span className="text-slate-700 dark:text-slate-350 font-bold">
-                      {toBanglaDigits(new Date(order.orderDate).toLocaleDateString('bn-BD', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-'))}
+                      {isEn
+                        ? order.orderDate
+                        : toBanglaDigits(new Date(order.orderDate).toLocaleDateString('bn-BD', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-'))}
                     </span>
                   </div>
                   <div className="col-span-2">
-                    <span className="text-slate-400 font-medium block">শাখা/সেল:</span>
-                    <span>{order.cellName || 'আইটি বিভাগ'}</span>
+                    <span className="text-slate-400 font-medium block">{isEn ? 'Division / Cell:' : 'শাখা/সেল:'}</span>
+                    <span>{order.cellName || (isEn ? 'IT Division' : 'আইটি বিভাগ')}</span>
                   </div>
                 </div>
               </div>
@@ -246,20 +251,20 @@ export default function BillsTab({
                 <button 
                   onClick={() => setViewingOrder(order)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-extrabold transition-all cursor-pointer font-sans"
-                  title="বিল মেমো ভিউ করুন"
+                  title={isEn ? 'View Bill Memo' : 'বিল মেমো ভিউ করুন'}
                 >
                   <Eye size={12} />
-                  <span>ভিউ</span>
+                  <span>{isEn ? 'View' : 'ভিউ'}</span>
                 </button>
 
                 {hasEditPermission(order) && (
                   <button 
                     onClick={() => handleLoadBillForEditing(order.orderRef)}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
-                    title="বিলিং এ ফিরে এডিট করুন (স্মারক একই থাকবে)"
+                    title={isEn ? 'Edit in Billing (Memo stays same)' : 'বিলিং এ ফিরে এডিট করুন (স্মারক একই থাকবে)'}
                   >
                     <FileSignature size={12} />
-                    <span>সম্পাদনা (বিলিং)</span>
+                    <span>{isEn ? 'Edit (Billing)' : 'সম্পাদনা (বিলিং)'}</span>
                   </button>
                 )}
               </div>
@@ -268,7 +273,7 @@ export default function BillsTab({
                 <button 
                   onClick={() => handleDeleteOrder(order.id)}
                   className="p-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-955/20 dark:hover:bg-red-955/30 text-red-500 dark:text-red-400 rounded-lg transition-all cursor-pointer"
-                  title="আর্কাইভ থেকে মুছে ফেলুন"
+                  title={isEn ? 'Delete from Archive' : 'আর্কাইভ থেকে মুছে ফেলুন'}
                 >
                   <Trash2 size={12} />
                 </button>
@@ -285,13 +290,13 @@ export default function BillsTab({
       {loading || actionLoading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-3">
           <Loader2 size={36} className="text-indigo-500 animate-spin" />
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">লোড হচ্ছে...</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Loading...' : 'লোড হচ্ছে...'}</p>
         </div>
       ) : filteredBillMemos.length === 0 ? (
         <EmptyState
           icon={AlertCircle}
-          title="কোনো বিল মেমো সংরক্ষিত নেই"
-          description="নির্বাচিত ফিল্টারের অধীনে কোনো বিল মেমো পাওয়া যায়নি।"
+          title={isEn ? 'No Bill Memos Saved' : 'কোনো বিল মেমো সংরক্ষিত নেই'}
+          description={isEn ? 'No bill memos match the selected filters.' : 'নির্বাচিত ফিল্টারের অধীনে কোনো বিল মেমো পাওয়া যায়নি।'}
         />
       ) : (
         <div className="space-y-8">
@@ -299,15 +304,15 @@ export default function BillsTab({
           <div className="space-y-4">
             <h3 className="text-sm font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-2 border-b border-amber-200/30 pb-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-              জেনারেটেড কিন্তু প্রিন্ট করা হয়নি ({toBanglaDigits(pendingPrintBillMemos.length)} টি)
+              {isEn ? `Generated But Not Printed (${formatNumber(pendingPrintBillMemos.length)})` : `জেনারেটেড কিন্তু প্রিন্ট করা হয়নি (${toBanglaDigits(pendingPrintBillMemos.length)} টি)`}
             </h3>
             {pendingPrintBillMemos.length > 0 ? (
               renderBillMemosGrid(pendingPrintBillMemos)
             ) : (
               <EmptyState
                 icon={AlertCircle}
-                title="কোনো অপেক্ষমাণ বিল মেমো নেই"
-                description="বর্তমানে কোনো প্রিন্ট অপেক্ষমাণ বিল মেমো নেই।"
+                title={isEn ? 'No Pending Bill Memos' : 'কোনো অপেক্ষমাণ বিল মেমো নেই'}
+                description={isEn ? 'No bill memos awaiting print.' : 'বর্তমানে কোনো প্রিন্ট অপেক্ষমাণ বিল মেমো নেই।'}
                 className="py-8"
               />
             )}
@@ -317,7 +322,9 @@ export default function BillsTab({
           <div className="space-y-4 pt-4">
             <h3 className="text-sm font-extrabold text-teal-600 dark:text-teal-400 flex items-center gap-2 border-b border-teal-200/30 pb-2">
               <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-              জেনারেটেড এবং প্রিন্টেড বিল সেকশন ({toBanglaDigits((groupedPrintedMemos[sortedPrintedDates[0]] || []).length)} টি)
+              {isEn
+                ? `Generated & Printed Bills (${formatNumber((groupedPrintedMemos[sortedPrintedDates[0]] || []).length)})`
+                : `জেনারেটেড এবং প্রিন্টেড বিল সেকশন (${toBanglaDigits((groupedPrintedMemos[sortedPrintedDates[0]] || []).length)} টি)`}
             </h3>
             
             {sortedPrintedDates.length > 0 ? (
@@ -330,7 +337,7 @@ export default function BillsTab({
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-extrabold text-indigo-650 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1 rounded-lg font-mono">
-                          সর্বশেষ স্লট: {getSlotName(latestDate)} ({toBanglaDigits(latestMemos.length)} টি বিল)
+                          {isEn ? `Latest Slot: ${latestDate} (${formatNumber(latestMemos.length)} bills)` : `সর্বশেষ স্লট: ${getSlotName(latestDate)} (${toBanglaDigits(latestMemos.length)} টি বিল)`}
                         </span>
                       </div>
                       {renderBillMemosGrid(latestMemos)}
@@ -342,7 +349,7 @@ export default function BillsTab({
                 {sortedPrintedDates.length > 1 && (
                   <div className="space-y-3 pt-2">
                     <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-1.5 font-sans">
-                      পূর্ববর্তী স্লটসমূহ (Older Slots)
+                      {isEn ? 'Older Slots' : 'পূর্ববর্তী স্লটসমূহ (Older Slots)'}
                     </h4>
                     {sortedPrintedDates.slice(1).map((dateKey) => {
                       const isExpanded = !!expandedDates[dateKey];
@@ -420,8 +427,8 @@ export default function BillsTab({
             ) : (
               <EmptyState
                 icon={FileSignature}
-                title="কোনো প্রিন্টেড বিল মেমো নেই"
-                description="বর্তমানে কোনো প্রিন্টেড বা প্রস্তুতকৃত বিল মেমো নেই।"
+                title={isEn ? 'No Printed Bill Memos' : 'কোনো প্রিন্টেড বিল মেমো নেই'}
+                description={isEn ? 'No printed or prepared bill memos found.' : 'বর্তমানে কোনো প্রিন্টেড বা প্রস্তুতকৃত বিল মেমো নেই।'}
                 className="py-8"
               />
             )}
@@ -433,7 +440,7 @@ export default function BillsTab({
       {selectedBills.length > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl px-6 py-4 flex items-center gap-6 animate-in slide-in-from-bottom-4 duration-350 select-none">
           <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
-            <span className="font-sans text-indigo-650 dark:text-indigo-400 text-sm font-extrabold">{toBanglaDigits(selectedBills.length)}</span> টি বিল নির্বাচিত
+            <span className="font-sans text-indigo-650 dark:text-indigo-400 text-sm font-extrabold">{formatNumber(selectedBills.length)}</span> {isEn ? 'bills selected' : 'টি বিল নির্বাচিত'}
           </div>
           <div className="h-6 w-px bg-slate-200 dark:bg-slate-800" />
           <div className="flex items-center gap-2">
@@ -441,27 +448,27 @@ export default function BillsTab({
               onClick={() => setSelectedBills([])}
               className="px-3.5 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl text-xs font-bold transition-all cursor-pointer"
             >
-              বাতিল
+              {isEn ? 'Cancel' : 'বাতিল'}
             </button>
             <button
               onClick={handleBulkPrintPreview}
               className="flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-105 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/35 rounded-xl text-xs font-bold transition-all cursor-pointer animate-pulse"
             >
               <Printer size={13} />
-              বাল্ক প্রিন্ট প্রিভিউ
+              {isEn ? 'Bulk Print Preview' : 'বাল্ক প্রিন্ট প্রিভিউ'}
             </button>
             <button
               onClick={handleBulkExportCSV}
               className="flex items-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-955/20 text-emerald-655 dark:text-emerald-455 border border-emerald-100 dark:border-emerald-950/35 rounded-xl text-xs font-bold transition-all cursor-pointer"
             >
               <Download size={13} />
-              বাল্ক এক্সপোর্ট
+              {isEn ? 'Bulk Export' : 'বাল্ক এক্সপোর্ট'}
             </button>
             <button
               onClick={handleBulkPrint}
               className="flex items-center gap-1.5 px-4 py-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-850 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold transition-all cursor-pointer"
             >
-              মুদ্রিত চিহ্নিত করুন
+              {isEn ? 'Mark as Printed' : 'মুদ্রিত চিহ্নিত করুন'}
             </button>
           </div>
         </div>

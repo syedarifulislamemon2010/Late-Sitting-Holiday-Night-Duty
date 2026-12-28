@@ -1,3 +1,6 @@
+'use client';
+
+import { useLanguage } from '@/context/LanguageContext';
 import React from 'react';
 import { Printer, X, CheckCircle, AlertCircle } from 'lucide-react';
 
@@ -18,13 +21,15 @@ export default function BillingHeader({
   pendingBillingCount,
   onPrintButtonClick
 }: BillingHeaderProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <div className="no-print space-y-4">
       {showUrlBanner && (
         <div className="bg-gradient-to-r from-indigo-50 to-indigo-100/50 dark:from-indigo-950/40 dark:to-indigo-900/20 border border-indigo-200 dark:border-indigo-800/50 p-3 rounded-xl flex items-center justify-between shadow-sm backdrop-blur-sm">
           <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-300">
             <span>🔗</span>
-            <span className="text-sm font-bold tracking-wide">অফিস আদেশ থেকে প্রি-সিলেক্টেড</span>
+            <span className="text-sm font-bold tracking-wide">{isEn ? 'Pre-selected from Office Order' : 'অফিস আদেশ থেকে প্রি-সিলেক্টেড'}</span>
           </div>
           <button 
             onClick={() => setShowUrlBanner(false)} 
@@ -61,14 +66,14 @@ export default function BillingHeader({
       {/* Header Action Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">বিল পিডিএফ জেনারেটর</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">কর্মকর্তাদের ক্যাটাগরি ভিত্তিক ভাতার নিখুঁত হিসাব ও জনতা ব্যাংক পিএলসি. এর লিগ্যাল সাইজ বিল মেমো প্রস্তুতকরণ প্যানেল।</p>
+          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Bill Memo & Allowance Generator' : 'বিল পিডিএফ জেনারেটর'}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{isEn ? 'Accurate category-wise duty allowance calculation & Legal-size Bill Memo generator for Janata Bank PLC.' : 'কর্মকর্তাদের ক্যাটাগরি ভিত্তিক ভাতার নিখুঁত হিসাব ও জনতা ব্যাংক পিএলসি. এর লিগ্যাল সাইজ বিল মেমো প্রস্তুতকরণ প্যানেল।'}</p>
         </div>
         
         <button
           onClick={onPrintButtonClick}
           disabled={pendingBillingCount === 0}
-          title={pendingBillingCount === 0 ? 'বিল প্রিন্ট করার জন্য কোনো অপেক্ষমান অফিস আদেশ পাওয়া যায়নি' : ''}
+          title={pendingBillingCount === 0 ? (isEn ? 'No pending office order found for billing' : 'বিল প্রিন্ট করার জন্য কোনো অপেক্ষমান অফিস আদেশ পাওয়া যায়নি') : ''}
           className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md ${
             pendingBillingCount > 0 
               ? 'bg-gradient-to-r from-emerald-600 to-indigo-600 text-white hover:opacity-95 cursor-pointer' 
@@ -76,7 +81,7 @@ export default function BillingHeader({
           }`}
         >
           <Printer size={16} />
-          বিল মেমো (Legal Size) দেখুন ও প্রিন্ট করুন
+          {isEn ? 'View & Print Bill Memo (Legal Size)' : 'বিল মেমো (Legal Size) দেখুন ও প্রিন্ট করুন'}
         </button>
       </div>
     </div>

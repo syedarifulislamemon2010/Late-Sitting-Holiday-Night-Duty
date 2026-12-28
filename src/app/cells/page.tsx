@@ -3,6 +3,7 @@ import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
 import { useProfile } from '@/context/ProfileContext';
+import { useLanguage } from '@/context/LanguageContext';
 import AuthGuard from '@/components/AuthGuard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
@@ -32,6 +33,8 @@ interface Cell {
 
 export default function CellsPage() {
   useProfile();
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [cells, setCells] = useState<Cell[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -164,10 +167,10 @@ export default function CellsPage() {
             <div>
               <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Building2 className="text-indigo-600" size={22} />
-                সেল ও ডিপার্টমেন্ট ইউনিট ম্যানেজমেন্ট
+                {isEn ? 'Cell & Department Unit Management' : 'সেল ও ডিপার্টমেন্ট ইউনিট ম্যানেজমেন্ট'}
               </h1>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                অনলাইন ব্যাংকিং ডিপার্টমেন্টের আওতাধীন সকল সেল (Cell Units) তৈরি, সম্পাদনা ও পর্যবেক্ষণ করুন।
+                {isEn ? 'Create, edit and view all cell units under Online Banking Department.' : 'অনলাইন ব্যাংকিং ডিপার্টমেন্টের আওতাধীন সকল সেল (Cell Units) তৈরি, সম্পাদনা ও পর্যবেক্ষণ করুন।'}
               </p>
             </div>
           </div>
@@ -178,7 +181,7 @@ export default function CellsPage() {
               className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
             >
               <Plus size={16} />
-              নতুন সেল যুক্ত করুন
+              {isEn ? 'Add New Cell' : 'নতুন সেল যুক্ত করুন'}
             </button>
           </div>
         </div>
@@ -189,7 +192,7 @@ export default function CellsPage() {
         ) : cells.length === 0 ? (
           <EmptyState
             icon={Building2}
-            title="কোনো সেল পাওয়া যায়নি"
+            title={isEn ? 'No Cells Found' : 'কোনো সেল পাওয়া যায়নি'}
             description="বর্তমানে কোনো সেল ইউনিট তৈরি করা নেই। নতুন সেল তৈরি করতে উপরের বাটনে চাপুন।"
             action={{
               label: 'নতুন সেল যুক্ত করুন',
@@ -214,7 +217,7 @@ export default function CellsPage() {
                     </div>
                     <span className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg flex items-center gap-1">
                       <Users size={12} />
-                      {cell._count?.employees || 0} জন
+                      {formatNumber(cell._count?.employees || 0)} {isEn ? 'officers' : 'জন'}
                     </span>
                   </div>
 
@@ -230,7 +233,7 @@ export default function CellsPage() {
                     href={`/employees?cellId=${cell.id}`}
                     className="text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 flex items-center gap-1"
                   >
-                    কর্মকর্তা তালিকা দেখুন →
+                    {isEn ? 'View Officers →' : 'কর্মকর্তা তালিকা দেখুন →'}
                   </Link>
 
                   <div className="flex items-center gap-1.5">
@@ -261,7 +264,7 @@ export default function CellsPage() {
             <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl">
               <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">
-                  {editingCell ? 'সেল সম্পাদনা' : 'নতুন সেল যুক্ত করুন'}
+                  {editingCell ? (isEn ? 'Edit Cell' : 'সেল সম্পাদনা') : (isEn ? 'Add New Cell' : 'নতুন সেল যুক্ত করুন')}
                 </h3>
                 <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                   <X size={18} />
@@ -277,7 +280,7 @@ export default function CellsPage() {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="cell_name_input" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সেলের নাম *</label>
+                  <label htmlFor="cell_name_input" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Cell Name *' : 'সেলের নাম *'}</label>
                   <input
                     id="cell_name_input"
                     type="text"
@@ -290,7 +293,7 @@ export default function CellsPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="cell_desc_input" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সেলের বিবরণ (ঐচ্ছিক)</label>
+                  <label htmlFor="cell_desc_input" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Description (Optional)' : 'সেলের বিবরণ (ঐচ্ছিক)'}</label>
                   <textarea
                     id="cell_desc_input"
                     rows={3}
@@ -307,14 +310,14 @@ export default function CellsPage() {
                     onClick={() => setIsModalOpen(false)}
                     className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                   >
-                    বাতিল
+                    {isEn ? 'Cancel' : 'বাতিল'}
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
                     className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors shadow-sm disabled:opacity-50"
                   >
-                    {submitting ? 'সংরক্ষণ হচ্ছে...' : 'সেভ করুন'}
+                    {submitting ? (isEn ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (isEn ? 'Save' : 'সেভ করুন')}
                   </button>
                 </div>
               </form>

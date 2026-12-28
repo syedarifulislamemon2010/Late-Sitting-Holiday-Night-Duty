@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/context/LanguageContext';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProfile } from '@/context/ProfileContext';
@@ -17,6 +18,8 @@ import { ExecutiveProfileModal } from './components/ExecutiveProfileModal';
 import { ExecutivePrintPreviewModal } from './components/ExecutivePrintPreviewModal';
 
 export default function ExecutivesPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const router = useRouter();
   const { currentUser } = useProfile();
   const {
@@ -91,10 +94,10 @@ export default function ExecutivesPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">
-            নির্বাহী প্যানেল (Executives)
+            {isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল (Executives)'}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            জনতা ব্যাংক পিএলসি. এর মহাব্যবস্থাপক, উপ-মহাব্যবস্থাপক এবং সহকারী মহাব্যবস্থাপক বৃন্দের তালিকা।
+            {isEn ? 'List of General Managers, Deputy General Managers & Assistant General Managers of Janata Bank PLC.' : 'জনতা ব্যাংক পিএলসি. এর মহাব্যবস্থাপক, উপ-মহাব্যবস্থাপক এবং সহকারী মহাব্যবস্থাপক বৃন্দের তালিকা।'}
           </p>
         </div>
       </div>
@@ -197,10 +200,10 @@ export default function ExecutivesPage() {
       {/* Confirm Delete Executive Dialog */}
       <ConfirmDialog
         isOpen={!!execToDelete}
-        title="নির্বাহী কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ"
+        title={isEn ? 'Confirm Delete Executive' : 'নির্বাহী কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ'}
         description={`আপনি কি নিশ্চিতভাবে "${execToDelete?.name}" (${execToDelete?.designation})-কে মুছে ফেলতে চান?`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={confirmDeleteExec}
         onCancel={() => setExecToDelete(null)}

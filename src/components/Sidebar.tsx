@@ -237,7 +237,7 @@ export default function Sidebar() {
 
       {/* Sidebar Navigation Panel */}
       <aside 
-        className={`no-print fixed top-0 lg:top-0 bottom-0 left-0 z-50 flex flex-col bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200/60 dark:border-slate-800/60 transition-all duration-350 ease-in-out lg:translate-x-0 lg:relative ${
+        className={`no-print fixed top-0 lg:top-0 bottom-0 left-0 z-50 flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200/80 dark:border-slate-800/80 shadow-xs transition-all duration-350 ease-in-out lg:translate-x-0 lg:relative ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:sticky lg:h-screen'
         } ${
           isMounted && isCollapsed ? 'lg:w-20' : 'lg:w-64'
@@ -304,7 +304,7 @@ export default function Sidebar() {
                     />
                     <div className="flex flex-col text-left leading-tight">
                       <span className="font-black text-slate-900 dark:text-slate-50 text-[17px] sm:text-[18px] tracking-tight font-sans">
-                        জনতা ব্যাংক পিএলসি.
+                        {isEn ? 'Janata Bank PLC' : 'জনতা ব্যাংক পিএলসি.'}
                       </span>
                       <span className="text-xs font-extrabold text-accent uppercase tracking-wider mt-0.5 font-sans">
                         JANATA BANK PLC
@@ -325,7 +325,7 @@ export default function Sidebar() {
               )}
             </Link>
             
-            {!isCollapsed && (
+            {(!isMounted || !isCollapsed) && (
               <button 
                 onClick={() => setIsOpen(false)}
                 className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer ml-1"
@@ -400,8 +400,8 @@ export default function Sidebar() {
                           : 'px-3 py-2.5 hover:pl-4 mx-1'
                       } ${
                         isActive 
-                          ? 'bg-primary/10 dark:bg-primary/20 text-primary dark:text-sky-300 font-extrabold shadow-2xs' 
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/40 hover:text-slate-900 dark:hover:text-slate-100 font-medium'
+                          ? 'bg-gradient-to-r from-primary/12 to-indigo-500/8 dark:from-primary/25 dark:to-indigo-500/15 text-primary dark:text-sky-300 font-extrabold ring-1 ring-primary/15 shadow-xs' 
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-semibold'
                       }`}
                       aria-current={isActive ? 'page' : undefined}
                     >
@@ -432,6 +432,20 @@ export default function Sidebar() {
           ))}
         </nav>
 
+        {/* Sidebar Footer Status Chip */}
+        {(!isMounted || !isCollapsed) && currentUser && (
+          <div className="px-3 py-2.5 border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-950/40">
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-xs shadow-2xs">
+              <span className="font-bold text-slate-600 dark:text-slate-300 truncate">
+                {isEn ? 'Online Banking Dept.' : 'অনলাইন ব্যাংকিং'}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs shrink-0">
+                {currentUser.role}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Floating Tooltip for Collapsed Sidebar on Desktop */}
         {isMounted && isCollapsed && hoveredItem && (
           <div 
@@ -459,10 +473,10 @@ export default function Sidebar() {
             
             <div className="space-y-1.5">
               <h3 id="unsaved-warning-title" className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                আপনি কি এই পেজে থাকতে চান?
+                {isEn ? 'Stay on this page?' : 'আপনি কি এই পেজে থাকতে চান?'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                আপনার কোনো পরিবর্তন অসংরক্ষিত থাকতে পারে। পেজ পরিবর্তন করলে পরিবর্তনগুলো মুছে যাবে।
+                {isEn ? 'You may have unsaved changes. Leaving this page will discard them.' : 'আপনার কোনো পরিবর্তন অসংরক্ষিত থাকতে পারে। পেজ পরিবর্তন করলে পরিবর্তনগুলো মুছে যাবে।'}
               </p>
             </div>
 
@@ -473,7 +487,7 @@ export default function Sidebar() {
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
               >
-                হ্যাঁ, পেজে থাকুন
+                {isEn ? 'Yes, Stay Here' : 'হ্যাঁ, পেজে থাকুন'}
               </button>
               <button
                 onClick={() => {
@@ -485,7 +499,7 @@ export default function Sidebar() {
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold transition-all border border-rose-200 dark:border-rose-900/40 cursor-pointer"
               >
-                পেজ পরিবর্তন করুন
+                {isEn ? 'Leave Page' : 'পেজ পরিবর্তন করুন'}
               </button>
             </div>
           </div>

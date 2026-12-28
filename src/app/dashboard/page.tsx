@@ -138,11 +138,15 @@ export default function DashboardPage() {
         const isHoliday = checkIsHolidayOrWeekend(dateStr);
         const existing = myDuties.filter(d => d.date === dateStr);
         
-        // Find weekday name in Bangla
+        // Find weekday name & month name in active language
         const [y, m, d] = dateStr.split('-').map(Number);
         const dateObj = new Date(y, m - 1, d);
-        const bnDayName = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'][dateObj.getDay()];
-        const formattedDate = `${toBanglaDigits(d)} ${MONTH_NAMES[m - 1]} (${bnDayName})`;
+        const enDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const bnDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+        const enMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const formattedDate = isEn
+          ? `${d} ${enMonths[m - 1]} (${enDays[dateObj.getDay()]})`
+          : `${toBanglaDigits(d)} ${MONTH_NAMES[m - 1]} (${bnDays[dateObj.getDay()]})`;
 
         // Determine currently active selection in the modal
         const hasHoliday = existing.some(d => d.type === 'HOLIDAY');

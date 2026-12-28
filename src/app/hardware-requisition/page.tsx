@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -227,6 +228,8 @@ interface Requisition {
 }
 
 export default function HardwareRequisitionPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const { currentUser } = useProfile();
   
   // View/Tab state
@@ -675,7 +678,7 @@ export default function HardwareRequisitionPage() {
                   <HardDrive size={22} />
                 </div>
                 <div>
-                  <h1 className="text-xl font-black text-slate-805 dark:text-slate-100">হার্ডওয়্যার রিকুইজিশন প্যানেল</h1>
+                  <h1 className="text-xl font-black text-slate-805 dark:text-slate-100">{isEn ? 'Hardware Requisition Panel' : 'হার্ডওয়্যার রিকুইজিশন প্যানেল'}</h1>
                   <p className="text-xs text-slate-450 dark:text-slate-400 mt-0.5">Janata Bank PLC. Legal-Size Document Generation</p>
                 </div>
               </div>
@@ -1306,7 +1309,7 @@ export default function HardwareRequisitionPage() {
         {/* Delete Confirmation Dialog */}
         <ConfirmDialog
           isOpen={!!reqToDelete}
-          title="হার্ডওয়্যার রিকুইজিশন মুছে ফেলা"
+          title={isEn ? 'Delete Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন মুছে ফেলা'}
           description="আপনি কি নিশ্চিত যে এই রিকুইজিশনটি ডিলিট করতে চান?"
           confirmText="হ্যাঁ, মুছে ফেলুন"
           cancelText="বাতিল"

@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import React, { useState, useEffect } from 'react';
@@ -93,6 +94,8 @@ const getInitialClosingMonth = () => {
 };
 
 export default function ClosingBillPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const { currentUser } = useProfile();
   const [activeCellId, setActiveCellId] = useState<number | null>(null);
   const [cells, setCells] = useState<Cell[]>([]);
@@ -521,7 +524,7 @@ export default function ClosingBillPage() {
         {/* Header Title */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">ক্লোজিং ভাতার বিল জেনারেটর</h1>
+            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Closing Allowance Bill Generator' : 'ক্লোজিং ভাতার বিল জেনারেটর'}</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               {isAdmin 
                 ? 'জুন এবং ডিসেম্বর মাসের জন্য কর্মকর্তা ও নির্বাহীদের ক্লোজিং ভাতার সমন্বিত হিসাব প্যানেল।'

@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { UserCheck, Shield, Key, Save, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { UserProfile } from '@/context/ProfileContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface UserProfileTabProps {
   currentUser: UserProfile | null | undefined;
@@ -43,15 +44,17 @@ export default function UserProfileTab({
   updatingProfile,
   onUpdateProfile
 }: UserProfileTabProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const isEnPrimary = profilePrimaryScript === 'en';
 
   const banglaField = (
     <div key="profile-bn-name">
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-        <span>বাংলা নাম (Name in Bangla){!isEnPrimary ? '*' : ''}</span>
+        <span>{isEn ? 'Name in Bangla' : 'বাংলা নাম (Name in Bangla)'}{!isEnPrimary ? '*' : ''}</span>
         {isEnPrimary && (
           <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-            অতিরিক্ত ফিল্ড (বাংলা)
+            {isEn ? 'Extra Field (Bangla)' : 'অতিরিক্ত ফিল্ড (বাংলা)'}
           </span>
         )}
       </label>
@@ -69,10 +72,10 @@ export default function UserProfileTab({
   const englishField = (
     <div key="profile-en-name">
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-        <span>ইংরেজি নাম (Name in English){isEnPrimary ? '*' : ''}</span>
+        <span>{isEn ? 'Name in English' : 'ইংরেজি নাম (Name in English)'}{isEnPrimary ? '*' : ''}</span>
         {!isEnPrimary && (
           <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold border border-sky-200 dark:border-sky-800">
-            অতিরিক্ত ফিল্ড (English)
+            {isEn ? 'Extra Field (English)' : 'অতিরিক্ত ফিল্ড (English)'}
           </span>
         )}
       </label>
@@ -110,15 +113,15 @@ export default function UserProfileTab({
               <UserCheck size={20} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">আমার প্রোফাইল সেটিংস</h3>
-              <p className="text-xs text-slate-500 font-medium">ব্যক্তিগত তথ্য ও পাসওয়ার্ড পরিবর্তন করুন</p>
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">{isEn ? 'My Profile Settings' : 'আমার প্রোফাইল সেটিংস'}</h3>
+              <p className="text-xs text-slate-500 font-medium">{isEn ? 'Update personal information and password' : 'ব্যক্তিগত তথ্য ও পাসওয়ার্ড পরিবর্তন করুন'}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                ব্যবহারকারীর ইউজারনেম (লগইন আইডি)
+                {isEn ? 'Username (Bank ID)' : 'ব্যবহারকারীর ইউজারনেম (লগইন আইডি)'}
               </label>
               <input
                 type="text"
@@ -130,11 +133,11 @@ export default function UserProfileTab({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                ব্যবহারকারীর ভূমিকা (Role)
+                {isEn ? 'User Role' : 'ব্যবহারকারীর ভূমিকা (Role)'}
               </label>
               <div className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300">
                 <Shield size={14} className="text-indigo-600" />
-                <span>{currentUser?.role === 'ADMIN' ? 'সিস্টেম অ্যাডমিনিস্ট্রেটর' : 'সাধারণ ব্যবহারকারী'}</span>
+                <span>{currentUser?.role === 'ADMIN' ? (isEn ? 'System Administrator' : 'সিস্টেম অ্যাডমিনিস্ট্রেটর') : (isEn ? 'Standard User' : 'সাধারণ ব্যবহারকারী')}</span>
               </div>
             </div>
 
@@ -152,7 +155,7 @@ export default function UserProfileTab({
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                মোবাইল নম্বর (Mobile No.)
+                {isEn ? 'Mobile Number' : 'মোবাইল নম্বর (Mobile No.)'}
               </label>
               <input
                 type="text"
@@ -168,32 +171,32 @@ export default function UserProfileTab({
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
             <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
               <Key size={14} />
-              <span>পাসওয়ার্ড পরিবর্তন (ঐচ্ছিক)</span>
+              <span>{isEn ? 'Change Password (Optional)' : 'পাসওয়ার্ড পরিবর্তন (ঐচ্ছিক)'}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  নতুন পাসওয়ার্ড (New Password)
+                  {isEn ? 'New Password' : 'নতুন পাসওয়ার্ড (New Password)'}
                 </label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
-                  placeholder="অপরিবর্তিত রাখতে খালি রাখুন"
+                  placeholder={isEn ? 'Leave blank to keep unchanged' : 'অপরিবর্তিত রাখতে খালি রাখুন'}
                   className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  নতুন পাসওয়ার্ড নিশ্চিত করুন
+                  {isEn ? 'Confirm New Password' : 'নতুন পাসওয়ার্ড নিশ্চিত করুন'}
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}
-                  placeholder="পাসওয়ার্ড পুনরায় লিখুন"
+                  placeholder={isEn ? 'Re-enter new password' : 'পাসওয়ার্ড পুনরায় লিখুন'}
                   className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -211,7 +214,7 @@ export default function UserProfileTab({
               ) : (
                 <Save size={16} className="mr-1.5" />
               )}
-              প্রোফাইল সংরক্ষণ করুন
+              {isEn ? 'Save Profile' : 'প্রোফাইল সংরক্ষণ করুন'}
             </Button>
           </div>
         </form>

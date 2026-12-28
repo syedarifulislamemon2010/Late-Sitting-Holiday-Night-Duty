@@ -2,6 +2,7 @@ import React from 'react';
 import { Lock } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { LunchRecord } from '../types';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface LunchBillExecutiveTableProps {
   records: LunchRecord[];
@@ -18,6 +19,8 @@ export default function LunchBillExecutiveTable({
   onAbsenceChange,
   onManualDeductionChange
 }: LunchBillExecutiveTableProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const execRecs = records.filter(r => r.isExecutive).sort((a, b) => {
     const priority = (desig: string | null | undefined) => {
       if (!desig) return 3;
@@ -55,11 +58,13 @@ export default function LunchBillExecutiveTable({
         <div className="flex items-center gap-2">
           <Lock size={15} className="text-rose-500" />
           <span className="font-extrabold text-xs text-rose-800 dark:text-rose-300 uppercase tracking-wide">
-            নির্বাহী প্যানেল (ডিজিএম {toBanglaDigits(dgmCount)} জন + এজিএম {toBanglaDigits(agmCount)} জন = মোট {toBanglaDigits(totalExec)} জন নির্বাহী)
+            {isEn
+              ? `Executive Panel (DGM ${formatNumber(dgmCount)} + AGM ${formatNumber(agmCount)} = Total ${formatNumber(totalExec)})`
+              : `নির্বাহী প্যানেল (ডিজিএম ${toBanglaDigits(dgmCount)} জন + এজিএম ${toBanglaDigits(agmCount)} জন = মোট ${toBanglaDigits(totalExec)} জন নির্বাহী)`}
           </span>
         </div>
         <span className="text-xs font-bold text-rose-600 dark:text-rose-350">
-          নির্বাহীদের বিল সমষ্টি: ৳{toBanglaDigits(execGrand)}
+          {isEn ? `Executive Total Bill: ৳${formatNumber(execGrand)}` : `নির্বাহীদের বিল সমষ্টি: ৳${toBanglaDigits(execGrand)}`}
         </span>
       </div>
 
@@ -67,22 +72,22 @@ export default function LunchBillExecutiveTable({
         <table className="w-full text-xs text-center border-collapse">
           <thead>
             <tr className="bg-rose-50/30 dark:bg-rose-950/20 text-rose-900 dark:text-rose-300 font-bold text-xs border-b border-rose-150 dark:border-rose-900/40 uppercase tracking-wider">
-              <th className="py-2.5 px-1 w-7 text-center">ক্রমিক</th>
-              <th className="py-2.5 px-2 text-left min-w-[120px]">নির্বাহীর নাম</th>
-              <th className="py-2.5 px-1 text-center">পদবী</th>
-              <th className="py-2.5 px-1 text-center">ব্যাংক আইডি</th>
-              <th className="py-2.5 px-1 text-center">মোবাইল</th>
-              <th className="py-2.5 px-1 text-center">দৈনিক হার</th>
-              <th className="py-2.5 px-1 text-center">উপস্থিত</th>
+              <th className="py-2.5 px-1 w-7 text-center">{isEn ? 'SL' : 'ক্রমিক'}</th>
+              <th className="py-2.5 px-2 text-left min-w-[120px]">{isEn ? 'Executive Name' : 'নির্বাহীর নাম'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Designation' : 'পদবী'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Bank ID' : 'ব্যাংক আইডি'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Mobile' : 'মোবাইল'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Daily Rate' : 'দৈনিক হার'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Present' : 'উপস্থিত'}</th>
               <th className="py-2.5 px-1 text-center bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200">
-                অনুপস্থিত (CL) ✍️
+                {isEn ? 'Absent (CL) ✍️' : 'অনুপস্থিত (CL) ✍️'}
               </th>
-              <th className="py-2.5 px-1 text-center">মোট দাবী</th>
-              <th className="py-2.5 px-1 text-center">স্ট্যাম্প</th>
-              <th className="py-2.5 px-1 text-center">অতিরিক্ত কর্তন</th>
-              <th className="py-2.5 px-1 text-center">মোট কর্তন</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Gross Claim' : 'মোট দাবী'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Stamp' : 'স্ট্যাম্প'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Extra Ded.' : 'অতিরিক্ত কর্তন'}</th>
+              <th className="py-2.5 px-1 text-center">{isEn ? 'Total Ded.' : 'মোট কর্তন'}</th>
               <th className="py-2.5 px-1.5 text-center bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200">
-                প্রাপ্তব্য
+                {isEn ? 'Net Payable' : 'প্রাপ্তব্য'}
               </th>
             </tr>
           </thead>
@@ -153,7 +158,7 @@ export default function LunchBillExecutiveTable({
 
             <tr className="bg-rose-100/80 dark:bg-rose-900/60 font-bold border-t border-rose-200 dark:border-rose-800">
               <td colSpan={8} className="py-2.5 px-3 text-right pr-4 text-rose-900 dark:text-rose-200 text-xs">
-                সর্বমোট (নির্বাহী প্যানেল) =
+                {isEn ? 'Total (Executive Panel) =' : 'সর্বমোট (নির্বাহী প্যানেল) ='}
               </td>
               <td className="py-2.5 px-1 font-sans font-bold text-rose-900 dark:text-rose-200 tabular-nums text-xs">
                 ৳{toBanglaDigits(execClaim)}/-

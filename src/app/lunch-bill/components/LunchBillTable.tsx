@@ -4,6 +4,7 @@ import React from 'react';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { Cell, LunchRecord } from '../types';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface LunchBillTableProps {
   cells: Cell[];
@@ -29,6 +30,8 @@ export default function LunchBillTable({
   setCollapsedCells,
   filterCell,
 }: LunchBillTableProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const toggleCellCollapse = (cellKey: string) => {
     setCollapsedCells(prev => ({
       ...prev,
@@ -73,7 +76,7 @@ export default function LunchBillTable({
       {/* Empty State */}
       {officerRecords.length === 0 && (
         <div className="p-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">কোনো কর্মকর্তার রেকর্ড পাওয়া যায়নি।</p>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{isEn ? 'No officer records found.' : 'কোনো কর্মকর্তার রেকর্ড পাওয়া যায়নি।'}</p>
         </div>
       )}
 
@@ -108,14 +111,14 @@ export default function LunchBillTable({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">{cell.name}</h3>
-                  <p className="text-xs text-slate-500 font-medium">মোট কর্মকর্তা: {toBanglaDigits(cellRecs.length)} জন</p>
+                  <p className="text-xs text-slate-500 font-medium">{isEn ? `Total Officers: ${formatNumber(cellRecs.length)}` : `মোট কর্মকর্তা: ${toBanglaDigits(cellRecs.length)} জন`}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    মোট প্রদেয়: ৳{toBanglaDigits((cellGrand || 0).toLocaleString('en-US'))}
+                    {isEn ? `Net Payable: ৳${formatNumber(cellGrand || 0)}` : `মোট প্রদেয়: ৳${toBanglaDigits((cellGrand || 0).toLocaleString('en-US'))}`}
                   </span>
                 </div>
                 <button type="button" className="text-slate-400">
@@ -129,15 +132,15 @@ export default function LunchBillTable({
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-600 dark:text-slate-400 font-bold">
-                      <th className="py-3 px-3 text-center w-12">ক্র/নং</th>
-                      <th className="py-3 px-3 min-w-[160px]">কর্মকর্তার নাম ও পদবি</th>
-                      <th className="py-3 px-3 text-center min-w-[100px]">ব্যাংক আইডি</th>
-                      <th className="py-3 px-3 text-center w-24">অনুপস্থিতি (দিন)</th>
-                      <th className="py-3 px-3 text-center w-20">উপস্থিতি</th>
-                      <th className="py-3 px-3 text-right w-24">মোট বিল (৳)</th>
-                      <th className="py-3 px-3 text-right w-20">স্ট্যাম্প (৳)</th>
-                      <th className="py-3 px-3 text-right w-28">অন্যান্য কর্তন (৳)</th>
-                      <th className="py-3 px-3 text-right w-28">প্রদেয় বিল (৳)</th>
+                      <th className="py-3 px-3 text-center w-12">{isEn ? 'SL' : 'ক্র/নং'}</th>
+                      <th className="py-3 px-3 min-w-[160px]">{isEn ? 'Officer Name & Designation' : 'কর্মকর্তার নাম ও পদবি'}</th>
+                      <th className="py-3 px-3 text-center min-w-[100px]">{isEn ? 'Bank ID' : 'ব্যাংক আইডি'}</th>
+                      <th className="py-3 px-3 text-center w-24">{isEn ? 'Absent (Days)' : 'অনুপস্থিতি (দিন)'}</th>
+                      <th className="py-3 px-3 text-center w-20">{isEn ? 'Present' : 'উপস্থিতি'}</th>
+                      <th className="py-3 px-3 text-right w-24">{isEn ? 'Total Bill (৳)' : 'মোট বিল (৳)'}</th>
+                      <th className="py-3 px-3 text-right w-20">{isEn ? 'Stamp (৳)' : 'স্ট্যাম্প (৳)'}</th>
+                      <th className="py-3 px-3 text-right w-28">{isEn ? 'Other Ded. (৳)' : 'অন্যান্য কর্তন (৳)'}</th>
+                      <th className="py-3 px-3 text-right w-28">{isEn ? 'Payable Bill (৳)' : 'প্রদেয় বিল (৳)'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -198,7 +201,7 @@ export default function LunchBillTable({
                   <tfoot>
                     <tr className="bg-slate-50 dark:bg-slate-800/50 font-bold text-slate-800 dark:text-slate-200 border-t border-slate-200 dark:border-slate-700">
                       <td colSpan={5} className="py-2.5 px-3 text-right">
-                        {cell.name} এর মোট:
+                        {isEn ? `Total (${cell.name}):` : `${cell.name} এর মোট:`}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {toBanglaDigits((cellClaim || 0).toLocaleString('en-US'))}
@@ -225,17 +228,19 @@ export default function LunchBillTable({
       <div className="p-4 lg:p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-200 dark:border-indigo-800 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-0.5">
           <h4 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-            সর্বমোট প্রদেয় বিলের বিবরণী
+            {isEn ? 'Grand Total Payable Bill Summary' : 'সর্বমোট প্রদেয় বিলের বিবরণী'}
           </h4>
           <p className="text-xs text-slate-500 font-medium">
-            মোট কর্মকর্তা: {toBanglaDigits(records.length)} জন | স্ট্যাম্প কর্তন: ৳{toBanglaDigits(totalStampAll)} | অন্যান্য কর্তন: ৳{toBanglaDigits(totalAdditionalAll)}
+            {isEn
+              ? `Total Officers: ${formatNumber(records.length)} | Stamp Ded.: ৳${formatNumber(totalStampAll)} | Other Ded.: ৳${formatNumber(totalAdditionalAll)}`
+              : `মোট কর্মকর্তা: ${toBanglaDigits(records.length)} জন | স্ট্যাম্প কর্তন: ৳${toBanglaDigits(totalStampAll)} | অন্যান্য কর্তন: ৳${toBanglaDigits(totalAdditionalAll)}`}
           </p>
         </div>
 
         <div className="text-right">
-          <div className="text-xs text-slate-500 font-bold uppercase tracking-wider">সর্বমোট নিট প্রদেয়</div>
+          <div className="text-xs text-slate-500 font-bold uppercase tracking-wider">{isEn ? 'Grand Total Net Payable' : 'সর্বমোট নিট প্রদেয়'}</div>
           <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">
-            ৳{toBanglaDigits((grandTotalNetAll || 0).toLocaleString('en-US'))}
+            ৳{isEn ? formatNumber(grandTotalNetAll || 0) : toBanglaDigits((grandTotalNetAll || 0).toLocaleString('en-US'))}
           </div>
         </div>
       </div>

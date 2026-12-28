@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/context/LanguageContext';
 import React from 'react';
 import { useProfile } from '@/context/ProfileContext';
 import { TableSkeleton } from '@/components/ui/Skeleton';
@@ -13,6 +14,8 @@ import UserFormModal from './components/UserFormModal';
 import UserAuditLogView from './components/UserAuditLogView';
 
 export default function UserManagementPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const { currentUser, refetchProfile } = useProfile();
   const isAdmin = currentUser?.role === 'ADMIN';
 
@@ -32,10 +35,10 @@ export default function UserManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 lg:p-6 rounded-2xl shadow-sm">
         <div className="space-y-1">
           <h1 className="text-xl lg:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <span>ব্যবহারকারী ও অ্যাকাউন্ট ব্যবস্থাপনা</span>
+            <span>{isEn ? 'User & Account Management' : 'ব্যবহারকারী ও অ্যাকাউন্ট ব্যবস্থাপনা'}</span>
           </h1>
           <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
-            প্রোফাইল সেটিংস, ব্যবহারকারী অ্যাকাউন্ট এবং সিস্টেম অ্যাক্সেস পারমিশন নিয়ন্ত্রণ করুন।
+            {isEn ? 'Manage profile settings, user accounts, and system access permissions.' : 'প্রোফাইল সেটিংস, ব্যবহারকারী অ্যাকাউন্ট এবং সিস্টেম অ্যাক্সেস পারমিশন নিয়ন্ত্রণ করুন।'}
           </p>
         </div>
 
@@ -51,7 +54,7 @@ export default function UserManagementPage() {
             }`}
           >
             <UserCheck size={15} />
-            <span>আমার প্রোফাইল</span>
+            <span>{isEn ? 'My Profile' : 'আমার প্রোফাইল'}</span>
           </button>
 
           {isAdmin && (
@@ -66,7 +69,7 @@ export default function UserManagementPage() {
                 }`}
               >
                 <Users size={15} />
-                <span>সকল ব্যবহারকারী</span>
+                <span>{isEn ? 'All Users' : 'সকল ব্যবহারকারী'}</span>
               </button>
 
               <button
@@ -79,7 +82,7 @@ export default function UserManagementPage() {
                 }`}
               >
                 <Shield size={15} />
-                <span>অডিট লগ</span>
+                <span>{isEn ? 'Audit Log' : 'অডিট লগ'}</span>
               </button>
             </>
           )}
@@ -175,10 +178,10 @@ export default function UserManagementPage() {
       {/* Confirm Delete User Dialog */}
       <ConfirmDialog
         isOpen={!!data.userToDelete}
-        title="ব্যবহারকারী মুছে ফেলার নিশ্চিতকরণ"
+        title={isEn ? 'Confirm Delete User' : 'ব্যবহারকারী মুছে ফেলার নিশ্চিতকরণ'}
         description={`আপনি কি নিশ্চিত যে "${data.userToDelete?.name}" (@${data.userToDelete?.username}) ব্যবহারকারী অ্যাকাউন্টটি মুছে ফেলতে চান?`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={data.confirmDeleteUser}
         onCancel={() => data.setUserToDelete(null)}

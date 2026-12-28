@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/context/LanguageContext';
 import React from 'react';
 import { AlertCircle, CheckCircle, Printer, X } from 'lucide-react';
 
@@ -22,6 +23,8 @@ export default function RosterHeaderBanner({
   orderRef,
   onExitEditMode
 }: RosterHeaderBannerProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <>
       {msgBanner && (
@@ -50,8 +53,8 @@ export default function RosterHeaderBanner({
       {/* Header Dashboard Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">ডিউটি রোস্টার ও অফিস আদেশ</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">কর্মকর্তাদের রোস্টার তৈরি করুন এবং সরকারি প্রটোকলে অফিস আদেশ (জিও) জেনারেট করুন।</p>
+          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Duty Roster & Office Orders' : 'ডিউটি রোস্টার ও অফিস আদেশ'}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{isEn ? 'Manage officer duty rosters and generate official Government Order (GO) memos.' : 'কর্মকর্তাদের রোস্টার তৈরি করুন এবং সরকারি প্রটোকলে অফিস আদেশ (জিও) জেনারেট করুন।'}</p>
         </div>
         
         <button
@@ -64,7 +67,7 @@ export default function RosterHeaderBanner({
           }`}
         >
           <Printer size={16} />
-          অফিস আদেশ (A4 সাইজ) দেখুন ও প্রিন্ট করুন
+          {isEn ? 'View & Print Office Order (A4)' : 'অফিস আদেশ (A4 সাইজ) দেখুন ও প্রিন্ট করুন'}
         </button>
       </div>
 
@@ -76,7 +79,7 @@ export default function RosterHeaderBanner({
               <AlertCircle size={18} className="animate-bounce" />
             </div>
             <div>
-              <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-400 uppercase tracking-wider">আর্কাইভ সম্পাদন মোড সক্রিয়</h4>
+              <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-400 uppercase tracking-wider">{isEn ? 'Archive Edit Mode Active' : 'আর্কাইভ সম্পাদন মোড সক্রিয়'}</h4>
               <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">
                 আপনি স্মারক সূত্র নম্বর <span className="font-mono font-bold text-amber-900 dark:text-amber-300 break-all">{orderRef}</span> এর অন্তর্গত অর্ডারটি এডিট করছেন।
               </p>
@@ -86,7 +89,7 @@ export default function RosterHeaderBanner({
             onClick={onExitEditMode}
             className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
           >
-            সম্পাদন মোড থেকে বের হন (নতুন অর্ডার শুরু করুন)
+            {isEn ? 'Exit Edit Mode (Start New Order)' : 'সম্পাদন মোড থেকে বের হন (নতুন অর্ডার শুরু করুন)'}
           </button>
         </div>
       )}

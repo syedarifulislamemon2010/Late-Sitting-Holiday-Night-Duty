@@ -1,3 +1,5 @@
+'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import { Calendar, X } from 'lucide-react';
 import { Holiday } from '../types';
 
@@ -16,6 +18,8 @@ export function HolidayReminderBanner({
   setShowHolidayReminder,
   onOpenHolidayModal
 }: HolidayReminderBannerProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const currentMonth = new Date().getMonth();
   const nextYear = new Date().getFullYear() + 1;
   const hasNextYearHolidays = holidays.some(h => h.date.startsWith(nextYear.toString()));
@@ -32,7 +36,7 @@ export function HolidayReminderBanner({
         </div>
         <div>
           <p className="text-sm font-bold text-amber-900 dark:text-amber-100">
-            📅 আগামী বছরের ({nextYear}) সরকারি ছুটির তালিকা এখনো আপলোড করা হয়নি।
+            {isEn ? `📅 The public holiday calendar for next year (${nextYear}) has not been uploaded yet.` : `📅 আগামী বছরের (${nextYear}) সরকারি ছুটির তালিকা এখনো আপলোড করা হয়নি।`}
           </p>
         </div>
       </div>
@@ -42,7 +46,7 @@ export function HolidayReminderBanner({
           onClick={onOpenHolidayModal}
           className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer"
         >
-          আপলোড করুন →
+          {isEn ? 'Upload Now →' : 'আপলোড করুন →'}
         </button>
         <button 
           type="button"

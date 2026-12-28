@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -17,20 +18,26 @@ import { toBanglaDigits } from '@/lib/bengali-converter';
 import SummaryReportModal from './components/SummaryReportModal';
 import { AnalyticsSkeleton } from '@/components/ui/Skeleton';
 
+function AnalyticsChartsLoading() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  return (
+    <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-bold text-slate-400 dark:text-slate-400">{isEn ? 'Loading analytics charts...' : 'গ্রাফিক্যাল চার্ট লোড হচ্ছে...'}</p>
+      </div>
+    </div>
+  );
+}
+
 // Dynamically import the charts component to disable Server-Side Rendering (SSR) for Recharts.
 // This completely resolves hydration mismatch and SSR "window is not defined" warnings.
 const AnalyticsCharts = dynamic(
   () => import('./components/AnalyticsCharts'),
   { 
     ssr: false,
-    loading: () => (
-      <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-bold text-slate-400 dark:text-slate-400">গ্রাফিক্যাল চার্ট লোড হচ্ছে...</p>
-        </div>
-      </div>
-    )
+    loading: () => <AnalyticsChartsLoading />
   }
 );
 
@@ -88,7 +95,9 @@ interface MultiSelectProps {
   placeholder?: string;
 }
 
-function MultiSelect({ options, selectedValues, onChange, placeholder = 'সিলেক্ট করুন' }: MultiSelectProps) {
+function MultiSelect({ options, selectedValues, onChange, placeholder }: MultiSelectProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [isOpen, setIsOpen] = useState(false);
   
   useEffect(() => {
@@ -123,8 +132,8 @@ function MultiSelect({ options, selectedValues, onChange, placeholder = 'সি�
   };
 
   const displayLabel = () => {
-    if (selectedValues.length === 0) return placeholder;
-    if (selectedValues.length === options.length) return 'সবগুলো সিলেক্টেড';
+    if (selectedValues.length === 0) return placeholder || (isEn ? 'Select...' : 'সিলেক্ট করুন');
+    if (selectedValues.length === options.length) return isEn ? 'All Selected' : 'সবগুলো সিলেক্টেড';
     return options
       .filter(o => selectedValues.includes(o.value))
       .map(o => o.label)
@@ -154,7 +163,7 @@ function MultiSelect({ options, selectedValues, onChange, placeholder = 'সি�
               onChange={() => {}}
               className="accent-primary h-4 w-4 rounded-md border-slate-350 dark:border-slate-700" 
             />
-            <span>সবগুলো (Select All)</span>
+            <span>{isEn ? 'Select All' : 'সবগুলো (Select All)'}</span>
           </div>
           <div className="space-y-0.5">
             {options.map((opt) => {
@@ -202,6 +211,8 @@ interface LeavePattern {
 }
 
 export default function AnalyticsDashboardPage() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showMonthlySummary, setShowMonthlySummary] = useState(true);
@@ -388,7 +399,7 @@ export default function AnalyticsDashboardPage() {
             <TrendingUp size={20} />
           </div>
           <div className="flex-1 z-10">
-            <h3 className="text-sm font-bold text-indigo-900 dark:text-indigo-100 mb-1">📋 গত মাসের এক্সিকিউটিভ সামারি</h3>
+            <h3 className="text-sm font-bold text-indigo-900 dark:text-indigo-100 mb-1">{isEn ? '📋 Last Month Executive Summary' : '📋 গত মাসের এক্সিকিউটিভ সামারি'}</h3>
             <p className="text-xs text-indigo-700 dark:text-indigo-300 font-medium leading-relaxed">
               সেল-ওয়াইজ ডিউটি ও খরচের বিশ্লেষণ দেখতে নিচে স্ক্রল করুন
             </p>
@@ -414,7 +425,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট রিলিজ হওয়া বিল</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalReleasedBills.toString())} টি</p>
-                <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold">সকল সেল ভিত্তিক চূড়ান্ত আদেশ</p>
+                <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold">{isEn ? 'Finalized orders across all cells' : 'সকল সেল ভিত্তিক চূড়ান্ত আদেশ'}</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-xs border border-blue-100 dark:border-blue-900/50 shrink-0">
                 📊
@@ -426,7 +437,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট ডিউটি সম্পন্ন</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalDutiesCompleted.toString())} টি</p>
-                <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">লেট, হলিডে ও নাইট ডিউটি</p>
+                <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">{isEn ? 'Late Sitting, Holiday & Night Duty' : 'লেট, হলিডে ও নাইট ডিউটি'}</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shadow-xs border border-indigo-100 dark:border-indigo-900/50 shrink-0">
                 ✅
@@ -438,7 +449,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-1">
                 <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট অনুমোদিত ভাতা খরচ</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">৳ {toBanglaDigits(totalOrgBudget.toLocaleString())}/-</p>
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">বাজেট ও ভাতা ব্যয় বিভাজন</p>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{isEn ? 'Budget & allowance breakdown' : 'বাজেট ও ভাতা ব্যয় বিভাজন'}</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-bold shadow-xs border border-emerald-100 dark:border-emerald-900/50 shrink-0">
                 ৳
@@ -461,7 +472,7 @@ export default function AnalyticsDashboardPage() {
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-20">
             <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-bold text-xs">
               <Filter size={16} className="text-primary" />
-              <span>ডিউটি ও বিল ফিল্টারিং:</span>
+              <span>{isEn ? 'Duty & Bill Filtering:' : 'ডিউটি ও বিল ফিল্টারিং:'}</span>
               {hasActiveFilters && (
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               )}
@@ -473,7 +484,7 @@ export default function AnalyticsDashboardPage() {
               {currentUser?.role === 'ADMIN' && (
                 <>
                   <div className="flex items-center gap-1.5 animate-in fade-in">
-                    <label className="text-xs text-slate-400 font-bold uppercase font-sans">সেল</label>
+                    <label className="text-xs text-slate-400 font-bold uppercase font-sans">{isEn ? 'Cell' : 'সেল'}</label>
                     <div className="relative">
                       <select
                         value={selectedCellId}
@@ -484,7 +495,7 @@ export default function AnalyticsDashboardPage() {
                             : 'border-slate-200 dark:border-slate-800 focus:border-primary'
                         }`}
                       >
-                        <option value="all">ওভারল (সব সেল)</option>
+                        <option value="all">{isEn ? 'Overall (All Cells)' : 'ওভারল (সব সেল)'}</option>
                         {cellsList.map((cell) => (
                           <option key={cell.id} value={String(cell.id)}>
                             {cell.name}
@@ -499,7 +510,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Duty Type Filter */}
               <div className="flex items-center gap-1.5 animate-in fade-in">
-                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">ডিউটি ধরন</label>
+                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">{isEn ? 'Duty Type' : 'ডিউটি ধরন'}</label>
                 <MultiSelect
                   options={DUTY_TYPE_OPTIONS}
                   selectedValues={selectedDutyTypes}
@@ -512,7 +523,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Month Filter */}
               <div className="flex items-center gap-1.5 animate-in fade-in">
-                <label className="text-xs text-slate-455 font-bold uppercase dark:text-slate-400">মাস</label>
+                <label className="text-xs text-slate-455 font-bold uppercase dark:text-slate-400">{isEn ? 'Month' : 'মাস'}</label>
                 <MultiSelect
                   options={monthsOptions}
                   selectedValues={selectedMonths}
@@ -525,7 +536,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Year Filter */}
               <div className="flex items-center gap-1.5">
-                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">বছর</label>
+                <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">{isEn ? 'Year' : 'বছর'}</label>
                 <select
                   value={selectedYear}
                   onChange={(e) => {

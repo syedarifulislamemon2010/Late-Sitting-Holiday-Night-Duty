@@ -1,3 +1,5 @@
+'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
@@ -7,6 +9,8 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/60 dark:border-slate-800/80 pb-6">
       <div>
@@ -24,7 +28,7 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
           </span>
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">
-          জনতা ব্যাংক পিএলসি. এর অনলাইন ব্যাংকিং ডিপার্টমেন্টের লেট সিটিং, ছুটির দিন, রাত্রীকালীন ডিউটি, ছুটি ও অফিস অটোমেশনের রিয়েল-টাইম সারসংক্ষেপ।
+          {isEn ? 'Real-time overview of Late Sitting, Holiday Duty, Night Shift, Leave & Office Automation for Online Banking Department, Janata Bank PLC.' : 'জনতা ব্যাংক পিএলসি. এর অনলাইন ব্যাংকিং ডিপার্টমেন্টের লেট সিটিং, ছুটির দিন, রাত্রীকালীন ডিউটি, ছুটি ও অফিস অটোমেশনের রিয়েল-টাইম সারসংক্ষেপ।'}
         </p>
 
         {/* Navigation Intelligence Layer (Recently Visited) */}
@@ -32,7 +36,7 @@ export function DashboardHeader({ recentModules }: DashboardHeaderProps) {
           <div className="flex flex-wrap items-center gap-2 mt-4 text-xs font-bold text-slate-400 font-sans">
             <span className="flex items-center gap-1">
               <Sparkles size={11} className="text-indigo-500 shrink-0" />
-              <span>সাম্প্রতিক কার্যক্রম:</span>
+              <span>{isEn ? 'Recent Activity:' : 'সাম্প্রতিক কার্যক্রম:'}</span>
             </span>
             {recentModules.map((mod, idx) => (
               <Link 

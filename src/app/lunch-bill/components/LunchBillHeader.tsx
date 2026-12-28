@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@/context/LanguageContext';
 import React from 'react';
 import { 
   Printer, 
@@ -13,7 +14,6 @@ import {
   Calendar,
   RefreshCw
 } from 'lucide-react';
-import { toBanglaDigits } from '@/lib/bengali-converter';
 
 interface LunchBillHeaderProps {
   selectedMonth: string;
@@ -59,26 +59,20 @@ export default function LunchBillHeader({
   onSyncLeaves,
   syncingLeaves = false
 }: LunchBillHeaderProps) {
-  const monthNames = [
-    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
-  ];
-
-  const getBanglaMonthName = (monthStr: string): string => {
-    if (!monthStr || !monthStr.includes('-')) return '';
-    const [year, month] = monthStr.split('-');
-    const idx = parseInt(month, 10) - 1;
-    return `${monthNames[idx]} ${toBanglaDigits(year)}`;
-  };
+  const { lang, formatNumber, formatMonthYear } = useLanguage();
+  const isEn = lang === 'en';
+  const monthNames = isEn
+    ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 lg:p-6 rounded-2xl shadow-sm">
       <div className="space-y-1">
         <h1 className="text-xl lg:text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-          <span>দুপুরের খাবারের বিল বিবরণী (Lunch Bill)</span>
+          <span>{isEn ? 'Lunch Allowance Bill Statement' : 'দুপুরের খাবারের বিল বিবরণী (Lunch Bill)'}</span>
         </h1>
         <p className="text-xs lg:text-sm text-slate-500 dark:text-slate-400">
-          কর্মকর্তাদের দুপুরের খাবার ভাতা বিল প্রস্তুত, অটো ক্যালকুলেশন ও প্রিন্ট ফরম্যাট।
+          {isEn ? 'Prepare, auto-calculate, and print officer lunch allowance bills.' : 'কর্মকর্তাদের দুপুরের খাবার ভাতা বিল প্রস্তুত, অটো ক্যালকুলেশন ও প্রিন্ট ফরম্যাট।'}
         </p>
       </div>
 
@@ -91,7 +85,7 @@ export default function LunchBillHeader({
             className="flex items-center gap-2 px-3.5 py-2 text-xs lg:text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-sm"
           >
             <Calendar size={16} className="text-indigo-600 dark:text-indigo-400" />
-            <span>{getBanglaMonthName(selectedMonth) || 'মাস নির্বাচন করুন'}</span>
+            <span>{selectedMonth && selectedMonth.includes('-') ? (() => { const [yy, mm] = selectedMonth.split('-'); return formatMonthYear(parseInt(mm, 10) - 1, parseInt(yy, 10)); })() : (isEn ? 'Select Month' : 'মাস নির্বাচন করুন')}</span>
             <ChevronDown size={14} className="text-slate-400" />
           </button>
 
@@ -106,7 +100,7 @@ export default function LunchBillHeader({
                   <ChevronLeft size={16} />
                 </button>
                 <span className="font-bold text-sm text-slate-800 dark:text-slate-100">
-                  {toBanglaDigits(currentPickerYear)} খ্রিষ্টাব্দ
+                  {isEn ? currentPickerYear : `${formatNumber(currentPickerYear)} খ্রিষ্টাব্দ`}
                 </span>
                 <button
                   type="button"
@@ -146,7 +140,7 @@ export default function LunchBillHeader({
 
         {/* Working Days */}
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300">
-          <span>কার্যদিবস:</span>
+          <span>{isEn ? 'Working Days:' : 'কার্যদিবস:'}</span>
           {workingDaysLoading ? (
             <Loader2 size={14} className="animate-spin text-indigo-600" />
           ) : (
@@ -159,7 +153,7 @@ export default function LunchBillHeader({
               className="w-12 text-center font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-0.5 text-xs text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           )}
-          <span>দিন</span>
+          <span>{isEn ? 'days' : 'দিন'}</span>
         </div>
 
         {/* Advanced Filters Button */}
@@ -173,7 +167,7 @@ export default function LunchBillHeader({
           }`}
         >
           <Sliders size={14} />
-          <span>কর্তন সেটিংস</span>
+          <span>{isEn ? 'Deduction Settings' : 'কর্তন সেটিংস'}</span>
           {showAdvancedFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
@@ -187,7 +181,7 @@ export default function LunchBillHeader({
             className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-all cursor-pointer shadow-xs disabled:opacity-50"
           >
             <RefreshCw size={14} className={syncingLeaves ? "animate-spin text-blue-600" : "text-blue-600 dark:text-blue-400"} />
-            <span>ছুটি সিঙ্ক</span>
+            <span>{isEn ? 'Sync Leave' : 'ছুটি সিঙ্ক'}</span>
           </button>
         )}
 
@@ -199,7 +193,7 @@ export default function LunchBillHeader({
           className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs lg:text-sm font-bold rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-50"
         >
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-          <span>সংরক্ষণ</span>
+          <span>{isEn ? 'Save' : 'সংরক্ষণ'}</span>
         </button>
 
         {/* Print / Preview Button */}
@@ -210,7 +204,7 @@ export default function LunchBillHeader({
           className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs lg:text-sm font-bold rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-50"
         >
           {generating ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}
-          <span>প্রিন্ট / PDF</span>
+          <span>{isEn ? 'Print / PDF' : 'প্রিন্ট / PDF'}</span>
         </button>
       </div>
     </div>

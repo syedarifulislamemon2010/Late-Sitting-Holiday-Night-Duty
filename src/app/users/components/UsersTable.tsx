@@ -7,6 +7,7 @@ import { User, Cell, getPalette, extractNickname } from '../types';
 import { Edit3, Trash2, UserPlus, Users as UsersIcon } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { resolveUserNameFields } from '@/lib/bilingual-name-helper';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface UsersTableProps {
   users: User[];
@@ -22,16 +23,18 @@ export default function UsersTable({
   onOpenEditModal,
   onDeleteUser
 }: UsersTableProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <UsersIcon size={20} className="text-indigo-600" />
-            <span>সিস্টেম ব্যবহারকারী তালিকা</span>
+            <span>{isEn ? 'System Users Directory' : 'সিস্টেম ব্যবহারকারী তালিকা'}</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            মোট ব্যবহারকারী: {toBanglaDigits(users.length)} জন
+            {isEn ? `Total users: ${formatNumber(users.length)}` : `মোট ব্যবহারকারী: ${toBanglaDigits(users.length)} জন`}
           </p>
         </div>
 
@@ -40,7 +43,7 @@ export default function UsersTable({
           size="sm"
           className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer"
         >
-          <UserPlus size={14} /> নতুন ব্যবহারকারী যোগ করুন
+          <UserPlus size={14} /> {isEn ? 'Add New User' : 'নতুন ব্যবহারকারী যোগ করুন'}
         </Button>
       </div>
 
@@ -82,7 +85,7 @@ export default function UsersTable({
                               : 'text-sky-600 dark:text-sky-400'
                           }`}
                         >
-                          {primaryScript === 'en' ? '+ বাংলা নাম যোগ করুন' : '+ ইংরেজি নাম যোগ করুন'}
+                          {primaryScript === 'en' ? (isEn ? '+ Add Bangla Name' : '+ বাংলা নাম যোগ করুন') : (isEn ? '+ Add English Name' : '+ ইংরেজি নাম যোগ করুন')}
                         </button>
                       )}
                       <p className="text-xs font-mono text-slate-400 mt-0.5">
@@ -110,7 +113,7 @@ export default function UsersTable({
 
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
-                    অ্যাসাইনকৃত সেল:
+                    {isEn ? 'Assigned Cells:' : 'অ্যাসাইনকৃত সেল:'}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {user.cells && user.cells.length > 0 ? (
@@ -123,7 +126,7 @@ export default function UsersTable({
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-slate-400 italic">কোনো নির্দিষ্ট সেল নেই</span>
+                      <span className="text-xs text-slate-400 italic">{isEn ? 'No cell assigned' : 'কোনো নির্দিষ্ট সেল নেই'}</span>
                     )}
                   </div>
                 </div>
@@ -135,7 +138,7 @@ export default function UsersTable({
                   variant="outline"
                   onClick={() => onOpenEditModal(user)}
                   className="p-1.5 h-auto text-xs text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
-                  title="এডিট"
+                  title={isEn ? 'Edit' : 'এডিট'}
                 >
                   <Edit3 size={13} />
                 </Button>
@@ -144,7 +147,7 @@ export default function UsersTable({
                   variant="outline"
                   onClick={() => onDeleteUser(user.id)}
                   className="p-1.5 h-auto text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                  title="মুছে ফেলুন"
+                  title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                 >
                   <Trash2 size={13} />
                 </Button>

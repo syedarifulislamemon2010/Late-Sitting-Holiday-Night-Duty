@@ -3,6 +3,7 @@
 import React from 'react';
 import { Search, Filter } from 'lucide-react';
 import { Cell } from '../types';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface LunchBillFiltersProps {
   searchQuery: string;
@@ -43,6 +44,8 @@ export default function LunchBillFilters({
   applyDesignationRates,
   isAdmin
 }: LunchBillFiltersProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <div className="space-y-4">
       {/* Search & Basic Filters Bar */}
@@ -51,7 +54,7 @@ export default function LunchBillFilters({
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="কর্মকর্তার নাম, পদবি বা ব্যাংক আইডি দিয়ে খুঁজুন..."
+            placeholder={isEn ? 'Search by name, designation or Bank ID...' : 'কর্মকর্তার নাম, পদবি বা ব্যাংক আইডি দিয়ে খুঁজুন...'}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-200 placeholder:text-slate-400"
@@ -66,7 +69,7 @@ export default function LunchBillFilters({
               onChange={e => setFilterCell(e.target.value)}
               className="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
             >
-              <option value="ALL">সকল সেল</option>
+              <option value="ALL">{isEn ? 'All Cells' : 'সকল সেল'}</option>
               {cells.map(c => (
                 <option key={c.id} value={c.id.toString()}>{c.name}</option>
               ))}
@@ -80,7 +83,7 @@ export default function LunchBillFilters({
         <div className="p-4 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 rounded-2xl space-y-3 animate-in fade-in duration-200">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-indigo-100 dark:border-indigo-900/40">
             <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
-              অতিরিক্ত কর্তন ব্যবস্থাপনা (Additional Deductions):
+              {isEn ? 'Additional Deductions:' : 'অতিরিক্ত কর্তন ব্যবস্থাপনা (Additional Deductions):'}
             </span>
             
             <div className="flex items-center gap-2">
@@ -92,7 +95,7 @@ export default function LunchBillFilters({
                   onChange={() => setDeductionMode('manual')}
                   className="text-indigo-600 focus:ring-indigo-500"
                 />
-                ম্যানুয়াল
+                {isEn ? 'Manual' : 'ম্যানুয়াল'}
               </label>
               <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
@@ -102,7 +105,7 @@ export default function LunchBillFilters({
                   onChange={() => setDeductionMode('flat')}
                   className="text-indigo-600 focus:ring-indigo-500"
                 />
-                সবার জন্য সমান
+                {isEn ? 'Flat for All' : 'সবার জন্য সমান'}
               </label>
               <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
@@ -112,14 +115,14 @@ export default function LunchBillFilters({
                   onChange={() => setDeductionMode('designation')}
                   className="text-indigo-600 focus:ring-indigo-500"
                 />
-                পদবি ভিত্তিক
+                {isEn ? 'By Designation' : 'পদবি ভিত্তিক'}
               </label>
             </div>
           </div>
 
           {deductionMode === 'flat' && (
             <div className="flex items-center gap-3 pt-1">
-              <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">সমান কর্তনের পরিমাণ (টাকা):</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{isEn ? 'Flat Deduction Amount (Tk):' : 'সমান কর্তনের পরিমাণ (টাকা):'}</span>
               <input
                 type="number"
                 min="0"

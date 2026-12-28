@@ -1,6 +1,7 @@
+'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import { BarChart3, Building2, TrendingUp, X, Loader2 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { toBanglaDigits } from '@/lib/bengali-converter';
 
 interface AnalyticsDrillDownPanelProps {
   activeChart: 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
@@ -17,13 +18,15 @@ export function AnalyticsDrillDownPanel({
   cellWiseData,
   monthlyTrend
 }: AnalyticsDrillDownPanelProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-6 animate-in slide-in-from-bottom-4 duration-300 font-sans">
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/60 pb-3">
         <div className="flex items-center gap-2">
           <BarChart3 className="text-indigo-650" size={20} />
           <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base">
-            {activeChart === 'LATE_SITTING' ? 'লেট সিটিং ডিউটি' : activeChart === 'HOLIDAY' ? 'ছুটির দিন ডিউটি' : 'রাত্রীকালীন ডিউটি'} বিশ্লেষণ ও ট্রেন্ড
+            {isEn ? (activeChart === 'LATE_SITTING' ? 'Late Sitting Duty Analytics & Trend' : activeChart === 'HOLIDAY' ? 'Holiday Duty Analytics & Trend' : 'Night Shift Analytics & Trend') : `${activeChart === 'LATE_SITTING' ? 'লেট সিটিং ডিউটি' : activeChart === 'HOLIDAY' ? 'ছুটির দিন ডিউটি' : 'রাত্রীকালীন ডিউটি'} বিশ্লেষণ ও ট্রেন্ড`}
           </h3>
         </div>
         <button 
@@ -37,7 +40,7 @@ export function AnalyticsDrillDownPanel({
       {chartLoading ? (
         <div className="flex flex-col items-center justify-center py-12 space-y-3">
           <Loader2 className="animate-spin text-indigo-505" size={28} />
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">অ্যানালিটিক্স লোড হচ্ছে...</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Loading analytics...' : 'অ্যানালিটিক্স লোড হচ্ছে...'}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -45,13 +48,13 @@ export function AnalyticsDrillDownPanel({
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <Building2 size={13} className="text-indigo-500 shrink-0" />
-              <span>সেল ভিত্তিক ডিউটি বিভাজন (Cell Split)</span>
+              <span>{isEn ? 'Cell-wise Duty Breakdown' : 'সেল ভিত্তিক ডিউটি বিভাজন (Cell Split)'}</span>
             </h4>
             {cellWiseData.length === 0 ? (
               <EmptyState
                 icon={Building2}
-                title="কোনো সেল রেকর্ড নেই"
-                description="বর্তমানে এই ক্যাটাগরির কোনো সেল-ভিত্তিক ডিউটি রেকর্ড পাওয়া যায়নি।"
+                title={isEn ? 'No Cell Records' : 'কোনো সেল রেকর্ড নেই'}
+                description={isEn ? 'No cell-wise duty records found for this category.' : 'বর্তমানে এই ক্যাটাগরির কোনো সেল-ভিত্তিক ডিউটি রেকর্ড পাওয়া যায়নি।'}
                 className="py-6"
               />
             ) : (
@@ -63,7 +66,7 @@ export function AnalyticsDrillDownPanel({
                     <div key={idx} className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-350">
                         <span>{item.name}</span>
-                        <span className="font-sans font-bold">{toBanglaDigits(item.count)} টি</span>
+                        <span className="font-sans font-bold">{formatNumber(item.count)} {isEn ? 'duties' : 'টি'}</span>
                       </div>
                       <div className="h-2 w-full bg-slate-100 dark:bg-slate-800/80 rounded-full overflow-hidden">
                         <div 
@@ -82,14 +85,14 @@ export function AnalyticsDrillDownPanel({
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <TrendingUp size={13} className="text-emerald-500 shrink-0" />
-              <span>মাসিক ট্রেন্ড গ্রাফ (Monthly Trend)</span>
+              <span>{isEn ? 'Monthly Duty Trend' : 'মাসিক ট্রেন্ড গ্রাফ (Monthly Trend)'}</span>
             </h4>
             
             {monthlyTrend.length === 0 || Math.max(...monthlyTrend.map(t => t.count)) === 0 ? (
               <EmptyState
                 icon={TrendingUp}
-                title="কোনো ট্রেন্ড ডাটা নেই"
-                description="বর্তমানে প্রদর্শনের জন্য কোনো মাসিক ডিউটি ট্রেন্ড পাওয়া যায়নি।"
+                title={isEn ? 'No Trend Data' : 'কোনো ট্রেন্ড ডাটা নেই'}
+                description={isEn ? 'No monthly duty trend available right now.' : 'বর্তমানে প্রদর্শনের জন্য কোনো মাসিক ডিউটি ট্রেন্ড পাওয়া যায়নি।'}
                 className="py-6"
               />
             ) : (

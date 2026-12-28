@@ -29,6 +29,8 @@ interface UserSession {
 }
 
 export default function Navbar() {
+  const { lang, toggleLang } = useLanguage();
+  const isEn = lang === 'en';
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
@@ -135,24 +137,30 @@ export default function Navbar() {
     if (pathname === '/' || cleanPath === 'dashboard' || cleanPath === '') {
       return (
         <Link href="/dashboard" className="text-slate-800 dark:text-slate-200 font-bold text-sm sm:text-base hover:text-primary transition-colors" style={{ letterSpacing: 'normal' }}>
-          ড্যাশবোর্ড
+          {isEn ? 'Dashboard' : 'ড্যাশবোর্ড'}
         </Link>
       );
     }
 
-    const routeMap: Record<string, { section: string; title: string }> = {
-      'executive': { section: 'প্রশাসনিক কার্যক্রম', title: 'নির্বাহী প্যানেল' },
-      'audit': { section: 'প্রশাসনিক কার্যক্রম', title: 'অডিট লগ' },
-      'employees': { section: 'প্রশাসনিক কার্যক্রম', title: 'কর্মকর্তাবৃন্দ' },
-      'roster': { section: 'প্রশাসনিক কার্যক্রম', title: 'অফিস আদেশ ও ডিউটি রোস্টার' },
-      'billing': { section: 'বিল ও ভাতাসমূহ', title: 'বিল ও ভাতার বিবরণী' },
-      'lunch-bill': { section: 'বিল ও ভাতাসমূহ', title: 'লাঞ্চ বিল শিট' },
-      'closing-bill': { section: 'বিল ও ভাতাসমূহ', title: 'ক্লোজিং বিল শিট' },
-      'leave': { section: 'আবেদনপত্র', title: 'ছুটির আবেদন' },
-      'hardware-requisition': { section: 'আবেদনপত্র', title: 'হার্ডওয়্যার রিকুইজিশন' },
-      'documents': { section: 'অন্যান্য', title: 'আর্কাইভ' },
-      'trash': { section: 'অন্যান্য', title: 'রিসাইকেল বিন' },
-      'users': { section: 'সেটিংস', title: 'ব্যবহারকারী সেটিংস' }
+    const routeMap: Record<string, { section: string; title: string; sectionUrl: string }> = {
+      'analytics': { section: isEn ? 'Overview' : 'মূল মেনু', title: isEn ? 'Analytics' : 'অ্যানালিটিক্স', sectionUrl: '/dashboard' },
+      'cells': { section: isEn ? 'Administration' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Cells' : 'সেলসমূহ', sectionUrl: '/cells' },
+      'executive': { section: isEn ? 'Administration' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল', sectionUrl: '/employees' },
+      'audit': { section: isEn ? 'Administration' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Audit Log' : 'অডিট লগ', sectionUrl: '/employees' },
+      'backup': { section: isEn ? 'Administration' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Backup & Restore' : 'ব্যাকআপ ও পুনরুদ্ধার', sectionUrl: '/backup' },
+      'employees': { section: isEn ? 'Administration' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ', sectionUrl: '/employees' },
+      'roster': { section: isEn ? 'Duty & Billing' : 'প্রশাসনিক কার্যক্রম', title: isEn ? 'Duty Orders & Roster' : 'অফিস আদেশ ও ডিউটি রোস্টার', sectionUrl: '/roster' },
+      'billing': { section: isEn ? 'Duty & Billing' : 'বিল ও ভাতাসমূহ', title: isEn ? 'Bill Preparation' : 'বিল ও ভাতার বিবরণী', sectionUrl: '/billing' },
+      'lunch-bill': { section: isEn ? 'Allowance Sheets' : 'বিল ও ভাতাসমূহ', title: isEn ? 'Lunch Bill Sheet' : 'লাঞ্চ বিল শিট', sectionUrl: '/lunch-bill' },
+      'closing-bill': { section: isEn ? 'Allowance Sheets' : 'বিল ও ভাতাসমূহ', title: isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট', sectionUrl: '/closing-bill' },
+      'leave': { section: isEn ? 'Applications' : 'আবেদনপত্র', title: isEn ? 'Leave Applications' : 'ছুটির আবেদন', sectionUrl: '/leave' },
+      'hardware-requisition': { section: isEn ? 'Applications' : 'আবেদনপত্র', title: isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন', sectionUrl: '/hardware-requisition' },
+      'taz-committee-form': { section: isEn ? 'Forms' : 'ফরম ও রিকুইজিশন', title: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', sectionUrl: '/taz-committee-form' },
+      'documents': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Documents Archive' : 'আর্কাইভ', sectionUrl: '/documents' },
+      'trash': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Recycle Bin' : 'রিসাইকেল বিন', sectionUrl: '/trash' },
+      'help': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Help & Guide' : 'সাহায্য ও নির্দেশিকা', sectionUrl: '/help' },
+      'my-portal': { section: isEn ? 'Portal' : 'আমার পোর্টাল', title: isEn ? 'My Portal' : 'আমার পোর্টাল', sectionUrl: '/my-portal' },
+      'users': { section: isEn ? 'Settings' : 'সেটিংস', title: isEn ? 'User Settings' : 'ব্যবহারকারী সেটিংস', sectionUrl: '/users' }
     };
 
     const item = routeMap[cleanPath];
@@ -165,18 +173,10 @@ export default function Navbar() {
       );
     }
 
-    const sectionUrls: Record<string, string> = {
-      'প্রশাসনিক কার্যক্রম': '/employees',
-      'বিল ও ভাতাসমূহ': '/billing',
-      'আবেদনপত্র': '/leave',
-      'অন্যান্য': '/documents',
-      'সেটিংস': '/users'
-    };
-
     return (
       <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 select-none min-w-0 truncate">
         <Link 
-          href={sectionUrls[item.section] || '#'} 
+          href={item.sectionUrl || '#'} 
           className="hidden sm:inline hover:text-primary transition-colors shrink-0" 
           style={{ letterSpacing: 'normal' }}
         >
@@ -194,7 +194,6 @@ export default function Navbar() {
     );
   };
 
-  const { lang, toggleLang } = useLanguage();
   const bnDisplayName = (currentUser?.name || '').replace(/^(জনাব|জনাবা)\s+/, '').trim();
   const enDisplayName = (currentUser?.nameEn || '').trim();
   const userDisplayName = lang === 'en' && enDisplayName ? enDisplayName : (bnDisplayName || enDisplayName);
@@ -223,7 +222,7 @@ export default function Navbar() {
         >
           <div className="flex items-center gap-2">
             <Search size={14} className="text-slate-400 dark:text-slate-500" />
-            <span className="font-semibold text-xs text-slate-550 dark:text-slate-400">সার্চ করুন...</span>
+            <span className="font-semibold text-xs text-slate-550 dark:text-slate-400">{isEn ? 'Search...' : 'সার্চ করুন...'}</span>
           </div>
           <span className="px-1.5 py-0.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md font-sans text-xs font-bold shadow-xs">Ctrl + K</span>
         </button>
@@ -253,7 +252,7 @@ export default function Navbar() {
           aria-label={isDark ? 'লাইট মোডে পরিবর্তন করুন' : 'ডার্ক মোডে পরিবর্তন করুন'}
           aria-pressed={isDark}
           className="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all cursor-pointer shadow-xs flex items-center justify-center"
-          title={isDark ? "লাইট মোড" : "ডার্ক মোড"}
+          title={isDark ? (isEn ? "Light Mode" : "লাইট মোড") : (isEn ? "Dark Mode" : "ডার্ক মোড")}
         >
           {isDark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
@@ -286,7 +285,7 @@ export default function Navbar() {
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">{secondaryDisplayName}</p>
                   )}
                   <p className="text-xs text-slate-400 font-semibold truncate mt-0.5">
-                    {currentUser?.role === 'ADMIN' ? 'সিস্টেম অ্যাডমিনিস্ট্রেটর' : 'ডিপার্টমেন্টাল ইউজার'}
+                    {currentUser?.role === 'ADMIN' ? (isEn ? 'System Administrator' : 'সিস্টেম অ্যাডমিনিস্ট্রেটর') : currentUser?.role === 'EMPLOYEE' ? (isEn ? 'Officer' : 'কর্মকর্তা') : (isEn ? 'Departmental User' : 'ডিপার্টমেন্টাল ইউজার')}
                   </p>
                 </div>
               </div>
@@ -300,7 +299,7 @@ export default function Navbar() {
                   className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer text-sm font-semibold"
                 >
                   <Settings size={16} className="text-slate-500" />
-                  <span>সেটিংস (Settings)</span>
+                  <span>{isEn ? 'Settings' : 'সেটিংস'}</span>
                 </Link>
 
                 {/* Log out */}
@@ -309,7 +308,7 @@ export default function Navbar() {
                   className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 transition-colors text-left cursor-pointer text-sm font-semibold border-t border-dashed border-slate-100 dark:border-slate-800 pt-3 mt-2"
                 >
                   <LogOut size={16} />
-                  <span>লগ আউট (Log Out)</span>
+                  <span>{isEn ? 'Log Out' : 'লগ আউট'}</span>
                 </button>
               </div>
             </div>

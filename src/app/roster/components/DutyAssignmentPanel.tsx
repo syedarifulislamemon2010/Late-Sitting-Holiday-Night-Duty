@@ -24,6 +24,7 @@ import CalendarDatePicker from './CalendarDatePicker';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
 import dynamic from 'next/dynamic';
+import { useLanguage } from '@/context/LanguageContext';
 
 const RosterOCRImport = dynamic(() => import('./RosterOCRImport'), { ssr: false });
 
@@ -111,6 +112,8 @@ export default function DutyAssignmentPanel({
   handleBulkDutyImport,
   isSubmitDisabled
 }: DutyAssignmentPanelProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   // Option 1 toggle employee
   const handleOpt1EmployeeToggle = (empId: number) => {
     setOpt1Assignments(prev => {
@@ -273,9 +276,9 @@ export default function DutyAssignmentPanel({
       <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <div className="flex flex-col">
           <h3 className="font-bold text-slate-800 dark:text-slate-100 text-base">
-            {editingDuty ? 'ডিউটি তথ্য আপডেট' : isEditingArchive ? 'আর্কাইভ অর্ডার আপডেট' : 'ডিউটি অ্যাসাইনমেন্ট প্যানেল'}
+            {editingDuty ? (isEn ? 'Update Duty Details' : 'ডিউটি তথ্য আপডেট') : isEditingArchive ? (isEn ? 'Update Archive Order' : 'আর্কাইভ অর্ডার আপডেট') : (isEn ? 'Duty Assignment Panel' : 'ডিউটি অ্যাসাইনমেন্ট প্যানেল')}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">ডিউটি রোস্টার ও অফিস আদেশ জেনারেটর।</p>
+          <p className="text-xs text-slate-400 mt-0.5">{isEn ? 'Duty roster & office order generator.' : 'ডিউটি রোস্টার ও অফিস আদেশ জেনারেটর।'}</p>
         </div>
         {!isAssignmentPrimary && (
           <button
@@ -287,7 +290,7 @@ export default function DutyAssignmentPanel({
             className="hidden xl:flex items-center gap-1.5 px-3 py-1 bg-blue-50 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-semibold transition-all cursor-pointer"
           >
             <ChevronLeft size={14} className="animate-pulse" />
-            প্যানেল বড় করুন
+            {isEn ? 'Expand Panel' : 'প্যানেল বড় করুন'}
           </button>
         )}
       </div>
@@ -307,7 +310,7 @@ export default function DutyAssignmentPanel({
               }`}
             >
               <Calendar size={13} />
-              অপশন ১: সেল ও কর্মকর্তা ভিত্তিক (মাল্টিপল ডেট)
+              {isEn ? 'Option 1: Cell & Officer Wise (Multi-Date)' : 'অপশন ১: সেল ও কর্মকর্তা ভিত্তিক (মাল্টিপল ডেট)'}
             </button>
             <button
               type="button"
@@ -319,7 +322,7 @@ export default function DutyAssignmentPanel({
               }`}
             >
               <Check size={13} />
-              অপশন ২: তারিখ ভিত্তিক (মাল্টিপল কর্মকর্তা)
+              {isEn ? 'Option 2: Date Wise (Multi-Officer)' : 'অপশন ২: তারিখ ভিত্তিক (মাল্টিপল কর্মকর্তা)'}
             </button>
           </div>
         )}
@@ -334,7 +337,7 @@ export default function DutyAssignmentPanel({
 
           {/* 1. Duty Type Selection */}
           <div className="space-y-1.5">
-            <label htmlFor="dutyCategorySelect" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">১. ডিউটির ক্যাটাগরি</label>
+            <label htmlFor="dutyCategorySelect" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? '1. Duty Category' : '১. ডিউটির ক্যাটাগরি'}</label>
             <select
               id="dutyCategorySelect"
               name="dutyCategorySelect"
@@ -342,10 +345,10 @@ export default function DutyAssignmentPanel({
               onChange={(e) => setAssignmentForm({ ...assignmentForm, type: e.target.value as 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT' | '' })}
               className="w-full h-11 px-4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
             >
-              <option value="">সিলেক্ট করুন</option>
-              <option value="LATE_SITTING">Late Sitting (লেট সিটিং)</option>
-              <option value="HOLIDAY">Holiday Duty (ছুটির দিনে)</option>
-              <option value="NIGHT_SHIFT">Night Shift (রাত্রীকালীন ডিউটি)</option>
+              <option value="">{isEn ? 'Select Category' : 'সিলেক্ট করুন'}</option>
+              <option value="LATE_SITTING">{isEn ? 'Late Sitting' : 'Late Sitting (লেট সিটিং)'}</option>
+              <option value="HOLIDAY">{isEn ? 'Holiday Duty' : 'Holiday Duty (ছুটির দিনে)'}</option>
+              <option value="NIGHT_SHIFT">{isEn ? 'Night Shift' : 'Night Shift (রাত্রীকালীন ডিউটি)'}</option>
             </select>
           </div>
 
@@ -363,9 +366,9 @@ export default function DutyAssignmentPanel({
           {!assignmentForm.type ? (
             <div className="p-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-slate-50/50 dark:bg-slate-900/10 text-center space-y-2 mt-4">
               <Lock className="mx-auto text-slate-400 dark:text-slate-500 animate-bounce" size={20} />
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">কর্মকর্তা ও তারিখ নির্বাচন লকড</p>
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Officer & Date Selection Locked' : 'কর্মকর্তা ও তারিখ নির্বাচন লকড'}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                কর্মকর্তা ও তারিখ সমূহ নির্বাচন করতে অনুগ্রহ করে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন।
+                {isEn ? 'Please select a Duty Category above first to select officers and dates.' : 'কর্মকর্তা ও তারিখ সমূহ নির্বাচন করতে অনুগ্রহ করে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন।'}
               </p>
             </div>
           ) : (
@@ -377,7 +380,7 @@ export default function DutyAssignmentPanel({
                    ======================================================== */
                 <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="opt1CellIdSelect" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">৩. সেল সিলেক্ট করুন</label>
+                    <label htmlFor="opt1CellIdSelect" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? '3. Select Cell' : '৩. সেল সিলেক্ট করুন'}</label>
                     <select
                       id="opt1CellIdSelect"
                       name="opt1CellIdSelect"
@@ -386,7 +389,7 @@ export default function DutyAssignmentPanel({
                       className="w-full h-11 px-4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
                     >
                       {(currentUser?.role === 'ADMIN' || (currentUser?.cells && currentUser.cells.length > 1)) && (
-                        <option value="all">সকল সেল (All Cells)</option>
+                        <option value="all">{isEn ? 'All Cells' : 'সকল সেল (All Cells)'}</option>
                       )}
                       {cells
                         .filter(c => currentUser?.role === 'ADMIN' || currentUser?.cells?.some((uc: UserCell) => uc.id === c.id))
@@ -400,7 +403,9 @@ export default function DutyAssignmentPanel({
                   <div className="space-y-3 pt-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        ৪. কর্মকর্তা ও ডিউটি তারিখসমূহ নির্বাচন করুন ({toBanglaDigits(selectedEmployeeIds.length)} জন নির্বাচিত)
+                        {isEn
+                          ? `4. Select Officers & Duty Dates (${formatNumber(selectedEmployeeIds.length)} selected)`
+                          : `৪. কর্মকর্তা ও ডিউটি তারিখসমূহ নির্বাচন করুন (${toBanglaDigits(selectedEmployeeIds.length)} জন নির্বাচিত)`}
                       </label>
                       <div className="flex items-center gap-2">
                         <button
@@ -408,14 +413,14 @@ export default function DutyAssignmentPanel({
                           onClick={() => selectAllOpt1Employees(filteredOpt1Employees)}
                           className="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/40 text-indigo-650 dark:text-indigo-400 transition-colors cursor-pointer"
                         >
-                          সব সিলেক্ট করুন
+                          {isEn ? 'Select All' : 'সব সিলেক্ট করুন'}
                         </button>
                         <button
                           type="button"
                           onClick={deselectAllOpt1Employees}
                           className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
                         >
-                          সব বাদ দিন
+                          {isEn ? 'Clear All' : 'সব বাদ দিন'}
                         </button>
                       </div>
                     </div>
@@ -424,12 +429,12 @@ export default function DutyAssignmentPanel({
                     <div className="flex flex-wrap items-center gap-3 px-3 py-2 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200/50 dark:border-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-400">
                       <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-amber-500 inline-block animate-pulse" />
-                        <span>🟡 সরকারি ছুটি</span>
+                        <span>{isEn ? '🟡 Govt. Holiday' : '🟡 সরকারি ছুটি'}</span>
                       </span>
                       <span className="text-slate-300 dark:text-slate-700">•</span>
                       <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-amber-500 inline-block ring-2 ring-amber-400/50" />
-                        <span>🟠 (পালস) ছুটি সংঘর্ষ (hover করে বিস্তারিত দেখুন)</span>
+                        <span>{isEn ? '🟠 (Pulse) Leave Conflict (hover for details)' : '🟠 (পালস) ছুটি সংঘর্ষ (hover করে বিস্তারিত দেখুন)'}</span>
                       </span>
                     </div>
 
@@ -439,9 +444,9 @@ export default function DutyAssignmentPanel({
                       <input
                         id="opt1SearchInput"
                         name="opt1SearchInput"
-                        aria-label="কর্মকর্তার নাম দিয়ে খুঁজুন"
+                        aria-label={isEn ? 'Search officer by name' : 'কর্মকর্তার নাম দিয়ে খুঁজুন'}
                         type="text"
-                        placeholder="কর্মকর্তার নাম দিয়ে খুঁজুন..."
+                        placeholder={isEn ? 'Search officer by name...' : 'কর্মকর্তার নাম দিয়ে খুঁজুন...'}
                         value={opt1SearchQuery}
                         onChange={(e) => setOpt1SearchQuery(e.target.value)}
                         className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100"
@@ -475,7 +480,7 @@ export default function DutyAssignmentPanel({
                           />
                         ))
                       ) : (
-                        <p className="text-xs text-slate-400 text-center py-6 col-span-full">এই সেলের অধীনে কোনো কর্মকর্তা পাওয়া যায়নি।</p>
+                        <p className="text-xs text-slate-400 text-center py-6 col-span-full">{isEn ? 'No officers found in this cell.' : 'এই সেলের অধীনে কোনো কর্মকর্তা পাওয়া যায়নি।'}</p>
                       )}
                     </div>
                   </div>
@@ -487,7 +492,7 @@ export default function DutyAssignmentPanel({
                 <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
                   {/* Duty Date Selection */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">৩. ডিউটির তারিখ</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? '3. Duty Date' : '৩. ডিউটির তারিখ'}</label>
                     <CalendarDatePicker 
                       value={assignmentForm.date}
                       onChange={(d) => setAssignmentForm({ ...assignmentForm, date: d })}
@@ -497,7 +502,7 @@ export default function DutyAssignmentPanel({
                         return status.isWorkingDay ? undefined : status.label;
                       }}
                       toBanglaDigits={toBanglaDigits}
-                      placeholder="ডিউটির তারিখ নির্বাচন..."
+                      placeholder={isEn ? 'Select duty date...' : 'ডিউটির তারিখ নির্বাচন...'}
                     />
                     {assignmentForm.date && (() => {
                       const status = getHolidayStatus(assignmentForm.date, holidays);
@@ -556,7 +561,9 @@ export default function DutyAssignmentPanel({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        ৪. কর্মকর্তা নির্বাচন করুন ({assignmentForm.selectedEmployeeIds.length} জন সিলেক্টেড)
+                        {isEn
+                          ? `4. Select Officers (${formatNumber(assignmentForm.selectedEmployeeIds.length)} selected)`
+                          : `৪. কর্মকর্তা নির্বাচন করুন (${assignmentForm.selectedEmployeeIds.length} জন সিলেক্টেড)`}
                       </label>
                     </div>
                     
@@ -565,9 +572,9 @@ export default function DutyAssignmentPanel({
                       <input
                         id="formSearchQueryInput"
                         name="formSearchQueryInput"
-                        aria-label="কর্মকর্তা খুঁজুন"
+                        aria-label={isEn ? 'Search officer' : 'কর্মকর্তা খুঁজুন'}
                         type="text"
-                        placeholder="খুঁজুন..."
+                        placeholder={isEn ? 'Search...' : 'খুঁজুন...'}
                         value={formSearchQuery}
                         onChange={(e) => setFormSearchQuery(e.target.value)}
                         className="flex-1 h-9 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
@@ -575,12 +582,12 @@ export default function DutyAssignmentPanel({
                       <select
                         id="formCellFilterSelect"
                         name="formCellFilterSelect"
-                        aria-label="সেল অনুযায়ী ফিল্টার করুন"
+                        aria-label={isEn ? 'Filter by cell' : 'সেল অনুযায়ী ফিল্টার করুন'}
                         value={formCellFilter}
                         onChange={(e) => setFormCellFilter(e.target.value)}
                         className="h-9 px-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer text-slate-800 dark:text-slate-100"
                       >
-                        <option value="all">সকল সেল</option>
+                        <option value="all">{isEn ? 'All Cells' : 'সকল সেল'}</option>
                         {cells.map(c => <option key={c.id} value={c.id.toString()}>{c.name}</option>)}
                       </select>
                     </div>
@@ -592,14 +599,14 @@ export default function DutyAssignmentPanel({
                         onClick={() => selectAllFilteredEmployees(filteredFormEmployees)}
                         className="flex-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
-                        সব সিলেক্ট করুন
+                        {isEn ? 'Select All' : 'সব সিলেক্ট করুন'}
                       </button>
                       <button
                         type="button"
                         onClick={deselectAllFilteredEmployees}
                         className="flex-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
-                        সব বাদ দিন
+                        {isEn ? 'Clear All' : 'সব বাদ দিন'}
                       </button>
                     </div>
 
@@ -618,7 +625,7 @@ export default function DutyAssignmentPanel({
                         if (isBlocked) {
                           return (
                             <div className="p-8 text-center text-red-500/80 font-bold italic text-xs col-span-full">
-                              নির্বাচিত তারিখটি এই ডিউটি ক্যাটাগরির জন্য উপযুক্ত নয়। উপযুক্ত তারিখ বেছে নিন।
+                              {isEn ? 'Selected date is not eligible for this duty category. Please pick another date.' : 'নির্বাচিত তারিখটি এই ডিউটি ক্যাটাগরির জন্য উপযুক্ত নয়। উপযুক্ত তারিখ বেছে নিন।'}
                             </div>
                           );
                         }
@@ -626,7 +633,7 @@ export default function DutyAssignmentPanel({
                         if (!assignmentForm.date) {
                           return (
                             <div className="p-8 text-center text-slate-400 italic text-xs col-span-full">
-                              অনুগ্রহ করে প্রথমে উপরে তারিখ সিলেক্ট করুন।
+                              {isEn ? 'Please select a date above first.' : 'অনুগ্রহ করে প্রথমে উপরে তারিখ সিলেক্ট করুন।'}
                             </div>
                           );
                         }
@@ -678,14 +685,14 @@ export default function DutyAssignmentPanel({
                     onClick={handleCancelEdit}
                     className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-all shadow-sm cursor-pointer"
                   >
-                    বাতিল
+                    {isEn ? 'Cancel' : 'বাতিল'}
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || isSubmitDisabled()}
                     className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-100 disabled:text-slate-400 text-white text-sm font-semibold transition-all shadow-md cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {submitting ? 'আপডেট হচ্ছে...' : 'ডিউটি আপডেট করুন'}
+                    {submitting ? (isEn ? 'Updating...' : 'আপডেট হচ্ছে...') : (isEn ? 'Update Duty' : 'ডিউটি আপডেট করুন')}
                   </button>
                 </div>
               ) : (
@@ -696,14 +703,14 @@ export default function DutyAssignmentPanel({
                       onClick={handleCancelRosterEdit}
                       className="flex-1 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-750 text-sm font-bold transition-all shadow-sm border border-slate-250 cursor-pointer"
                     >
-                      বাতিল করুন
+                      {isEn ? 'Cancel' : 'বাতিল করুন'}
                     </button>
                     <button
                       type="submit"
                       disabled={submitting || isSubmitDisabled() || !isRosterDirty}
                       className="flex-1 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-100 disabled:text-slate-400 text-white text-sm font-bold transition-all shadow-md cursor-pointer disabled:cursor-not-allowed"
                     >
-                      {submitting ? 'সংরক্ষণ হচ্ছে...' : 'সেভ করুন'}
+                      {submitting ? (isEn ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (isEn ? 'Save Changes' : 'সেভ করুন')}
                     </button>
                   </div>
                 ) : (
@@ -716,7 +723,7 @@ export default function DutyAssignmentPanel({
                         : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md hover:shadow-lg cursor-pointer font-extrabold'
                     }`}
                   >
-                    {submitting ? 'সংরক্ষণ হচ্ছে...' : 'ডিউটি অ্যাসাইন করুন'}
+                    {submitting ? (isEn ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (isEn ? 'Assign Duty' : 'ডিউটি অ্যাসাইন করুন')}
                   </button>
                 )
               )}

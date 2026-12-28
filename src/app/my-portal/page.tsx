@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -83,6 +84,8 @@ interface CoveringOfficer {
 }
 
 export default function MyPortalPage() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [activeTab, setActiveTab] = useState<'duties' | 'leaves' | 'allowances'>('duties');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -286,7 +289,7 @@ export default function MyPortalPage() {
         <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
           <AlertCircle size={32} />
         </div>
-        <h2 className="text-lg font-bold text-slate-800">পোর্টাল সংযোগ ব্যর্থ</h2>
+        <h2 className="text-lg font-bold text-slate-800">{isEn ? 'Portal Connection Failed' : 'পোর্টাল সংযোগ ব্যর্থ'}</h2>
         <p className="text-sm text-slate-500">{error}</p>
         <button 
           onClick={loadData}
@@ -317,7 +320,7 @@ export default function MyPortalPage() {
             <div className="space-y-1">
               <h1 className="text-xl font-black text-slate-800">{employee.name}</h1>
               <p className="text-xs text-slate-500 font-medium">
-                {employee.designation} | ব্যাংক আইডি: <span className="font-sans font-bold">@{employee.bankId}</span>
+                {employee.designation} | {isEn ? 'Bank ID:' : 'ব্যাংক আইডি:'} <span className="font-sans font-bold">@{employee.bankId}</span>
               </p>
               <div className="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
                 <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 bg-primary/10 text-primary rounded-full">
@@ -336,11 +339,11 @@ export default function MyPortalPage() {
 
           <div className="flex gap-4 w-full md:w-auto shrink-0 border-t md:border-t-0 pt-4 md:pt-0 border-slate-100">
             <div className="flex-1 md:flex-none text-center px-4 py-2 bg-blue-50/50 rounded-2xl border border-blue-100/50">
-              <p className="text-xs text-slate-400 font-bold">ডিউটি সম্পাদন</p>
-              <p className="text-lg font-black text-primary font-sans mt-0.5">{toBanglaDigits(totalDutiesCount)}টি</p>
+              <p className="text-xs text-slate-400 font-bold">{isEn ? 'Duties Completed' : 'ডিউটি সম্পাদন'}</p>
+              <p className="text-lg font-black text-primary font-sans mt-0.5">{formatNumber(totalDutiesCount)}{isEn ? '' : 'টি'}</p>
             </div>
             <div className="flex-1 md:flex-none text-center px-4 py-2 bg-emerald-50/50 rounded-2xl border border-emerald-100/50">
-              <p className="text-xs text-slate-400 font-bold">মোট উপার্জিত ভাতা</p>
+              <p className="text-xs text-slate-400 font-bold">{isEn ? 'Total Earned Allowance' : 'মোট উপার্জিত ভাতা'}</p>
               <p className="text-lg font-black text-emerald-600 font-sans mt-0.5">৳{toBanglaDigits(totalDutiesAllowance.toLocaleString())}</p>
             </div>
           </div>
@@ -393,7 +396,7 @@ export default function MyPortalPage() {
             {dutiesList.length === 0 ? (
               <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                 <Clock size={48} className="mx-auto mb-2 opacity-50" />
-                <p className="text-sm font-semibold">আপনার কোনো ডিউটি রেকর্ড খুঁজে পাওয়া যায়নি।</p>
+                <p className="text-sm font-semibold">{isEn ? 'No duty records found for your account.' : 'আপনার কোনো ডিউটি রেকর্ড খুঁজে পাওয়া যায়নি।'}</p>
               </div>
             ) : (
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -448,7 +451,7 @@ export default function MyPortalPage() {
                     <Calendar size={16} />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400 font-bold">মোট নৈমিত্তিক বরাদ্দ</p>
+                    <p className="text-xs text-slate-400 font-bold">{isEn ? 'Total Casual Quota' : 'মোট নৈমিত্তিক বরাদ্দ'}</p>
                     <p className="text-sm font-black text-slate-800 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.total || 20)} দিন
                     </p>
@@ -460,7 +463,7 @@ export default function MyPortalPage() {
                     <Clock size={16} />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400 font-bold">ভোগকৃত দিন</p>
+                    <p className="text-xs text-slate-400 font-bold">{isEn ? 'Days Used' : 'ভোগকৃত দিন'}</p>
                     <p className="text-sm font-black text-amber-600 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.used || 0)} দিন
                     </p>
@@ -472,7 +475,7 @@ export default function MyPortalPage() {
                     <CheckCircle2 size={16} />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400 font-bold">অবশিষ্ট ছুটি</p>
+                    <p className="text-xs text-slate-400 font-bold">{isEn ? 'Remaining Leave' : 'অবশিষ্ট ছুটি'}</p>
                     <p className="text-sm font-black text-emerald-600 font-sans mt-0.5">
                       {toBanglaDigits(leaveBalance?.remaining || 0)} দিন
                     </p>
@@ -491,12 +494,12 @@ export default function MyPortalPage() {
 
             {/* Leave History Table */}
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-slate-800">আমার ছুটির ইতিহাস</h2>
+              <h2 className="text-sm font-bold text-slate-800">{isEn ? 'My Leave History' : 'আমার ছুটির ইতিহাস'}</h2>
               
               {leavesList.length === 0 ? (
                 <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                   <Calendar size={48} className="mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-semibold">আপনার কোনো ছুটির আবেদন রেকর্ড খুঁজে পাওয়া যায়নি।</p>
+                  <p className="text-sm font-semibold">{isEn ? 'No leave application records found.' : 'আপনার কোনো ছুটির আবেদন রেকর্ড খুঁজে পাওয়া যায়নি।'}</p>
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -540,7 +543,7 @@ export default function MyPortalPage() {
                 <div className="bg-white rounded-[32px] p-6 max-w-lg w-full shadow-2xl border border-slate-100 space-y-6 my-8 font-sans">
                   
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 className="text-base font-extrabold text-slate-800">নতুন ছুটির আবেদন করুন</h3>
+                    <h3 className="text-base font-extrabold text-slate-800">{isEn ? 'Apply for Leave' : 'নতুন ছুটির আবেদন করুন'}</h3>
                     <button 
                       onClick={() => {
                         setShowApplyModal(false);

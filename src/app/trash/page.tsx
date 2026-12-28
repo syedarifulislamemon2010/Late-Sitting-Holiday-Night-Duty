@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '@/context/LanguageContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -32,6 +33,8 @@ interface TrashItem {
 }
 
 export default function TrashPage() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [trashItems, setTrashItems] = useState<TrashItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string>('ALL');
@@ -162,12 +165,12 @@ export default function TrashPage() {
   };
 
   const tabs = [
-    { id: 'ALL', label: 'সব রেকর্ড', icon: Trash2 },
-    { id: 'EMPLOYEE', label: 'কর্মকর্তাবৃন্দ', icon: Users },
-    { id: 'CELL', label: 'সেলসমূহ', icon: Layers },
-    { id: 'DUTY', label: 'ডিউটি রোস্টার', icon: CalendarDays },
-    { id: 'EXECUTIVE', label: 'নির্বাহী প্যানেল', icon: UserCheck },
-    { id: 'DOCUMENT', label: 'পিডিএফ আর্কাইভ', icon: FileText },
+    { id: 'ALL', label: (isEn ? 'All Records' : 'সব রেকর্ড'), icon: Trash2 },
+    { id: 'EMPLOYEE', label: (isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ'), icon: Users },
+    { id: 'CELL', label: (isEn ? 'Cells' : 'সেলসমূহ'), icon: Layers },
+    { id: 'DUTY', label: (isEn ? 'Duty Roster' : 'ডিউটি রোস্টার'), icon: CalendarDays },
+    { id: 'EXECUTIVE', label: (isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল'), icon: UserCheck },
+    { id: 'DOCUMENT', label: (isEn ? 'PDF Archive' : 'পিডিএফ আর্কাইভ'), icon: FileText },
     { id: 'MANUAL_DOCUMENT', label: 'ম্যানুয়াল ডকুমেন্ট', icon: FileText }
   ];
 
@@ -210,7 +213,7 @@ export default function TrashPage() {
         {/* Top Header Banner */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">রিসাইকেল বিন</h1>
+            <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Recycle Bin' : 'রিসাইকেল বিন'}</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">মুছে ফেলা সমস্ত রেকর্ড এখানে ৩০ দিনের জন্য জমা থাকবে। এর পর স্থায়ীভাবে স্বয়ংক্রিয়ভাবে মুছে যাবে।</p>
           </div>
           
@@ -378,7 +381,7 @@ export default function TrashPage() {
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-500 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100/50 dark:border-amber-950/30 px-2 py-1 rounded-lg w-fit">
                             <Clock size={12} />
-                            <span>{toBanglaDigits(remainingDays)} দিন বাকি</span>
+                            <span>{formatNumber(remainingDays)} {isEn ? 'days left' : 'দিন বাকি'}</span>
                           </div>
                         </td>
 

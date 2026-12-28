@@ -12,6 +12,7 @@ import {
   Info
 } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface NotificationItem {
   id: string;
@@ -24,6 +25,8 @@ interface NotificationItem {
 }
 
 export default function NotificationCenter() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -124,7 +127,7 @@ export default function NotificationCenter() {
           <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-4 min-w-4 px-1 bg-red-500 text-white text-xs font-bold items-center justify-center leading-none">
-              {toBanglaDigits(unreadCount > 9 ? '৯+' : unreadCount)}
+              {isEn ? (unreadCount > 9 ? '9+' : unreadCount) : toBanglaDigits(unreadCount > 9 ? '৯+' : unreadCount)}
             </span>
           </span>
         )}
@@ -137,10 +140,10 @@ export default function NotificationCenter() {
           <div className="p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Bell size={18} className="text-primary" />
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">নোটিফিকেশন</h3>
+              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">{isEn ? 'Notifications' : 'নোটিফিকেশন'}</h3>
               {unreadCount > 0 && (
                 <span className="px-2 py-0.5 bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400 text-xs font-bold rounded-full">
-                  {toBanglaDigits(unreadCount)}টি নতুন
+                  {isEn ? `${unreadCount} new` : `${formatNumber(unreadCount)}টি নতুন`}
                 </span>
               )}
             </div>
@@ -152,7 +155,7 @@ export default function NotificationCenter() {
                 className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck size={14} />
-                সব পড়া শেষ
+                {isEn ? 'Mark all read' : 'সব পড়া শেষ'}
               </button>
             )}
           </div>
@@ -168,7 +171,7 @@ export default function NotificationCenter() {
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              সব
+              {isEn ? 'All' : 'সব'}
             </button>
             <button
               type="button"
@@ -179,7 +182,7 @@ export default function NotificationCenter() {
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              আদেশ
+              {isEn ? 'Orders' : 'আদেশ'}
             </button>
             <button
               type="button"
@@ -190,7 +193,7 @@ export default function NotificationCenter() {
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              বিল
+              {isEn ? 'Bills' : 'বিল'}
             </button>
             <button
               type="button"
@@ -201,7 +204,7 @@ export default function NotificationCenter() {
                   : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              ছুটি
+              {isEn ? 'Leave' : 'ছুটি'}
             </button>
           </div>
 
@@ -209,7 +212,7 @@ export default function NotificationCenter() {
           <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {filteredNotifications.length === 0 ? (
               <div className="p-8 text-center text-slate-400 text-xs">
-                কোনো নোটিফিকেশন নেই
+                {isEn ? 'No notifications' : 'কোনো নোটিফিকেশন নেই'}
               </div>
             ) : (
               filteredNotifications.map((item) => {
@@ -243,7 +246,7 @@ export default function NotificationCenter() {
                           onClick={() => setIsOpen(false)}
                           className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline pt-0.5"
                         >
-                          বিস্তারিত দেখুন
+                          {isEn ? 'View details' : 'বিস্তারিত দেখুন'}
                           <ExternalLink size={10} />
                         </Link>
                       )}

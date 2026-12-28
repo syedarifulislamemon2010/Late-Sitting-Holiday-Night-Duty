@@ -13,6 +13,7 @@ import {
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { getCategoryConfig } from '@/lib/category-colors';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useLanguage } from '@/context/LanguageContext';
 
 
 import { OrderDuty } from '../types';
@@ -57,6 +58,8 @@ export default function OrdersTab({
   setViewingOrder
 }: OrdersTabProps) {
   const router = useRouter();
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
 
   const renderOrdersGrid = (ordersList: OfficeOrder[]) => {
     return (
@@ -73,16 +76,16 @@ export default function OrdersTab({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 border border-emerald-500/20 font-sans">
                     <CheckCircle size={10} className="text-emerald-505" />
-                    {order.status === 'Generated & Printed' || order.status === 'Printed' ? 'জেনারেটেড এন্ড প্রিন্টেড' : order.status}
+                    {order.status === 'Generated & Printed' || order.status === 'Printed' ? (isEn ? 'Generated & Printed' : 'জেনারেটেড এন্ড প্রিন্টেড') : order.status}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {isOrderBilled ? (
                       <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-450 px-2.5 py-0.5 rounded-full font-extrabold border border-emerald-500/20 font-sans">
-                        বিল সম্পাদিত
+                        {isEn ? 'Bill Generated' : 'বিল সম্পাদিত'}
                       </span>
                     ) : (
                       <span className="text-xs bg-rose-500/10 text-rose-600 dark:text-rose-450 px-2.5 py-0.5 rounded-full font-extrabold border border-rose-500/20 animate-pulse font-sans">
-                        বিল সম্পাদন করুন
+                        {isEn ? 'Needs Billing' : 'বিল সম্পাদন করুন'}
                       </span>
                     )}
                     <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border font-sans ${getCategoryConfig(order.category).badgeClass}`}>
@@ -98,16 +101,16 @@ export default function OrdersTab({
                   
                   <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold pt-1 border-t border-slate-100/50 dark:border-slate-800/50 mt-2 font-sans">
                     <div>
-                      <span className="text-slate-400 font-medium block">আদেশের তারিখ:</span>
+                      <span className="text-slate-400 font-medium block">{isEn ? 'Order Date:' : 'আদেশের তারিখ:'}</span>
                       <span>{order.orderDate}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">কর্মকর্তা:</span>
+                      <span className="text-slate-400 font-medium block">{isEn ? 'Officer:' : 'কর্মকর্তা:'}</span>
                       <span className="truncate block" title={order.employeeName}>{order.employeeName}</span>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-slate-400 font-medium block">শাখা/সেল:</span>
-                      <span>{order.cellName || 'আইটি বিভাগ'}</span>
+                      <span className="text-slate-400 font-medium block">{isEn ? 'Division / Cell:' : 'শাখা/সেল:'}</span>
+                      <span>{order.cellName || (isEn ? 'IT Division' : 'আইটি বিভাগ')}</span>
                     </div>
                   </div>
                 </div>
@@ -118,10 +121,10 @@ export default function OrdersTab({
                   <button 
                     onClick={() => setViewingOrder(order)}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-extrabold transition-all cursor-pointer font-sans"
-                    title="অর্ডারটি ভিউ করুন"
+                    title={isEn ? 'View Order' : 'অর্ডারটি ভিউ করুন'}
                   >
                     <Eye size={12} />
-                    <span>ভিউ</span>
+                    <span>{isEn ? 'View' : 'ভিউ'}</span>
                   </button>
 
                   {(() => {
@@ -134,27 +137,27 @@ export default function OrdersTab({
                             handleLoadBillForEditing(existingBill.orderRef);
                           }}
                           className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 dark:hover:bg-teal-955/20 text-teal-650 dark:text-teal-450 rounded-lg text-xs font-extrabold transition-all border border-teal-100 dark:border-teal-950/30 cursor-pointer font-sans"
-                          title="বিলটি সম্পাদন করুন"
+                          title={isEn ? 'Edit Bill' : 'বিলটি সম্পাদন করুন'}
                         >
                           <Receipt size={12} />
-                          <span>বিল সম্পাদন</span>
+                          <span>{isEn ? 'Edit Bill' : 'বিল সম্পাদন'}</span>
                         </button>
                         <button 
                           onClick={() => setViewingOrder(existingBill)}
                           className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-955/20 text-indigo-655 dark:text-indigo-455 rounded-lg text-xs font-extrabold transition-all border border-indigo-100 dark:border-indigo-950/30 cursor-pointer font-sans"
-                          title="বিল বিবরণী দেখুন ও প্রিন্ট করুন"
+                          title={isEn ? 'View & Print Bill' : 'বিল বিবরণী দেখুন ও প্রিন্ট করুন'}
                         >
                           <Eye size={12} />
-                          <span>দেখুন</span>
+                          <span>{isEn ? 'View Bill' : 'দেখুন'}</span>
                         </button>
                         {hasDeletePermission(existingBill) && (
                           <button 
                             onClick={() => handleDeleteOrder(existingBill.id)}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-955/20 dark:hover:bg-red-900/30 text-red-500 dark:text-red-400 rounded-lg text-xs font-bold transition-all border border-red-100 dark:border-red-950/30 cursor-pointer"
-                            title="বিল বিবরণী মুছে ফেলুন"
+                            title={isEn ? 'Delete Bill' : 'বিল বিবরণী মুছে ফেলুন'}
                           >
                             <Trash2 size={12} />
-                            <span>মুছুন</span>
+                            <span>{isEn ? 'Delete' : 'মুছুন'}</span>
                           </button>
                         )}
                       </>
@@ -162,10 +165,10 @@ export default function OrdersTab({
                       <button 
                         onClick={() => handleGenerateBillFromOrder(order)}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg text-xs font-extrabold transition-all border border-amber-100 dark:border-amber-950/30 cursor-pointer font-sans"
-                        title="বিল জেনারেট করুন"
+                        title={isEn ? 'Generate Bill' : 'বিল জেনারেট করুন'}
                       >
                         <Receipt size={12} />
-                        <span>বিল জেনারেট করুন</span>
+                        <span>{isEn ? 'Generate Bill' : 'বিল জেনারেট করুন'}</span>
                       </button>
                     );
                   })()}
@@ -174,10 +177,10 @@ export default function OrdersTab({
                     <button 
                       onClick={() => router.push(`/roster?edit_ref=${encodeURIComponent(order.orderRef)}&from=${encodeURIComponent(window.location.pathname + window.location.search)}`)}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 cursor-pointer font-sans"
-                      title="রোস্টারে ফিরে এডিট করুন (স্মারক একই থাকবে)"
+                      title={isEn ? 'Edit in Roster (Memo stays same)' : 'রোস্টারে ফিরে এডিট করুন (স্মারক একই থাকবে)'}
                     >
                       <FileSignature size={12} />
-                      <span>সম্পাদনা (রোস্টার)</span>
+                      <span>{isEn ? 'Edit (Roster)' : 'সম্পাদনা (রোস্টার)'}</span>
                     </button>
                   )}
                 </div>
@@ -186,7 +189,7 @@ export default function OrdersTab({
                   <button 
                     onClick={() => handleDeleteOrder(order.id)}
                     className="p-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-500 dark:text-red-400 rounded-lg transition-all cursor-pointer"
-                    title="আর্কাইভ থেকে মুছে ফেলুন"
+                    title={isEn ? 'Delete from Archive' : 'আর্কাইভ থেকে মুছে ফেলুন'}
                   >
                     <Trash2 size={12} />
                   </button>
@@ -204,13 +207,13 @@ export default function OrdersTab({
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-3">
           <Loader2 size={36} className="text-indigo-500 animate-spin" />
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">আর্কাইভ লোড হচ্ছে...</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{isEn ? 'Loading archive...' : 'আর্কাইভ লোড হচ্ছে...'}</p>
         </div>
       ) : pendingBillingOfficeOrders.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="কোনো অপেক্ষমাণ বিল অফিস আদেশ নেই"
-          description="নির্বাচিত ফিল্টারের অধীনে কোনো বিল অপেক্ষমাণ অফিস আদেশ পাওয়া যায়নি।"
+          title={isEn ? 'No Pending Billing Office Orders' : 'কোনো অপেক্ষমাণ বিল অফিস আদেশ নেই'}
+          description={isEn ? 'No office orders pending billing match the selected filter.' : 'নির্বাচিত ফিল্টারের অধীনে কোনো বিল অপেক্ষমাণ অফিস আদেশ পাওয়া যায়নি।'}
           className="py-16"
         />
       ) : (
@@ -218,13 +221,13 @@ export default function OrdersTab({
           <div className="space-y-4">
             <h3 className="text-sm font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-2 border-b border-amber-200/30 pb-2 font-sans">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-              বিল অপেক্ষমাণ অফিস আদেশ - {toBanglaDigits(pendingBillingOfficeOrders.length)} টি
+              {isEn ? `Pending Billing Office Orders - ${formatNumber(pendingBillingOfficeOrders.length)}` : `বিল অপেক্ষমাণ অফিস আদেশ - ${toBanglaDigits(pendingBillingOfficeOrders.length)} টি`}
             </h3>
             {pendingBillingOfficeOrders.length > 0 ? (
               renderOrdersGrid(pendingBillingOfficeOrders)
             ) : (
               <div className="p-8 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-center text-slate-400 dark:text-slate-500 italic text-xs font-sans">
-                কোনো বিল অপেক্ষমাণ অফিস আদেশ নেই।
+                {isEn ? 'No office orders pending billing.' : 'কোনো বিল অপেক্ষমাণ অফিস আদেশ নেই।'}
               </div>
             )}
           </div>

@@ -4,6 +4,7 @@ import React from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { Cell, Employee } from '../types';
 import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface EmployeeFormState {
   name: string;
@@ -42,6 +43,8 @@ export default function EmployeeFormModal({
   onClose,
   onSubmit
 }: EmployeeFormModalProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   if (!isOpen) return null;
 
   const isCellDisabled = isSelfEditingOnly || isCellLocked;
@@ -66,7 +69,7 @@ export default function EmployeeFormModal({
       <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
           <h3 id="emp-form-title" className="font-bold text-slate-850 dark:text-slate-100 text-base">
-            {editingEmp ? 'কর্মকর্তার তথ্য সম্পাদনা' : 'নতুন কর্মকর্তা যোগ করুন'}
+            {editingEmp ? (isEn ? 'Edit Officer Info' : 'কর্মকর্তার তথ্য সম্পাদনা') : (isEn ? 'Add New Officer' : 'নতুন কর্মকর্তা যোগ করুন')}
           </h3>
           <button 
             type="button"
@@ -88,7 +91,7 @@ export default function EmployeeFormModal({
 
           {/* 1. English Name First */}
           <div className="space-y-1.5">
-            <label htmlFor="emp_nameEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ইংরেজি নাম (Name in English)</label>
+            <label htmlFor="emp_nameEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Name in English' : 'ইংরেজি নাম (Name in English)'}</label>
             <input
               id="emp_nameEn"
               type="text"
@@ -101,7 +104,7 @@ export default function EmployeeFormModal({
 
           {/* 2. Bangla Name Second */}
           <div className="space-y-1.5">
-            <label htmlFor="emp_name" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">বাংলা নাম (Name in Bangla) *</label>
+            <label htmlFor="emp_name" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Name in Bangla *' : 'বাংলা নাম (Name in Bangla) *'}</label>
             <input
               id="emp_name"
               type="text"
@@ -115,7 +118,7 @@ export default function EmployeeFormModal({
 
           {/* 3. Designation (Bangla) */}
           <div className="space-y-1.5">
-            <label htmlFor="emp_designation" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী (বাংলা) *</label>
+            <label htmlFor="emp_designation" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Designation (Bangla) *' : 'পদবী (বাংলা) *'}</label>
             <select
               id="emp_designation"
               value={empForm.designation}
@@ -132,7 +135,7 @@ export default function EmployeeFormModal({
           {/* 4. Designation in English & Short Form (Auto-filled from Bangla designation) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1.5">
-              <label htmlFor="emp_designationEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ইংরেজি পদবী (Designation in English)</label>
+              <label htmlFor="emp_designationEn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Designation (English)' : 'ইংরেজি পদবী (Designation in English)'}</label>
               <input
                 id="emp_designationEn"
                 type="text"
@@ -145,7 +148,7 @@ export default function EmployeeFormModal({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="emp_designationShort" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">পদবী শর্ট ফর্ম</label>
+              <label htmlFor="emp_designationShort" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Short Form' : 'পদবী শর্ট ফর্ম'}</label>
               <input
                 id="emp_designationShort"
                 type="text"
@@ -159,7 +162,7 @@ export default function EmployeeFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="emp_bankId" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ব্যাংক আইডি *</label>
+            <label htmlFor="emp_bankId" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Bank ID *' : 'ব্যাংক আইডি *'}</label>
             <input
               id="emp_bankId"
               type="text"
@@ -173,7 +176,7 @@ export default function EmployeeFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথি নম্বর (File No)</label>
+            <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'File No (Optional)' : 'নথি নম্বর (File No)'}</label>
             <input
               id="emp_fileNo"
               type="text"
@@ -186,7 +189,7 @@ export default function EmployeeFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="emp_mobile" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোবাইল নম্বর</label>
+            <label htmlFor="emp_mobile" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Mobile No.' : 'মোবাইল নম্বর'}</label>
             <input
               id="emp_mobile"
               type="text"
@@ -198,7 +201,7 @@ export default function EmployeeFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="emp_cellId" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সেল সিলেক্ট করুন *</label>
+            <label htmlFor="emp_cellId" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Select Cell *' : 'সেল সিলেক্ট করুন *'}</label>
             <select
               id="emp_cellId"
               value={empForm.cellId}
@@ -212,7 +215,7 @@ export default function EmployeeFormModal({
             </select>
             {isCellLocked && !isSelfEditingOnly && (
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                আপনি শুধুমাত্র আপনার নিজ সেলেই কর্মকর্তা যুক্ত করতে পারবেন (সেল পরিবর্তন করা যাবে না)।
+                {isEn ? 'You can only add officers to your own cell (cell cannot be changed).' : 'আপনি শুধুমাত্র আপনার নিজ সেলেই কর্মকর্তা যুক্ত করতে পারবেন (সেল পরিবর্তন করা যাবে না)।'}
               </p>
             )}
           </div>
@@ -224,14 +227,14 @@ export default function EmployeeFormModal({
               aria-label="ফর্ম বাতিল করুন"
               className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              বাতিল
+              {isEn ? 'Cancel' : 'বাতিল'}
             </button>
             <button
               type="submit"
               aria-label="কর্মকর্তা সংরক্ষণ করুন"
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shadow-indigo-500/20 cursor-pointer"
             >
-              সংরক্ষণ করুন
+              {isEn ? 'Save' : 'সংরক্ষণ করুন'}
             </button>
           </div>
         </form>

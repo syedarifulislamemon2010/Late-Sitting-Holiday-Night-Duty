@@ -7,6 +7,7 @@ import { PortalFooterText } from '@/components/PortalFooterText';
 import { ShieldCheck, AlertCircle, Eye, EyeOff, User, KeyRound, Clock } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useLanguage } from '@/context/LanguageContext';
 import { canAccessRoute } from '@/permissions/rbac';
 import { evaluateAuthResponse } from '@/lib/auth-guard-helper';
 
@@ -29,6 +30,8 @@ interface UserProfile {
 
 // ===== MAIN AUTH GUARD COMPONENT =====
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
+  const { lang, setLang } = useLanguage();
+  const isEn = lang === 'en';
   const pathname = usePathname();
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -237,13 +240,21 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
               />
               <div className="flex flex-col text-left">
                 <span className="font-black text-slate-900 dark:text-slate-100 text-2xl sm:text-[28px] leading-tight tracking-tight font-sans">
-                  জনতা ব্যাংক পিএলসি.
+                  {isEn ? 'Janata Bank PLC' : 'জনতা ব্যাংক পিএলসি.'}
                 </span>
                 <span className="text-xs sm:text-[13px] font-extrabold text-[#00A2E8] dark:text-[#38BDF8] uppercase tracking-wider mt-0.5">
                   JANATA BANK PLC
                 </span>
               </div>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setLang(isEn ? 'bn' : 'en')}
+                  className="ml-auto px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  title={isEn ? 'Switch to Bangla' : 'Switch to English'}
+                >
+                  {isEn ? 'বাংলা' : 'EN'}
+                </button>
+              </div>
 
             {/* Portal Branding Title & Tags */}
             <div className="text-center space-y-2.5">
@@ -286,7 +297,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Bank ID Input */}
                 <div className="space-y-1 text-left group">
-                  <label htmlFor="username-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">ব্যাংক আইডি</label>
+                  <label htmlFor="username-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">{isEn ? 'Bank ID' : 'ব্যাংক আইডি'}</label>
                   <div className="relative flex items-center">
                     <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <User size={15} />
@@ -296,7 +307,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       type="text" 
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="যেমন: 026799"
+                      placeholder={isEn ? 'e.g. 026799' : 'যেমন: 026799'}
                       className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:focus:ring-blue-900/30 rounded-xl text-sm font-semibold outline-none transition-all"
                       required
                     />
@@ -305,7 +316,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
                 {/* Password Input */}
                 <div className="space-y-1 text-left relative font-sans group">
-                  <label htmlFor="password-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">পাসওয়ার্ড</label>
+                  <label htmlFor="password-input" className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">{isEn ? 'Password' : 'পাসওয়ার্ড'}</label>
                   <div className="relative flex items-center">
                     <span className="absolute left-3.5 text-slate-400 group-focus-within:text-primary transition-colors">
                       <KeyRound size={15} />
@@ -323,7 +334,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary focus:outline-none focus:text-primary focus:ring-2 focus:ring-blue-200 rounded-lg p-1 transition-colors cursor-pointer"
-                      aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"}
+                      aria-label={showPassword ? (isEn ? 'Hide password' : 'পাসওয়ার্ড লুকান') : (isEn ? 'Show password' : 'পাসওয়ার্ড দেখান')}
                     >
                       {showPassword ? (
                         <EyeOff size={16} />
@@ -345,7 +356,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                   ) : (
                     <>
                       <ShieldCheck size={17} />
-                      লগইন
+                      {isEn ? 'Sign In' : 'লগইন'}
                     </>
                   )}
                 </button>

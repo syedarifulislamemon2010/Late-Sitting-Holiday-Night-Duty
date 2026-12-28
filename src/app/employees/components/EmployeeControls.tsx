@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 import { Cell } from '../types';
 
 interface EmployeeControlsProps {
@@ -78,6 +79,8 @@ export default function EmployeeControls({
   canCreateEmployee,
   canBulkImport = true
 }: EmployeeControlsProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [isMultiCellOpen, setIsMultiCellOpen] = useState(false);
   const multiCellRef = useRef<HTMLDivElement>(null);
 
@@ -107,8 +110,8 @@ export default function EmployeeControls({
       {/* Page Title & Tabs Toggler */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">কর্মকর্তা ও সেল ডিরেক্টরি</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">কর্মকর্তাবৃন্দ এবং সেল (Cell) ম্যানেজমেন্ট প্যানেল।</p>
+          <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Employee & Cell Directory' : 'কর্মকর্তা ও সেল ডিরেক্টরি'}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">{isEn ? 'Officers and Cell Management Panel.' : 'কর্মকর্তাবৃন্দ এবং সেল (Cell) ম্যানেজমেন্ট প্যানেল।'}</p>
         </div>
         
         {isAdminOrAdminCell && (
@@ -123,7 +126,7 @@ export default function EmployeeControls({
               }`}
             >
               <Users size={14} />
-              কর্মকর্তাবৃন্দ
+              {isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ'}
             </button>
             <button
               type="button"
@@ -135,7 +138,7 @@ export default function EmployeeControls({
               }`}
             >
               <Building2 size={14} />
-              সেলসমূহ
+              {isEn ? 'Cells' : 'সেলসমূহ'}
             </button>
           </div>
         )}
@@ -149,7 +152,7 @@ export default function EmployeeControls({
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input
                 type="text"
-                placeholder="কর্মকর্তার নাম, পদবী, ব্যাংক আইডি বা নথি নং দিয়ে খুঁজুন..."
+                placeholder={isEn ? 'Search by name, designation, Bank ID or File No...' : 'কর্মকর্তার নাম, পদবী, ব্যাংক আইডি বা নথি নং দিয়ে খুঁজুন...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
@@ -164,14 +167,14 @@ export default function EmployeeControls({
                   onChange={(e) => setCellFilter(e.target.value)}
                   className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:border-indigo-500 font-bold cursor-pointer"
                 >
-                  <option value="select">সিলেক্ট করুন (Select Cell)</option>
-                  <option value="all">সকল সেলের কর্মকর্তা (All Cells)</option>
+                  <option value="select">{isEn ? 'Select Cell' : 'সিলেক্ট করুন (Select Cell)'}</option>
+                  <option value="all">{isEn ? 'All Cells Officers' : 'সকল সেলের কর্মকর্তা (All Cells)'}</option>
                   {isAdminOrAdminCell && (
-                    <option value="executives">নির্বাহী কর্মকর্তা (Executives)</option>
+                    <option value="executives">{isEn ? 'Executives' : 'নির্বাহী কর্মকর্তা (Executives)'}</option>
                   )}
                   {cellFilter === 'multi' && (
                     <option value="multi">
-                      একাধিক সেল ({toBanglaDigits(selectedCellIds.length)}টি নির্বাচিত)
+                      {isEn ? `Multiple Cells (${selectedCellIds.length} selected)` : `একাধিক সেল (${toBanglaDigits(selectedCellIds.length)}টি নির্বাচিত)`}
                     </option>
                   )}
                   {cells.map(c => (
@@ -193,8 +196,8 @@ export default function EmployeeControls({
                     <CheckSquare size={14} />
                     <span>
                       {selectedCellIds.length > 0
-                        ? `একাধিক সেল (${toBanglaDigits(selectedCellIds.length)}টি)`
-                        : 'একাধিক সেল বাছাই'}
+                        ? (isEn ? `Multi-Cell (${selectedCellIds.length})` : `একাধিক সেল (${toBanglaDigits(selectedCellIds.length)}টি)`)
+                        : (isEn ? 'Select Multiple Cells' : 'একাধিক সেল বাছাই')}
                     </span>
                     <ChevronDown size={14} className={`transition-transform ${isMultiCellOpen ? 'rotate-180' : ''}`} />
                   </button>
@@ -203,7 +206,7 @@ export default function EmployeeControls({
                     <div className="absolute left-0 sm:right-0 sm:left-auto top-12 z-40 w-72 sm:w-80 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-2.5">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                         <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
-                          প্রিন্ট/দেখার জন্য সেল নির্বাচন করুন
+                          {isEn ? 'Select Cells to View / Print' : 'প্রিন্ট/দেখার জন্য সেল নির্বাচন করুন'}
                         </span>
                         <button
                           type="button"
@@ -221,14 +224,14 @@ export default function EmployeeControls({
                           onClick={selectAllCellsForPrint}
                           className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold cursor-pointer"
                         >
-                          সবগুলো নির্বাচন
+                          {isEn ? 'Select All' : 'সবগুলো নির্বাচন'}
                         </button>
                         <button
                           type="button"
                           onClick={clearMultiCellSelection}
                           className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
                         >
-                          মুছে ফেলুন
+                          {isEn ? 'Clear' : 'মুছে ফেলুন'}
                         </button>
                       </div>
 
@@ -255,7 +258,7 @@ export default function EmployeeControls({
                               <span className="truncate flex-1">{cell.name}</span>
                               {checked && (
                                 <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">
-                                  {toBanglaDigits(orderIdx + 1)}
+                                  {formatNumber(orderIdx + 1)}
                                 </span>
                               )}
                             </button>
@@ -264,7 +267,7 @@ export default function EmployeeControls({
                       </div>
 
                       <p className="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
-                        ১টি সেল নিলে শুধু সেটিই এবং একাধিক সেল নিলে একসাথে প্রিন্ট প্রিভিউতে দেখাবে।
+                        {isEn ? 'Selecting 1 cell prints only that cell; selecting multiple prints them together in selection order.' : '১টি সেল নিলে শুধু সেটিই এবং একাধিক সেল নিলে একসাথে প্রিন্ট প্রিভিউতে দেখাবে।'}
                       </p>
                     </div>
                   )}
@@ -283,7 +286,7 @@ export default function EmployeeControls({
               }`}
             >
               <Filter size={14} />
-              <span>ফিল্টারসমূহ</span>
+              <span>{isEn ? 'Filters' : 'ফিল্টারসমূহ'}</span>
               {hasActiveFilters && (
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
               )}
@@ -299,7 +302,7 @@ export default function EmployeeControls({
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
               <Download size={14} />
-              <span>এক্সপোর্ট করুন</span>
+              <span>{isEn ? 'Export CSV' : 'এক্সপোর্ট করুন'}</span>
             </button>
             
             {/* Print Preview */}
@@ -310,7 +313,7 @@ export default function EmployeeControls({
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors border border-slate-200 dark:border-slate-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
             >
               {generating ? <Loader2 className="animate-spin" size={14} /> : <Eye size={14} />}
-              <span>প্রিন্ট প্রিভিউ</span>
+              <span>{isEn ? 'Print Preview' : 'প্রিন্ট প্রিভিউ'}</span>
             </button>
             
             {/* Download PDF */}
@@ -321,7 +324,7 @@ export default function EmployeeControls({
               className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {generating ? <Loader2 className="animate-spin" size={14} /> : <Printer size={14} />}
-              <span>ডাউনলোড পিডিএফ</span>
+              <span>{isEn ? 'Download PDF' : 'ডাউনলোড পিডিএফ'}</span>
             </button>
 
             {canCreateEmployee && (
@@ -334,7 +337,7 @@ export default function EmployeeControls({
                     className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer"
                   >
                     <Plus size={14} />
-                    <span>বাল্ক টেক্সট আপলোড</span>
+                    <span>{isEn ? 'Bulk Upload' : 'বাল্ক টেক্সট আপলোড'}</span>
                   </button>
                 )}
 
@@ -345,7 +348,7 @@ export default function EmployeeControls({
                   className="whitespace-nowrap shrink-0 h-10 flex items-center justify-center gap-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 cursor-pointer"
                 >
                   <Plus size={14} />
-                  <span>নতুন কর্মকর্তা যোগ করুন</span>
+                  <span>{isEn ? 'Add Officer' : 'নতুন কর্মকর্তা যোগ করুন'}</span>
                 </button>
               </>
             )}
