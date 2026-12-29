@@ -447,20 +447,6 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        {/* Sidebar Footer Status Chip */}
-        {(!isMounted || !isCollapsed) && currentUser && (
-          <div className="px-3 py-2.5 border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-950/40">
-            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-xs shadow-2xs">
-              <span className="font-bold text-slate-600 dark:text-slate-300 truncate">
-                {isEn ? 'Online Banking Dept.' : 'অনলাইন ব্যাংকিং'}
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs shrink-0">
-                {currentUser.role}
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Floating Tooltip for Collapsed Sidebar on Desktop */}
         {isMounted && isCollapsed && hoveredItem && (
           <div 
