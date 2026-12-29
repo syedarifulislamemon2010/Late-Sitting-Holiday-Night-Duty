@@ -7,9 +7,9 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to home page. If not authenticated, AuthGuard will intercept
+    // Redirect to dashboard. If not authenticated, AuthGuard/proxy will intercept
     // and show the login form itself.
-    router.replace('/');
+    router.replace('/dashboard');
   }, [router]);
 
   return null;

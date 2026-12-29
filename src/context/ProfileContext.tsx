@@ -40,14 +40,17 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch('/api/profile');
+      const res = await fetch('/api/profile', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.authenticated && data.user) {
           setCurrentUser(data.user);
           if (typeof window !== 'undefined') {
-            localStorage.setItem('currentUser', JSON.stringify(data.user));
-            window.dispatchEvent(new Event('storage'));
+            const serialized = JSON.stringify(data.user);
+            if (localStorage.getItem('currentUser') !== serialized) {
+              localStorage.setItem('currentUser', serialized);
+              window.dispatchEvent(new Event('user-profile-updated'));
+            }
           }
         } else {
           setCurrentUser(null);
@@ -65,8 +68,32 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetchProfile();
-    // No polling — AuthGuard handles session verification
-    // Use refetchProfile() to manually refresh when needed
+
+    const syncFromStorage = (e: Event) => {
+      if (typeof StorageEvent !== 'undefined' && e instanceof StorageEvent) {
+        if (e.key === 'auth_logout_sync' && e.newValue) {
+          setCurrentUser(null);
+          return;
+        }
+        if (e.key !== null && e.key !== 'currentUser') return;
+      }
+      const stored = localStorage.getItem('currentUser');
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          setCurrentUser((prev) => (JSON.stringify(prev) === stored ? prev : parsed));
+        } catch {}
+      } else {
+        setCurrentUser(null);
+      }
+    };
+
+    window.addEventListener('user-profile-updated', syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
+    return () => {
+      window.removeEventListener('user-profile-updated', syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
+    };
   }, []);
 
   return (

@@ -65,9 +65,19 @@ export function useDashboardData() {
   };
 
   useEffect(() => {
-    loadRecentModules();
-    window.addEventListener('storage', loadRecentModules);
-    return () => window.removeEventListener('storage', loadRecentModules);
+    let lastRaw: string | null = null;
+    const syncRecentModules = (e?: Event) => {
+      if (e && typeof StorageEvent !== 'undefined' && e instanceof StorageEvent) {
+        if (e.key !== null && e.key !== 'recentModules') return;
+      }
+      const stored = localStorage.getItem('recentModules');
+      if (stored === lastRaw && e) return;
+      lastRaw = stored;
+      loadRecentModules();
+    };
+    syncRecentModules();
+    window.addEventListener('storage', syncRecentModules);
+    return () => window.removeEventListener('storage', syncRecentModules);
   }, []);
 
   useEffect(() => {

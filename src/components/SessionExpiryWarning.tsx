@@ -27,13 +27,14 @@ export default function SessionExpiryWarning() {
     isLoggingOutRef.current = true;
     try {
       sessionStorage.setItem('idle_logged_out', 'true');
+      localStorage.setItem('auth_logout_sync', String(Date.now()));
       await signOut({ redirect: false });
       localStorage.removeItem('currentUser');
       localStorage.removeItem('last_user_activity');
-      window.location.href = '/';
+      window.location.href = '/login';
     } catch (err) {
       logger.error('Error logging out due to idle timeout:', err);
-      window.location.href = '/';
+      window.location.href = '/login';
     }
   };
 
@@ -107,14 +108,17 @@ export default function SessionExpiryWarning() {
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'last_user_activity' && e.newValue) {
         const remoteTime = Number(e.newValue);
-        lastActivityRef.current = remoteTime;
-        const elapsed = Date.now() - remoteTime;
+        if (!isNaN(remoteTime) && remoteTime > lastActivityRef.current) {
+          lastActivityRef.current = remoteTime;
+        }
+        const elapsed = Date.now() - Math.max(lastActivityRef.current, remoteTime || 0);
         if (elapsed < WARNING_THRESHOLD_MS) {
           setShowModal(false);
         }
       }
-      if (e.key === 'currentUser' && e.newValue === null) {
-        window.location.href = '/';
+      if (e.key === 'auth_logout_sync' && e.newValue && !isLoggingOutRef.current) {
+        isLoggingOutRef.current = true;
+        window.location.href = '/login';
       }
     };
     window.addEventListener('storage', handleStorage);

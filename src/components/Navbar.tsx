@@ -37,10 +37,21 @@ export default function Navbar() {
   const [themeMounted, setThemeMounted] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Load user from localStorage
+  // Load user from localStorage (filtered & deduplicated to avoid multi-tab render storms)
   useEffect(() => {
-    const loadUser = () => {
+    let lastRaw: string | null = null;
+    const loadUser = (e?: Event) => {
+      if (e && typeof StorageEvent !== 'undefined' && e instanceof StorageEvent) {
+        if (e.key === 'auth_logout_sync' && e.newValue) {
+          lastRaw = null;
+          setCurrentUser(null);
+          return;
+        }
+        if (e.key !== null && e.key !== 'currentUser') return;
+      }
       const stored = localStorage.getItem('currentUser');
+      if (stored === lastRaw && e) return;
+      lastRaw = stored;
       if (stored) {
         try {
           setCurrentUser(JSON.parse(stored));
@@ -53,8 +64,12 @@ export default function Navbar() {
     };
     
     loadUser();
+    window.addEventListener('user-profile-updated', loadUser);
     window.addEventListener('storage', loadUser);
-    return () => window.removeEventListener('storage', loadUser);
+    return () => {
+      window.removeEventListener('user-profile-updated', loadUser);
+      window.removeEventListener('storage', loadUser);
+    };
   }, []);
 
   // Instantaneous Theme Sync via next-themes
@@ -89,9 +104,11 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     try {
+      localStorage.setItem('auth_logout_sync', String(Date.now()));
       await signOut({ redirect: false });
       localStorage.removeItem('currentUser');
-      window.location.href = '/';
+      localStorage.removeItem('last_user_activity');
+      window.location.href = '/login';
     } catch (err) {
       logger.error('Logout error:', err);
     }

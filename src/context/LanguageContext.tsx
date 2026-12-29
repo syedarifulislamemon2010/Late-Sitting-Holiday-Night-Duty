@@ -119,6 +119,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (stored === 'bn' || stored === 'en') {
       setLangState(stored);
     }
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'lang' && (e.newValue === 'bn' || e.newValue === 'en')) {
+        setLangState(e.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   const setLang = (newLang: Language) => {

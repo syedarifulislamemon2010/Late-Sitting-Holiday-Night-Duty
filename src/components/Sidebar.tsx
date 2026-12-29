@@ -57,8 +57,23 @@ export default function Sidebar() {
   }, []);
 
   useEffect(() => {
-    const loadUser = () => {
+    let lastRaw: string | null = null;
+    const loadUser = (e?: Event) => {
+      if (e && typeof StorageEvent !== 'undefined' && e instanceof StorageEvent) {
+        if (e.key === 'sidebar-collapsed') {
+          setIsCollapsed(e.newValue === 'true');
+          return;
+        }
+        if (e.key === 'auth_logout_sync' && e.newValue) {
+          lastRaw = null;
+          setCurrentUser(null);
+          return;
+        }
+        if (e.key !== null && e.key !== 'currentUser') return;
+      }
       const stored = localStorage.getItem('currentUser');
+      if (stored === lastRaw && e) return;
+      lastRaw = stored;
       if (stored) {
         try {
           setCurrentUser(JSON.parse(stored));

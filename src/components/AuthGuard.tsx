@@ -1,7 +1,7 @@
 'use client';
 import logger from '@/lib/logger';
 
-import { useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { PortalFooterText } from '@/components/PortalFooterText';
 import { ShieldCheck, AlertCircle, Eye, EyeOff, User, KeyRound, Clock } from 'lucide-react';
@@ -28,13 +28,24 @@ interface UserProfile {
   mustChangePassword?: boolean;
 }
 
+const AuthGuardContext = createContext(false);
+
 // ===== MAIN AUTH GUARD COMPONENT =====
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
+  const isInsideAuthGuard = useContext(AuthGuardContext);
+  if (isInsideAuthGuard) {
+    return <>{children}</>;
+  }
+  return <AuthGuardInner>{children}</AuthGuardInner>;
+}
+
+function AuthGuardInner({ children }: { children: React.ReactNode }) {
   const { lang, setLang } = useLanguage();
   const isEn = lang === 'en';
   const pathname = usePathname();
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const authenticatedRef = useRef<boolean | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -62,63 +73,87 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const [, setAttempts] = useState<number>(0);
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await fetch('/api/profile');
-        const contentType = res.headers.get('content-type');
-        let data = null;
-        if (contentType && contentType.includes('application/json')) {
-          try {
-            data = await res.json();
-          } catch {}
-        }
-
-        const evaluation = evaluateAuthResponse(
-          res.status,
-          contentType,
-          data,
-          authenticated
-        );
-
-        if (evaluation.logWarn) {
-          logger.warn(evaluation.logWarn);
-        }
-
-        if (evaluation.shouldUpdate) {
-          setAuthenticated(evaluation.authenticated);
-          if (evaluation.authenticated && data?.user) {
-            setUserProfile(data.user);
-          } else if (!evaluation.authenticated) {
-            setUserProfile(null);
-          }
-        }
-      } catch {
-        // Transient network error — do NOT log out if already authenticated
-        logger.warn('Auth verification failed (transient network error)');
-        // Only set unauthenticated if we haven't authenticated yet (initial load)
-        setAuthenticated((prev) => (prev === null ? false : prev));
+  const checkAuth = useCallback(async () => {
+    try {
+      const res = await fetch('/api/profile', { cache: 'no-store' });
+      const contentType = res.headers.get('content-type');
+      let data = null;
+      if (contentType && contentType.includes('application/json')) {
+        try {
+          data = await res.json();
+        } catch {}
       }
-    };
+
+      const evaluation = evaluateAuthResponse(
+        res.status,
+        contentType,
+        data,
+        authenticatedRef.current
+      );
+
+      if (evaluation.logWarn) {
+        logger.warn(evaluation.logWarn);
+      }
+
+      if (evaluation.shouldUpdate) {
+        authenticatedRef.current = evaluation.authenticated;
+        setAuthenticated(evaluation.authenticated);
+        if (evaluation.authenticated && data?.user) {
+          setUserProfile(data.user);
+        } else if (!evaluation.authenticated) {
+          setUserProfile(null);
+        }
+      }
+    } catch {
+      // Transient network error — do NOT log out if already authenticated
+      logger.warn('Auth verification failed (transient network error)');
+      // Only set unauthenticated if we haven't authenticated yet (initial load)
+      setAuthenticated((prev) => {
+        const next = prev === null ? false : prev;
+        authenticatedRef.current = next;
+        return next;
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     checkAuth();
     // Poll every 60 seconds instead of 4 seconds to prevent flickering and rate limit hits
     const interval = setInterval(checkAuth, 60000);
     return () => clearInterval(interval);
-  }, []);
+  }, [checkAuth]);
 
-  // Handle active block countdown and automatic reset
-  // Login block status check removed temporarily
-
+  // Sync localStorage currentUser ONLY after auth status is known (never wipe while loading)
   useEffect(() => {
-    if (userProfile) {
-      localStorage.setItem('currentUser', JSON.stringify(userProfile));
-      // Dispatch a storage event so components on the same tab are notified
-      window.dispatchEvent(new Event('storage'));
-    } else {
-      localStorage.removeItem('currentUser');
-      window.dispatchEvent(new Event('storage'));
+    if (authenticated === null) return;
+    if (authenticated && userProfile) {
+      const serialized = JSON.stringify(userProfile);
+      if (localStorage.getItem('currentUser') !== serialized) {
+        localStorage.setItem('currentUser', serialized);
+        window.dispatchEvent(new Event('user-profile-updated'));
+      }
+    } else if (authenticated === false) {
+      if (localStorage.getItem('currentUser') !== null) {
+        localStorage.removeItem('currentUser');
+        window.dispatchEvent(new Event('user-profile-updated'));
+      }
     }
-  }, [userProfile]);
+  }, [authenticated, userProfile]);
+
+  // Cross-tab login / logout sync via native StorageEvent
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'auth_logout_sync' && e.newValue) {
+        authenticatedRef.current = false;
+        setAuthenticated(false);
+        setUserProfile(null);
+      } else if (e.key === 'currentUser' && e.newValue && authenticatedRef.current === false) {
+        checkAuth();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [checkAuth]);
 
   // Route-based role protection redirection
   useEffect(() => {
@@ -130,7 +165,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             window.location.href = '/my-portal';
           }
         } else {
-          router.replace('/');
+          router.replace('/dashboard');
         }
       }
     }
@@ -168,21 +203,29 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       });
 
       if (res && !res.error) {
+        authenticatedRef.current = true;
         setAuthenticated(true);
         localStorage.removeItem('login_attempts');
         localStorage.removeItem('login_blocked_until');
+        localStorage.removeItem('auth_logout_sync');
+        localStorage.setItem('last_user_activity', String(Date.now()));
         setAttempts(0);
         if (typeof window !== 'undefined') {
           sessionStorage.setItem('tab_session_active', 'true');
         }
-        window.dispatchEvent(new Event('storage'));
         // Fetch detailed profile immediately
-        const profileRes = await fetch('/api/profile');
+        const profileRes = await fetch('/api/profile', { cache: 'no-store' });
         const profileData = await profileRes.json();
-        if (profileRes.ok && profileData.authenticated) {
+        let nextTarget = '/dashboard';
+        if (profileRes.ok && profileData.authenticated && profileData.user) {
           setUserProfile(profileData.user);
+          localStorage.setItem('currentUser', JSON.stringify(profileData.user));
+          window.dispatchEvent(new Event('user-profile-updated'));
+          if (profileData.user.role === 'EMPLOYEE') {
+            nextTarget = '/my-portal';
+          }
         }
-        window.location.href = '/';
+        window.location.href = nextTarget;
       } else {
         if (res?.error === 'CredentialsSignin' || res?.error) {
           setError(isEn ? 'Invalid Bank ID or password! Please provide valid credentials.' : 'ভুল ব্যাংক আইডি বা পাসওয়ার্ড! অনুগ্রহ করে সঠিক তথ্য প্রদান করুন।');
@@ -457,7 +500,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           const updated = { ...userProfile, mustChangePassword: false };
           setUserProfile(updated);
           localStorage.setItem('currentUser', JSON.stringify(updated));
-          window.dispatchEvent(new Event('storage'));
+          window.dispatchEvent(new Event('user-profile-updated'));
         }
       }
     } catch {
@@ -468,7 +511,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <>
+    <AuthGuardContext.Provider value={true}>
       {userProfile?.mustChangePassword && (
         <div
           role="alertdialog"
@@ -563,6 +606,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         </div>
       )}
       {children}
-    </>
+    </AuthGuardContext.Provider>
   );
 }
