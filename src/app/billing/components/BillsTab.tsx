@@ -16,6 +16,7 @@ import { getCategoryConfig } from '@/lib/category-colors';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { OrderDuty } from '../types';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 
 interface OfficeOrder {
   id: number;
@@ -77,6 +78,7 @@ export default function BillsTab({
 }: BillsTabProps) {
   const { lang, formatNumber } = useLanguage();
   const isEn = lang === 'en';
+  const { showToast } = useToast();
 
   const [selectedBills, setSelectedBills] = useState<number[]>([]);
   const [actionLoading, setActionLoading] = useState(false);
@@ -175,7 +177,7 @@ export default function BillsTab({
       window.location.reload();
     } catch (err) {
       logger.error(err);
-      alert('কিছু বিল মেমো প্রিন্টেড চিহ্নিত করা সম্ভব হয়নি।');
+      showToast('কিছু বিল মেমো প্রিন্টেড চিহ্নিত করা সম্ভব হয়নি।', 'error');
     } finally {
       setActionLoading(false);
     }

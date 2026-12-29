@@ -1,5 +1,6 @@
 'use client';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import logger from '@/lib/logger';
 
 import { useState, useEffect } from 'react';
@@ -241,6 +242,7 @@ interface Requisition {
 export default function HardwareRequisitionPage() {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
+  const { showToast } = useToast();
   const { currentUser } = useProfile();
   
   // View/Tab state
@@ -645,7 +647,7 @@ export default function HardwareRequisitionPage() {
       if (res.ok) {
         refreshRequisitions();
       } else {
-        alert('ডিলিট করতে ব্যর্থ হয়েছে।');
+        showToast('ডিলিট করতে ব্যর্থ হয়েছে।', 'error');
       }
     } catch (e) {
       logger.error(e);

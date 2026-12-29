@@ -4,6 +4,7 @@ import logger from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { useProfile } from '@/context/ProfileContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import AuthGuard from '@/components/AuthGuard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
@@ -35,6 +36,7 @@ export default function CellsPage() {
   useProfile();
   const { lang, formatNumber } = useLanguage();
   const isEn = lang === 'en';
+  const { showToast } = useToast();
   const [cells, setCells] = useState<Cell[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,7 +119,7 @@ export default function CellsPage() {
 
   const handleDelete = (cell: Cell) => {
     if (cell._count && cell._count.employees > 0) {
-      alert(`"${cell.name}" সেলে ${cell._count.employees} জন কর্মকর্তা কর্মরত রয়েছেন। ডিলিট করার আগে কর্মকর্তাদের সরিয়ে নিন।`);
+      showToast(`"${cell.name}" সেলে ${cell._count.employees} জন কর্মকর্তা কর্মরত রয়েছেন। ডিলিট করার আগে কর্মকর্তাদের সরিয়ে নিন।`, 'warning');
       return;
     }
     setCellToDelete(cell);
@@ -132,7 +134,7 @@ export default function CellsPage() {
         fetchCells();
         setTimeout(() => setSuccessMsg(''), 3000);
       } else {
-        alert('সেল মুছে ফেলতে ব্যর্থ হয়েছে।');
+        showToast('সেল মুছে ফেলতে ব্যর্থ হয়েছে।', 'error');
       }
     } catch (err) {
       logger.error(err);

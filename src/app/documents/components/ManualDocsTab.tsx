@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
@@ -96,6 +97,7 @@ export default function ManualDocsTab({
 }: ManualDocsTabProps) {
   const { lang, formatNumber } = useLanguage();
   const isEn = lang === 'en';
+  const { showToast } = useToast();
   const getFileIcon = (fileType: string) => {
     const type = fileType.toLowerCase();
     if (type === 'pdf') {
@@ -158,17 +160,18 @@ export default function ManualDocsTab({
     const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
     
     if (!allowedExtensions.includes(fileExt)) {
-      alert(
+      showToast(
         isEn
           ? 'Unsupported file format. Only PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP files are allowed.'
-          : 'অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।'
+          : 'অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।',
+        'error'
       );
       setManualSelectedFile(null);
       return;
     }
     
     if (file.size > 10 * 1024 * 1024) {
-      alert(isEn ? 'File size cannot exceed 10 MB.' : 'ফাইল সাইজ ১০ মেগাবাইটের বেশি হতে পারবে না।');
+      showToast(isEn ? 'File size cannot exceed 10 MB.' : 'ফাইল সাইজ ১০ মেগাবাইটের বেশি হতে পারবে না।', 'error');
       setManualSelectedFile(null);
       return;
     }
