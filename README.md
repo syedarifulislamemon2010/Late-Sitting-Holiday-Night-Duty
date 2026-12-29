@@ -145,8 +145,8 @@ graph TD
 | **টাইপ সেফটি** | TypeScript `7.1.2` (`@typescript/typescript6` `6.0.2`) | `tsc --noEmit` দ্বারা কম্পাইল-টাইম টাইপ ভ্যালিডেশন |
 | **অথেনটিকেশন** | `next-auth` `4.24.15`, `bcryptjs` `3.0.3` | ক্রেডেনশিয়াল লগইন, ৮ ঘণ্টা JWT সেশন, ১৫ মিনিট আইডল টাইমআউট, প্লেইনটেক্সট-টু-বিক্রিপ্ট লেজি মাইগ্রেশন |
 | **ডাটাবেস ও ORM** | PostgreSQL, Drizzle ORM `0.45.4`, `postgres` `4.4.0`, `drizzle-kit` `0.31.11` | ১৭টি রিলেশনাল টেবিল এবং কম্পোজিট ইনডেক্স |
-| **ডকুমেন্ট ও অ্যানালিটিক্স** | `docx` `9.21.0`, `exceljs` `4.4.0`, `pdfjs-dist` `6.5.438`, `@google/genai` `3.12.0` | Word/Excel এক্সপোর্ট, অফলাইন ES মডিউল PDF রেন্ডারিং এবং ঐচ্ছিক AI ইমেজ পার্সিং (`gemini-2.5-flash`) |
-| **নিরাপত্তা** | `zod` `4.6.7`, `isomorphic-dompurify` `4.10.0` | ইনপুট স্কিমা ভ্যালিডেশন ও HTML স্যানিটাইজেশন |
+| **ডকুমেন্ট ও অ্যানালিটিক্স** | `docx` `9.22.0`, `exceljs` `4.4.0`, `pdfjs-dist` `6.5.438`, `@google/genai` `3.12.0` | Word/Excel এক্সপোর্ট, অফলাইন ES মডিউল PDF রেন্ডারিং এবং ঐচ্ছিক AI ইমেজ পার্সিং (`gemini-2.5-flash`) |
+| **নিরাপত্তা** | `zod` `4.6.7`, `isomorphic-dompurify` `4.11.0` | ইনপুট স্কিমা ভ্যালিডেশন ও HTML স্যানিটাইজেশন |
 | **টেস্টিং ও টুলিং** | Vitest `5.1.2`, Playwright `1.66.1`, ESLint `10.17.0`, Vite `8.4.6`, `tsx` `4.23.16` | ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট, `eslint-config-next` `16.5.3` + `tests/e2e/` স্পেক (বিস্তারিত সেকশন ১৫-তে) |
 | **রানটাইম** | Node.js `>= 26` (`.nvmrc`: `26.15.1`) | `./polyfill.js` ও `@next/swc-wasm-nodejs` `16.5.3` সহ সার্ভার এক্সিকিউশন |
 
@@ -502,7 +502,7 @@ npm run verify
 # আলাদাভাবে চালানোর কমান্ডসমূহ:
 npm run typecheck           # TypeScript কম্পাইলেশন যাচাই (tsc --noEmit)
 npm run lint                # ESLint কোড কোয়ালিটি চেক
-npm run test                # ৪০টি স্যুইটে ৪৯৯টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
+npm run test                # ৪২টি স্যুইটে ৫১০টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
 npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
 npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
 npm run build               # প্রোডাকশন বিল্ড
