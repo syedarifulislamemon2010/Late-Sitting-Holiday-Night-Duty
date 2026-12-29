@@ -7,12 +7,12 @@ async function runFixBankIds() {
 
   try {
     // 1. Employee
-    const empBankResult = await db.execute(sql`
+    await db.execute(sql`
       UPDATE "Employee" 
       SET "bankId" = LPAD("bankId", 6, '0') 
       WHERE "bankId" ~ '^[0-9]{1,5}$'
     `);
-    const empMobileResult = await db.execute(sql`
+    await db.execute(sql`
       UPDATE "Employee" 
       SET "mobile" = '0' || "mobile" 
       WHERE "mobile" ~ '^1[0-9]{9}$'
@@ -20,12 +20,12 @@ async function runFixBankIds() {
     logger.info(`✅ [Employee]: Bank IDs and mobile numbers updated.`);
 
     // 2. User
-    const userResult = await db.execute(sql`
+    await db.execute(sql`
       UPDATE "User" 
       SET "username" = LPAD("username", 6, '0') 
       WHERE "username" ~ '^[0-9]{1,5}$'
     `);
-    const userMobileResult = await db.execute(sql`
+    await db.execute(sql`
       UPDATE "User" 
       SET "mobile" = '0' || "mobile" 
       WHERE "mobile" ~ '^1[0-9]{9}$'

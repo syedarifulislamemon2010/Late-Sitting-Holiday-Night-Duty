@@ -90,7 +90,6 @@ interface LeaveFormProps {
 export default function LeaveForm({
   currentUser,
   activeTab,
-  setActiveTab,
   isProfileUnresolved,
   cells,
   employees,

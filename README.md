@@ -502,13 +502,13 @@ npm run verify
 # আলাদাভাবে চালানোর কমান্ডসমূহ:
 npm run typecheck           # TypeScript কম্পাইলেশন যাচাই (tsc --noEmit)
 npm run lint                # ESLint কোড কোয়ালিটি চেক
-npm run test                # ৪২টি স্যুইটে ৫১০টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
+npm run test                # ৪২টি স্যুইটে ৫১২টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
 npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
 npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
 npm run build               # প্রোডাকশন বিল্ড
 ```
 
-> **নোট**: `tests/e2e/` ডিরেক্টরিতে Playwright-এর ৫টি E2E ফ্লো স্পেক ফাইল (`billing-pdf.spec.ts`, `duty-assignment.spec.ts`, `employee-management.spec.ts`, `leave-application.spec.ts`, `login-dashboard.spec.ts`) হেল্পার ফাংশন হিসেবে রয়েছে; সেগুলোতে এখনো `test()` রেজিস্ট্রেশন ব্লক যুক্ত না থাকায় স্বয়ংক্রিয় রানারে চালানো হয় না।
+> **নোট**: `tests/e2e/` ডিরেক্টরিতে Playwright-এর ৫টি E2E ফ্লো স্পেক ফাইলে (`billing-pdf.spec.ts`, `duty-assignment.spec.ts`, `employee-management.spec.ts`, `leave-application.spec.ts`, `login-dashboard.spec.ts`) মোট ১১টি `test()` কেস নিবন্ধিত রয়েছে (`npx playwright test --list`); অথেনটিকেটেড ফ্লোগুলো চালাতে `E2E_USERNAME` ও `E2E_PASSWORD` এনভায়রনমেন্ট ভেরিয়েবল সেট করতে হয়।
 
 ---
 

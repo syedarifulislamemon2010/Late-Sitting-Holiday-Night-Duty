@@ -153,16 +153,17 @@ function PreviewContent() {
           } catch (pdfErr) {
             logger.warn('PDF.js rendering could not complete, switching to native PDF viewer:', pdfErr);
             if (!active) return;
-            const blob = new Blob([bytes as any], { type: 'application/pdf' });
+            const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
             const blobUrl = URL.createObjectURL(blob);
             setFallbackPdfUrl(blobUrl);
             setLoading(false);
             return;
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (!active) return;
           logger.error('Error loading PDF document:', err);
-          setError(err.message || (isEn ? 'Failed to load document. Please download the file and print.' : 'নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।'));
+          const msg = err instanceof Error ? err.message : '';
+          setError(msg || (isEn ? 'Failed to load document. Please download the file and print.' : 'নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।'));
           setLoading(false);
         }
       };
@@ -198,7 +199,7 @@ function PreviewContent() {
           if (!loaded) {
             throw new Error(isEn ? 'Failed to load image.' : 'ছবিটি লোড করতে ব্যর্থ হয়েছে।');
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (!active) return;
           logger.error('Error loading image:', err);
           setError(isEn ? 'Failed to load image.' : 'ছবিটি লোড করতে ব্যর্থ হয়েছে।');

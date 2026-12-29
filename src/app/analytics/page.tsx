@@ -67,12 +67,6 @@ interface AllowanceTrend {
   totalAllowance: number;
 }
 
-const DUTY_TYPE_OPTIONS = [
-  { value: 'NIGHT_SHIFT', label: 'রাত্রীকালীন ডিউটি (Night Shift)' },
-  { value: 'LATE_SITTING', label: 'লেট সিটিং (Late Sitting)' },
-  { value: 'HOLIDAY', label: 'ছুটির দিন (Holiday)' },
-];
-
 const MONTH_OPTIONS_BASE = [
   { monthNum: '01', label: 'জানুয়ারি' },
   { monthNum: '02', label: 'ফেব্রুয়ারি' },

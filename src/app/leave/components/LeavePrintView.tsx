@@ -86,30 +86,6 @@ export default function LeavePrintView({
     return `${day}-${month}-${year} খ্রিঃ`;
   };
 
-  const toBanglaFullDateStr = (dateStr: string): string => {
-    if (!dateStr) return '';
-    const parts = dateStr.split('-');
-    if (parts.length !== 3) return dateStr;
-    const [y, m, d] = parts;
-    const monthNamesBN = [
-      'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-      'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
-    ];
-    const dayVal = parseInt(d, 10);
-    const bnDay = toBanglaDigits(dayVal.toString());
-    const bnYear = toBanglaDigits(y);
-    const bnMonth = monthNamesBN[parseInt(m, 10) - 1] || m;
-    
-    let suffix = 'ই';
-    if (dayVal === 1) suffix = 'লা';
-    else if (dayVal === 2) suffix = 'রা';
-    else if (dayVal === 3) suffix = 'রা';
-    else if (dayVal === 4) suffix = 'ঠা';
-    else if (dayVal === 18 || dayVal === 28 || dayVal === 29 || dayVal === 31) suffix = 'শে';
-    
-    return `${bnDay}${suffix} ${bnMonth}, ${bnYear}`;
-  };
-
   const getBanglaDayWord = (num: number): string => {
     const wordsLookup: Record<number, string> = {
       1: '০১ (এক)', 2: 'দুই (০২)', 3: 'তিন (০৩)', 4: 'চার (০৪)', 5: 'পাঁচ (০৫)',

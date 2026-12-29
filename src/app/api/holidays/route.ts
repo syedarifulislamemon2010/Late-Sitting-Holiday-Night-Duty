@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { holidays as holidaysTable } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { holidayBulkCreateSchema } from '@/validations/holiday.schema';
-import { DEFAULT_2026_HOLIDAYS, ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 
 export const dynamic = 'force-dynamic';

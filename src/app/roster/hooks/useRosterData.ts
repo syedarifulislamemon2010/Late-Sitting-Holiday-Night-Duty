@@ -5,7 +5,7 @@ import logger from '@/lib/logger';
 import { UserProfile } from '@/context/ProfileContext';
 import { Cell, Employee, Executive, Holiday, OfficeOrder, Duty, LeaveRecord } from '../types';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
-import { DEFAULT_2026_HOLIDAYS, ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
 
 interface UseRosterDataProps {
   currentUser: UserProfile | null | undefined;

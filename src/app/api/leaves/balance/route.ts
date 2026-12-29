@@ -40,7 +40,7 @@ export async function GET(request: Request) {
           .limit(1);
         const targetEmp = empList[0];
         const allowedCellIds = user.cells?.map((c) => Number(c.id)) || [];
-        if (targetEmp && allowedCellIds.length > 0 && !allowedCellIds.includes(Number(targetEmp.cellId))) {
+        if (targetEmp && !allowedCellIds.includes(Number(targetEmp.cellId))) {
           return NextResponse.json({ error: 'forbidden', message: 'অন্য সেলের কর্মকর্তার ছুটির ব্যালেন্স দেখার অনুমতি নেই।' }, { status: 403 });
         }
       }

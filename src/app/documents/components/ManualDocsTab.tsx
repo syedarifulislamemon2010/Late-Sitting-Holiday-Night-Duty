@@ -21,7 +21,7 @@ import {
   Filter, 
   FileSignature,
   FileSpreadsheet,
-  Image,
+  Image as ImageIcon,
   Archive,
   Printer
 } from 'lucide-react';
@@ -108,7 +108,7 @@ export default function ManualDocsTab({
       return <FileSpreadsheet size={20} className="text-emerald-500" />;
     }
     if (['jpg', 'jpeg', 'png', 'gif'].includes(type)) {
-      return <Image size={20} className="text-purple-500" />;
+      return <ImageIcon size={20} className="text-purple-500" />;
     }
     if (['zip', 'rar'].includes(type)) {
       return <Archive size={20} className="text-amber-500" />;

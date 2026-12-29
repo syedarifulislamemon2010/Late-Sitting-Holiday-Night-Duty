@@ -1,7 +1,7 @@
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { getShortDesignation as printGetShortDesignation } from '@/lib/print-helpers';
 import type { UserProfile } from '@/context/ProfileContext';
-import { DEFAULT_2026_HOLIDAYS, ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
 
 export interface Cell {
   id: number;

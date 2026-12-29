@@ -374,7 +374,7 @@ export default function Sidebar() {
                 </div>
               )}
               
-              <div className="space-y-0.5" role="group" aria-expanded={!isCollapsed}>
+              <div className="space-y-0.5" role="group">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;

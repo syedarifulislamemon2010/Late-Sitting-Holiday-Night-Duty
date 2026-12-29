@@ -84,7 +84,8 @@ export async function POST(request: Request) {
 
     if (orderRecord && orderRecord.cellName && currentUser.role !== 'ADMIN') {
       const allowedCellNames = (currentUser.cells || []).map((c) => c.name);
-      if (allowedCellNames.length > 0 && !allowedCellNames.includes(orderRecord.cellName)) {
+      const isSharedScope = ['All Cells', 'All My Cells', 'IT Department'].includes(orderRecord.cellName);
+      if (!isSharedScope && !allowedCellNames.includes(orderRecord.cellName)) {
         return NextResponse.json({ error: 'forbidden', message: 'অন্য সেলের বিল মেমো পরিবর্তন করার অনুমতি আপনার নেই।' }, { status: 403 });
       }
     }
