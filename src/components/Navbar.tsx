@@ -102,17 +102,17 @@ export default function Navbar() {
   useEffect(() => {
     if (!pathname || pathname === '/') return;
     const routeMap: Record<string, string> = {
-      '/roster': 'ডিউটি রোস্টার',
-      '/billing': 'বিল ও ভাতার বিবরণী',
-      '/leave': 'ছুটির আবেদন',
-      '/hardware-requisition': 'হার্ডওয়্যার রিকুইজিশন',
-      '/employees': 'কর্মকর্তাবৃন্দ',
-      '/audit': 'অডিট লগ',
-      '/users': 'সেটিংস',
-      '/documents': 'আর্কাইভ',
-      '/trash': 'রিসাইকেল বিন',
-      '/lunch-bill': 'লাঞ্চ বিল শিট',
-      '/closing-bill': 'ক্লোজিং বিল শিট'
+      '/roster': isEn ? 'Duty Roster' : 'ডিউটি রোস্টার',
+      '/billing': isEn ? 'Bill Preparation' : 'বিল ও ভাতার বিবরণী',
+      '/leave': isEn ? 'Leave Applications' : 'ছুটির আবেদন',
+      '/hardware-requisition': isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন',
+      '/employees': isEn ? 'Employees' : 'কর্মকর্তাবৃন্দ',
+      '/audit': isEn ? 'Audit Log' : 'অডিট লগ',
+      '/users': isEn ? 'Settings' : 'সেটিংস',
+      '/documents': isEn ? 'Archive' : 'আর্কাইভ',
+      '/trash': isEn ? 'Recycle Bin' : 'রিসাইকেল বিন',
+      '/lunch-bill': isEn ? 'Lunch Bill Sheet' : 'লাঞ্চ বিল শিট',
+      '/closing-bill': isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট'
     };
     const cleanPath = '/' + pathname.replace(/^\//, '').split('/')[0];
     const title = routeMap[cleanPath];
@@ -213,7 +213,7 @@ export default function Navbar() {
       <div className="hidden md:flex items-center flex-1 max-w-[180px] lg:max-w-xs justify-center mx-1 lg:mx-4">
         <button 
           type="button"
-          aria-label="সার্চ বা কমান্ড প্যালেট খুলুন (Ctrl + K)"
+          aria-label={isEn ? 'Open Search or Command Palette (Ctrl + K)' : 'সার্চ বা কমান্ড প্যালেট খুলুন (Ctrl + K)'}
           onClick={() => {
             const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true });
             window.dispatchEvent(event);
@@ -249,7 +249,7 @@ export default function Navbar() {
         <button 
           type="button"
           onClick={toggleTheme}
-          aria-label={isDark ? 'লাইট মোডে পরিবর্তন করুন' : 'ডার্ক মোডে পরিবর্তন করুন'}
+          aria-label={isDark ? (isEn ? 'Switch to light mode' : 'লাইট মোডে পরিবর্তন করুন') : (isEn ? 'Switch to dark mode' : 'ডার্ক মোডে পরিবর্তন করুন')}
           aria-pressed={isDark}
           className="p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all cursor-pointer shadow-xs flex items-center justify-center"
           title={isDark ? (isEn ? "Light Mode" : "লাইট মোড") : (isEn ? "Dark Mode" : "ডার্ক মোড")}

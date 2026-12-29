@@ -208,7 +208,7 @@ export default function Sidebar() {
           <Image src="/janata-bank-logo-automation.svg" alt="JB Automation Portal Logo" width={36} height={36} priority className="shrink-0 object-contain" />
           <div className="flex flex-col min-w-0">
             <span className="font-black text-slate-900 dark:text-slate-100 text-[13px] leading-tight truncate font-sans">
-              জনতা ব্যাংক পিএলসি.
+              {isEn ? 'Janata Bank PLC' : 'জনতা ব্যাংক পিএলসি.'}
             </span>
             <span
               style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
@@ -250,7 +250,7 @@ export default function Sidebar() {
             isCollapsed ? 'rotate-180' : ''
           }`}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={isCollapsed ? "Sidebar প্রসারিত করুন" : "Sidebar সংকুচিত করুন"}
+          title={isCollapsed ? (isEn ? 'Expand sidebar' : 'Sidebar প্রসারিত করুন') : (isEn ? 'Collapse sidebar' : 'Sidebar সংকুচিত করুন')}
         >
           <ChevronLeft size={14} className="shrink-0" />
         </button>

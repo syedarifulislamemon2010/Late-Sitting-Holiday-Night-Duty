@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export interface CalendarDatePickerProps {
   value: string;
@@ -23,9 +24,12 @@ export default function CalendarDatePicker({
   toBanglaDigits,
   minDate,
   maxDate,
-  placeholder = 'তারিখ নির্বাচন করুন',
+  placeholder,
   disabled = false
 }: CalendarDatePickerProps) {
+  const { lang, formatNumber, formatMonthYear, getWeekdays } = useLanguage();
+  const isEn = lang === 'en';
+  const resolvedPlaceholder = placeholder ?? (isEn ? 'Select Date' : 'তারিখ নির্বাচন করুন');
   const [isOpen, setIsOpen] = useState(false);
   const [currentDate, setCurrentDate] = useState(() => {
     const val = value ? new Date(value) : new Date();
@@ -73,10 +77,11 @@ export default function CalendarDatePicker({
   ];
 
   const getDisplayDate = () => {
-    if (!value) return placeholder;
+    if (!value) return resolvedPlaceholder;
     const parts = value.split('-');
     if (parts.length !== 3) return value;
     const [y, m, d] = parts;
+    if (isEn) return `${parseInt(d, 10)} ${formatMonthYear(parseInt(m, 10) - 1, parseInt(y, 10))}`;
     return `${toBanglaDigits(parseInt(d, 10).toString())}ই ${monthNamesBN[parseInt(m, 10) - 1]} ${toBanglaDigits(y)}`;
   };
 
@@ -111,9 +116,9 @@ export default function CalendarDatePicker({
                 ? 'text-slate-300 dark:text-slate-650 bg-slate-50/50 dark:bg-slate-900/20 border-slate-200/30 cursor-not-allowed font-medium'
                 : 'text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30 shadow-2xs cursor-pointer'
         }`}
-        title={getHolidayLabel ? getHolidayLabel(dateStr) : isWeekendOrHoliday ? 'ছুটির দিন' : undefined}
+        title={getHolidayLabel ? getHolidayLabel(dateStr) : isWeekendOrHoliday ? (isEn ? 'Holiday' : 'ছুটির দিন') : undefined}
       >
-        {toBanglaDigits(d)}
+        {formatNumber(d)}
       </button>
     );
   }
@@ -138,31 +143,29 @@ export default function CalendarDatePicker({
               type="button"
               onClick={prevMonth}
               className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-              title="পূর্ববর্তী মাস"
+              title={isEn ? 'Previous month' : 'পূর্ববর্তী মাস'}
             >
               <ChevronLeft size={16} />
             </button>
             <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
-              {monthNamesBN[month]} {toBanglaDigits(year)}
+              {formatMonthYear(month, year)}
             </span>
             <button
               type="button"
               onClick={nextMonth}
               className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-              title="পরবর্তী মাস"
+              title={isEn ? 'Next month' : 'পরবর্তী মাস'}
             >
               <ChevronRight size={16} />
             </button>
           </div>
           {/* Weekdays */}
           <div className="grid grid-cols-7 gap-1 text-center font-bold text-xs py-1 mb-1">
-            <div className="text-slate-500 dark:text-slate-400">রবি</div>
-            <div className="text-slate-500 dark:text-slate-400">সোম</div>
-            <div className="text-slate-500 dark:text-slate-400">মঙ্গল</div>
-            <div className="text-slate-500 dark:text-slate-400">বুধ</div>
-            <div className="text-slate-500 dark:text-slate-400">বৃহ</div>
-            <div className="text-red-500 font-extrabold">শুক্র</div>
-            <div className="text-red-500 font-extrabold">শনি</div>
+            {getWeekdays(true).map((w, idx) => (
+              <div key={w} className={idx >= 5 ? 'text-red-500 font-extrabold' : 'text-slate-500 dark:text-slate-400'}>
+                {w}
+              </div>
+            ))}
           </div>
           {/* Days Grid */}
           <div className="grid grid-cols-7 gap-1">

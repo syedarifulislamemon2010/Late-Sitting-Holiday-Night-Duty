@@ -466,7 +466,7 @@ export default function LeaveForm({
                       {leaveCategory === 'CL' ? (isEn ? 'Select Casual Leave Type...' : 'নৈমিত্তিক ছুটির উপ-ধরণ নির্বাচন করুন...') : (isEn ? 'Select Ordinary Leave Type...' : 'সাধারণ ছুটির উপ-ধরণ নির্বাচন করুন...')}
                     </option>
                     {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      <option key={opt.value} value={opt.value}>{isEn ? getLeaveTypeShortLabel(opt.value, 'en') : opt.label}</option>
                     ))}
                   </select>
                 </div>
@@ -527,7 +527,7 @@ export default function LeaveForm({
                     toBanglaDigits={toBanglaDigits}
                     minDate={dateLimits.min}
                     maxDate={dateLimits.max}
-                    placeholder="ছুটির তারিখ নির্বাচন..."
+                    placeholder={isEn ? 'Select leave date...' : 'ছুটির তারিখ নির্বাচন...'}
                   />
                 </div>
               ) : (
@@ -541,7 +541,7 @@ export default function LeaveForm({
                       toBanglaDigits={toBanglaDigits}
                       minDate={dateLimits.min}
                       maxDate={dateLimits.max}
-                      placeholder="শুরুর তারিখ নির্বাচন..."
+                      placeholder={isEn ? 'Select start date...' : 'শুরুর তারিখ নির্বাচন...'}
                     />
                   </div>
                   <div className="space-y-1">
@@ -554,7 +554,7 @@ export default function LeaveForm({
                       minDate={startDate || dateLimits.min}
                       maxDate={dateLimits.max}
                       disabled={!startDate}
-                      placeholder="শেষের তারিখ নির্বাচন..."
+                      placeholder={isEn ? 'Select end date...' : 'শেষের তারিখ নির্বাচন...'}
                     />
                   </div>
                 </div>
@@ -764,7 +764,7 @@ export default function LeaveForm({
                 <p>{isEn ? 'Leave Type:' : 'ছুটির ধরণ:'} <span className="font-bold text-slate-900 dark:text-slate-100">
                   {getLeaveTypeShortLabel(latestLeave.leaveType, lang)}
                 </span></p>
-                <p>{isEn ? 'Duration:' : 'সময়কাল:'} <span className="font-bold text-slate-900 dark:text-slate-100">{toDisplayDateStr(latestLeave.startDate)} হতে {toDisplayDateStr(latestLeave.endDate)}</span></p>
+                <p>{isEn ? 'Duration:' : 'সময়কাল:'} <span className="font-bold text-slate-900 dark:text-slate-100">{isEn ? `${latestLeave.startDate} to ${latestLeave.endDate}` : `${toDisplayDateStr(latestLeave.startDate)} হতে ${toDisplayDateStr(latestLeave.endDate)}`}</span></p>
                 <p>{isEn ? 'Leave Days:' : 'ভোগকৃত ছুটি দিন:'} <span className="font-bold text-slate-900 dark:text-slate-100">{formatNumber(
                   latestLeave.startDate === latestLeave.endDate ? 1 : 
                   Math.round((new Date(latestLeave.endDate).getTime() - new Date(latestLeave.startDate).getTime()) / (1000 * 60 * 60 * 24)) + 1

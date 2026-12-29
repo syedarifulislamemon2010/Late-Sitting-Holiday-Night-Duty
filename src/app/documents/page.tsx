@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useProfile } from '@/context/ProfileContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useDocumentsData } from './hooks/useDocumentsData';
 import DocumentsHeader from './components/DocumentsHeader';
 import FilesTab from './components/FilesTab';
@@ -15,6 +16,8 @@ import { ManualDoc } from './types';
 
 export default function DocumentsPage() {
   const { currentUser } = useProfile();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   
   const {
     activeTab,
@@ -270,10 +273,10 @@ export default function DocumentsPage() {
       {/* Confirm Delete Dialog */}
       <ConfirmDialog
         isOpen={!!deleteConfirm?.isOpen}
-        title={deleteConfirm?.title || 'মুছে ফেলার নিশ্চিতকরণ'}
+        title={deleteConfirm?.title || (isEn ? 'Confirm Deletion' : 'মুছে ফেলার নিশ্চিতকরণ')}
         description={deleteConfirm?.description || ''}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={async () => {
           if (deleteConfirm?.onConfirm) {

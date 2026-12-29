@@ -74,7 +74,7 @@ export default function EmployeeFormModal({
           <button 
             type="button"
             onClick={onClose} 
-            aria-label="মডাল বন্ধ করুন"
+            aria-label={isEn ? 'Close modal' : 'মডাল বন্ধ করুন'}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X size={16} />
@@ -95,7 +95,7 @@ export default function EmployeeFormModal({
             <input
               id="emp_nameEn"
               type="text"
-              placeholder="যেমন: Md. Ashraful Islam"
+              placeholder={isEn ? 'e.g., Md. Ashraful Islam' : 'যেমন: Md. Ashraful Islam'}
               value={empForm.nameEn}
               onChange={(e) => setEmpForm({ ...empForm, nameEn: e.target.value })}
               className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans"
@@ -109,7 +109,7 @@ export default function EmployeeFormModal({
               id="emp_name"
               type="text"
               required
-              placeholder="যেমন: জনাব মোঃ আশরাফুল ইসলাম"
+              placeholder={isEn ? 'e.g., জনাব মোঃ আশরাফুল ইসলাম' : 'যেমন: জনাব মোঃ আশরাফুল ইসলাম'}
               value={empForm.name}
               onChange={(e) => setEmpForm({ ...empForm, name: e.target.value })}
               className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
@@ -127,7 +127,9 @@ export default function EmployeeFormModal({
               className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
             >
               {STRICT_DESIGNATIONS.map((desig) => (
-                <option key={desig} value={desig}>{desig}</option>
+                <option key={desig} value={desig}>
+                  {isEn ? `${getDesignationDetails(desig).en} (${desig})` : desig}
+                </option>
               ))}
             </select>
           </div>
@@ -139,7 +141,7 @@ export default function EmployeeFormModal({
               <input
                 id="emp_designationEn"
                 type="text"
-                placeholder="যেমন: Senior Officer-IT"
+                placeholder={isEn ? 'e.g., Senior Officer-IT' : 'যেমন: Senior Officer-IT'}
                 value={empForm.designationEn}
                 disabled={isSelfEditingOnly}
                 onChange={(e) => setEmpForm({ ...empForm, designationEn: e.target.value })}
@@ -152,7 +154,7 @@ export default function EmployeeFormModal({
               <input
                 id="emp_designationShort"
                 type="text"
-                placeholder="যেমন: SO-IT"
+                placeholder={isEn ? 'e.g., SO-IT' : 'যেমন: SO-IT'}
                 value={empForm.designationShort}
                 disabled={isSelfEditingOnly}
                 onChange={(e) => setEmpForm({ ...empForm, designationShort: e.target.value })}
@@ -168,7 +170,7 @@ export default function EmployeeFormModal({
               type="text"
               required
               disabled={isSelfEditingOnly}
-              placeholder="যেমন: 026799"
+              placeholder={isEn ? 'e.g., 026799' : 'যেমন: 026799'}
               value={empForm.bankId}
               onChange={(e) => setEmpForm({ ...empForm, bankId: e.target.value })}
               className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 tabular-nums ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
@@ -181,7 +183,7 @@ export default function EmployeeFormModal({
               id="emp_fileNo"
               type="text"
               disabled={isSelfEditingOnly}
-              placeholder="যেমন: SO(Com)-026799 (ঐচ্ছিক)"
+              placeholder={isEn ? 'e.g., SO(Com)-026799 (Optional)' : 'যেমন: SO(Com)-026799 (ঐচ্ছিক)'}
               value={empForm.fileNo}
               onChange={(e) => setEmpForm({ ...empForm, fileNo: e.target.value })}
               className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-mono ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
@@ -193,7 +195,7 @@ export default function EmployeeFormModal({
             <input
               id="emp_mobile"
               type="text"
-              placeholder="যেমন: 017XXXXXXXX"
+              placeholder={isEn ? 'e.g., 017XXXXXXXX' : 'যেমন: 017XXXXXXXX'}
               value={empForm.mobile || ''}
               onChange={(e) => setEmpForm({ ...empForm, mobile: e.target.value })}
               className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans tabular-nums"
@@ -224,14 +226,14 @@ export default function EmployeeFormModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="ফর্ম বাতিল করুন"
+              aria-label={isEn ? 'Cancel form' : 'ফর্ম বাতিল করুন'}
               className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               {isEn ? 'Cancel' : 'বাতিল'}
             </button>
             <button
               type="submit"
-              aria-label="কর্মকর্তা সংরক্ষণ করুন"
+              aria-label={isEn ? 'Save officer' : 'কর্মকর্তা সংরক্ষণ করুন'}
               className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shadow-indigo-500/20 cursor-pointer"
             >
               {isEn ? 'Save' : 'সংরক্ষণ করুন'}

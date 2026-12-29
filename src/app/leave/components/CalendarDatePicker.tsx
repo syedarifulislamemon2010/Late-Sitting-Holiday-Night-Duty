@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export interface CalendarDatePickerProps {
   value: string;
@@ -21,9 +22,12 @@ export default function CalendarDatePicker({
   toBanglaDigits,
   minDate,
   maxDate,
-  placeholder = 'তারিখ নির্বাচন করুন',
+  placeholder,
   disabled = false
 }: CalendarDatePickerProps) {
+  const { lang, formatNumber, formatMonthYear, getWeekdays } = useLanguage();
+  const isEn = lang === 'en';
+  const resolvedPlaceholder = placeholder ?? (isEn ? 'Select Date' : 'তারিখ নির্বাচন করুন');
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -104,10 +108,11 @@ export default function CalendarDatePicker({
   ];
 
   const getDisplayDate = () => {
-    if (!value) return placeholder;
+    if (!value) return resolvedPlaceholder;
     const parts = value.split('-');
     if (parts.length !== 3) return value;
     const [y, m, d] = parts;
+    if (isEn) return `${parseInt(d, 10)} ${formatMonthYear(parseInt(m, 10) - 1, parseInt(y, 10))}`;
     return `${toBanglaDigits(parseInt(d, 10).toString())}ই ${monthNamesBN[parseInt(m, 10) - 1]} ${toBanglaDigits(y)}`;
   };
 
@@ -155,9 +160,9 @@ export default function CalendarDatePicker({
                 ? { color: '#94a3b8', backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }
                 : undefined
         }
-        title={isWeekendOrHoliday ? 'ছুটির দিন / সরকারি ছুটি (আবেদনযোগ্য নয়)' : isOutOfRange ? 'অনুমোদিত তারিখের বাইরে (ডিজেবল)' : isToday ? 'আজকের দিন' : undefined}
+        title={isWeekendOrHoliday ? (isEn ? 'Weekend / Public Holiday (Not eligible)' : 'ছুটির দিন / সরকারি ছুটি (আবেদনযোগ্য নয়)') : isOutOfRange ? (isEn ? 'Outside allowed range (Disabled)' : 'অনুমোদিত তারিখের বাইরে (ডিজেবল)') : isToday ? (isEn ? 'Today' : 'আজকের দিন') : undefined}
       >
-        <span>{toBanglaDigits(d)}</span>
+        <span>{formatNumber(d)}</span>
         {isToday && !isSelected && (
           <span className="absolute bottom-1 w-1 h-1 bg-indigo-600 rounded-full" />
         )}
@@ -187,20 +192,20 @@ export default function CalendarDatePicker({
               type="button"
               onClick={prevMonth}
               className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-              title="পূর্ববর্তী মাস"
+              title={isEn ? 'Previous month' : 'পূর্ববর্তী মাস'}
             >
               <ChevronLeft size={16} />
             </button>
             <div className="flex items-center gap-1.5">
               <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
-                {monthNamesBN[month]} {toBanglaDigits(year)}
+                {formatMonthYear(month, year)}
               </span>
             </div>
             <button
               type="button"
               onClick={nextMonth}
               className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-              title="পরবর্তী মাস"
+              title={isEn ? 'Next month' : 'পরবর্তী মাস'}
             >
               <ChevronRight size={16} />
             </button>
@@ -208,13 +213,11 @@ export default function CalendarDatePicker({
 
           {/* Weekdays */}
           <div className="grid grid-cols-7 gap-1 text-center font-bold text-xs py-1 mb-1">
-            <div className="text-slate-500 dark:text-slate-400">রবি</div>
-            <div className="text-slate-500 dark:text-slate-400">সোম</div>
-            <div className="text-slate-500 dark:text-slate-400">মঙ্গল</div>
-            <div className="text-slate-500 dark:text-slate-400">বুধ</div>
-            <div className="text-slate-500 dark:text-slate-400">বৃহ</div>
-            <div className="text-rose-500 font-extrabold" style={{ color: '#f43f5e' }}>শুক্র</div>
-            <div className="text-rose-500 font-extrabold" style={{ color: '#f43f5e' }}>শনি</div>
+            {getWeekdays(true).map((w, idx) => (
+              <div key={w} className={idx >= 5 ? 'text-rose-500 font-extrabold' : 'text-slate-500 dark:text-slate-400'}>
+                {w}
+              </div>
+            ))}
           </div>
 
           {/* Days Grid */}

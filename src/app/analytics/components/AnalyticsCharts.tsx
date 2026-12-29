@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface AnalyticsChartsProps {
   allowanceTrend: { month: string; totalAllowance: number }[];
@@ -51,6 +52,11 @@ const MONTHS_BN = [
   'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
 ];
 
+const MONTHS_EN = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
 export default function AnalyticsCharts({
   allowanceTrend,
   topPerformers,
@@ -60,13 +66,15 @@ export default function AnalyticsCharts({
   employeeBillCounts,
   role
 }: AnalyticsChartsProps) {
-
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
+  const MONTHS_ACTIVE = isEn ? MONTHS_EN : MONTHS_BN;
   const isEmployee = role === 'EMPLOYEE';
 
   // 1. Format Month names for Allowance Trend
   const formattedTrendData = allowanceTrend.map(d => {
     const [y, m] = d.month.split('-');
-    const monthName = MONTHS_BN[parseInt(m, 10) - 1] || m;
+    const monthName = MONTHS_ACTIVE[parseInt(m, 10) - 1] || m;
     return {
       name: `${monthName} ${y.substring(2)}`,
       allowance: d.totalAllowance
@@ -75,7 +83,7 @@ export default function AnalyticsCharts({
 
   // 2. Transform Leave Patterns for Year-over-Year comparison
   const years = Array.from(new Set(leavePatterns.map(p => p.year))).sort();
-  const formattedLeaveData = MONTHS_BN.map((mName, idx) => {
+  const formattedLeaveData = MONTHS_ACTIVE.map((mName, idx) => {
     const monthCode = String(idx + 1).padStart(2, '0');
     const item: Record<string, string | number> = { name: mName };
     years.forEach(yr => {
@@ -85,14 +93,14 @@ export default function AnalyticsCharts({
     return item;
   });
 
-  // 3. Format Date for Bill Releases ("2026-06-10" -> "১০ জুন")
+  // 3. Format Date for Bill Releases ("2026-06-10" -> "১০ জুন" / "10 Jun")
   const formatOrderDate = (dateStr: string) => {
     try {
       const parts = dateStr.split('-');
       if (parts.length < 3) return dateStr;
-      const day = toBanglaDigits(parseInt(parts[2], 10).toString());
-      const monthBN = MONTHS_BN[parseInt(parts[1], 10) - 1] || parts[1];
-      return `${day} ${monthBN}`;
+      const day = formatNumber(parseInt(parts[2], 10));
+      const monthLabel = MONTHS_ACTIVE[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${day} ${monthLabel}`;
     } catch {
       return dateStr;
     }
@@ -113,10 +121,10 @@ export default function AnalyticsCharts({
           <div className="space-y-0.5">
             <h3 className="app-card-heading flex items-center gap-2 text-slate-850 dark:text-slate-100 text-sm sm:text-[15px]">
               <TrendingUp className="text-primary shrink-0" size={18} />
-              <span>{isEmployee ? 'আমার প্রাপ্ত ভাতার ধারা' : 'সামগ্রিক মাসিক ভাতা ব্যয়ের ধারা'}</span>
+              <span>{isEmployee ? (isEn ? 'My Allowance Trend' : 'আমার প্রাপ্ত ভাতার ধারা') : (isEn ? 'Monthly Allowance Expense Trend' : 'সামগ্রিক মাসিক ভাতা ব্যয়ের ধারা')}</span>
             </h3>
             <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-              {isEmployee ? 'মাসভিত্তিক ব্যক্তিগত ভাতার হিসেব' : 'মাসভিত্তিক সর্বমোট অনুমোদিত ভাতার ট্রেন্ডলাইন'}
+              {isEmployee ? (isEn ? 'Monthly personal allowance summary' : 'মাসভিত্তিক ব্যক্তিগত ভাতার হিসেব') : (isEn ? 'Monthly approved allowance trendline' : 'মাসভিত্তিক সর্বমোট অনুমোদিত ভাতার ট্রেন্ডলাইন')}
             </p>
           </div>
         </div>
@@ -125,8 +133,8 @@ export default function AnalyticsCharts({
           {formattedTrendData.length === 0 ? (
             <EmptyState
               icon={TrendingUp}
-              title="কোনো ভাতার তথ্য নেই"
-              description="নির্বাচিত সময় ও ফিল্টারে কোনো ভাতার রেকর্ড পাওয়া যায়নি।"
+              title={isEn ? 'No Allowance Data' : 'কোনো ভাতার তথ্য নেই'}
+              description={isEn ? 'No allowance records match the selected range and filters.' : 'নির্বাচিত সময় ও ফিল্টারে কোনো ভাতার রেকর্ড পাওয়া যায়নি।'}
               className="h-full py-6"
             />
           ) : (
@@ -138,10 +146,10 @@ export default function AnalyticsCharts({
                   stroke="#94a3b8" 
                   fontSize={11} 
                   tickLine={false} 
-                  tickFormatter={(val) => `৳${toBanglaDigits(val)}`}
+                  tickFormatter={(val) => `৳${formatNumber(val)}`}
                 />
                 <Tooltip 
-                  formatter={(val) => [`৳${toBanglaDigits(Number(val).toLocaleString())}/-`, isEmployee ? 'প্রাপ্ত ভাতা' : 'মোট ভাতা ব্যয়']}
+                  formatter={(val) => [`৳${formatNumber(Number(val))}/-`, isEmployee ? (isEn ? 'Received Allowance' : 'প্রাপ্ত ভাতা') : (isEn ? 'Total Allowance' : 'মোট ভাতা ব্যয়')]}
                   contentStyle={{ borderRadius: '12px', border: '1px solid var(--card-border, #e2e8f0)', backgroundColor: 'var(--card-bg, #ffffff)', color: 'var(--foreground, #0f172a)', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)', padding: '10px', fontSize: '12px' }}
                 />
                 <Line 
@@ -165,10 +173,10 @@ export default function AnalyticsCharts({
             <div className="space-y-0.5">
               <h3 className="app-card-heading flex items-center gap-2 text-slate-850 dark:text-slate-100 text-sm sm:text-[15px]">
                 <Award className="text-amber-500 shrink-0" size={18} />
-                <span>সর্বোচ্চ ডিউটি সম্পাদনকারী (Top Performers)</span>
+                <span>{isEn ? 'Top Performers' : 'সর্বোচ্চ ডিউটি সম্পাদনকারী (Top Performers)'}</span>
               </h3>
               <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-                নির্বাচিত সময়সীমার মধ্যে সর্বোচ্চ ডিউটি পালনকারী কর্মকর্তাবৃন্দ
+                {isEn ? 'Officers with the highest duties in the selected period' : 'নির্বাচিত সময়সীমার মধ্যে সর্বোচ্চ ডিউটি পালনকারী কর্মকর্তাবৃন্দ'}
               </p>
             </div>
           </div>
@@ -177,8 +185,8 @@ export default function AnalyticsCharts({
             {topPerformers.length === 0 ? (
               <EmptyState
                 icon={Award}
-                title="কোনো পারফর্মার ডাটা নেই"
-                description="নির্বাচিত সময়সীমার মধ্যে কোনো পারফর্মার রেকর্ড পাওয়া যায়নি।"
+                title={isEn ? 'No Performer Data' : 'কোনো পারফর্মার ডাটা নেই'}
+                description={isEn ? 'No performer records found for the selected period.' : 'নির্বাচিত সময়সীমার মধ্যে কোনো পারফর্মার রেকর্ড পাওয়া যায়নি।'}
                 className="h-full py-6"
               />
             ) : (
@@ -198,10 +206,10 @@ export default function AnalyticsCharts({
                         stroke="#94a3b8" 
                         fontSize={11} 
                         tickLine={false} 
-                        tickFormatter={(val) => toBanglaDigits(String(val))}
+                        tickFormatter={(val) => formatNumber(String(val))}
                       />
                       <Tooltip 
-                        formatter={(val) => [`${toBanglaDigits(String(val))} টি`, 'ডিউটি সংখ্যা']}
+                        formatter={(val) => [isEn ? `${formatNumber(String(val))}` : `${toBanglaDigits(String(val))} টি`, isEn ? 'Duty Count' : 'ডিউটি সংখ্যা']}
                         labelFormatter={(_, payload) => {
                           const item = payload?.[0]?.payload;
                           return item ? `${item.employeeName} (${item.designation})` : '';
@@ -222,15 +230,15 @@ export default function AnalyticsCharts({
                 <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-sans">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-[#0f75b8]" />
-                    <span>১ম স্থান</span>
+                    <span>{isEn ? '1st Place' : '১ম স্থান'}</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-[#3b82f6]" />
-                    <span>২য়-৩য় স্থান</span>
+                    <span>{isEn ? '2nd-3rd Place' : '২য়-৩য় স্থান'}</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-[#93c5fd]" />
-                    <span>অন্যান্য</span>
+                    <span>{isEn ? 'Others' : 'অন্যান্য'}</span>
                   </span>
                 </div>
               </div>
@@ -246,10 +254,10 @@ export default function AnalyticsCharts({
             <div className="space-y-0.5">
               <h3 className="app-card-heading flex items-center gap-2 text-slate-850 dark:text-slate-100 text-sm sm:text-[15px]">
                 <PieIcon className="text-emerald-600 shrink-0" size={18} />
-                <span>সেল-ভিত্তিক বাজেট খরচ বিভাজন (Cell Budget)</span>
+                <span>{isEn ? 'Cell-wise Budget Distribution' : 'সেল-ভিত্তিক বাজেট খরচ বিভাজন (Cell Budget)'}</span>
               </h3>
               <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-                বিভিন্ন সেলের মাঝে মোট ভাতার শতকরা বণ্টন ও পরিমাণ
+                {isEn ? 'Percentage & amount distribution across cells' : 'বিভিন্ন সেলের মাঝে মোট ভাতার শতকরা বণ্টন ও পরিমাণ'}
               </p>
             </div>
           </div>
@@ -258,8 +266,8 @@ export default function AnalyticsCharts({
             {cellBudget.length === 0 ? (
               <EmptyState
                 icon={PieIcon}
-                title="কোনো বাজেট তথ্য নেই"
-                description="নির্বাচিত সময়ে কোনো সেল-ভিত্তিক বাজেট বণ্টন পাওয়া যায়নি।"
+                title={isEn ? 'No Budget Data' : 'কোনো বাজেট তথ্য নেই'}
+                description={isEn ? 'No cell-wise budget distribution found.' : 'নির্বাচিত সময়ে কোনো সেল-ভিত্তিক বাজেট বণ্টন পাওয়া যায়নি।'}
                 className="h-full py-6"
               />
             ) : (
@@ -286,7 +294,7 @@ export default function AnalyticsCharts({
                           const num = Number(val) || 0;
                           const pct = totalCellBudget > 0 ? ((num / totalCellBudget) * 100).toFixed(1) : '0';
                           return [
-                            `৳${toBanglaDigits(num.toLocaleString())}/- (${toBanglaDigits(pct)}%)`,
+                            `৳${formatNumber(num)}/- (${formatNumber(pct)}%)`,
                             String(entry.payload.cellName)
                           ];
                         }}
@@ -310,10 +318,10 @@ export default function AnalyticsCharts({
                         </div>
                         <div className="text-right shrink-0">
                           <span className="font-sans font-bold text-slate-800 dark:text-slate-200">
-                            ৳{toBanglaDigits(item.totalAllowance.toLocaleString())}
+                            ৳{formatNumber(item.totalAllowance)}
                           </span>
                           <span className="text-xs text-slate-400 ml-1 font-mono">
-                            ({toBanglaDigits(pct)}%)
+                            ({formatNumber(pct)}%)
                           </span>
                         </div>
                       </div>
@@ -334,12 +342,12 @@ export default function AnalyticsCharts({
               <CalendarDays className="text-sky-600 shrink-0" size={18} />
               <span>
                 {years.length > 1 
-                  ? 'সামগ্রিক বছর-ভিত্তিক ছুটির প্যাটার্ন তুলনা' 
-                  : `${toBanglaDigits(years[0] || '২০২৬')} সালের মাসিক ছুটির প্যাটার্ন`}
+                  ? (isEn ? 'Multi-Year Leave Pattern Comparison' : 'সামগ্রিক বছর-ভিত্তিক ছুটির প্যাটার্ন তুলনা') 
+                  : (isEn ? `Monthly Leave Pattern (${years[0] || '2026'})` : `${toBanglaDigits(years[0] || '২০২৬')} সালের মাসিক ছুটির প্যাটার্ন`)}
               </span>
             </h3>
             <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-              মাসভিত্তিক নৈমিত্তিক ও অর্জিত ছুটির আবেদনের ট্রেন্ড
+              {isEn ? 'Monthly casual and ordinary leave application trends' : 'মাসভিত্তিক নৈমিত্তিক ও অর্জিত ছুটির আবেদনের ট্রেন্ড'}
             </p>
           </div>
         </div>
@@ -348,8 +356,8 @@ export default function AnalyticsCharts({
           {formattedLeaveData.every(item => Object.keys(item).length <= 1) ? (
             <EmptyState
               icon={CalendarDays}
-              title="কোনো ছুটির ডাটা নেই"
-              description="নির্বাচিত সময়ে কোনো ছুটির আবেদনের ট্রেন্ড পাওয়া যায়নি।"
+              title={isEn ? 'No Leave Data' : 'কোনো ছুটির ডাটা নেই'}
+              description={isEn ? 'No leave application trends found for the selected period.' : 'নির্বাচিত সময়ে কোনো ছুটির আবেদনের ট্রেন্ড পাওয়া যায়নি।'}
               className="h-full py-6"
             />
           ) : (
@@ -361,10 +369,10 @@ export default function AnalyticsCharts({
                   stroke="#94a3b8" 
                   fontSize={11} 
                   tickLine={false} 
-                  tickFormatter={(val) => toBanglaDigits(String(val))}
+                  tickFormatter={(val) => formatNumber(String(val))}
                 />
                 <Tooltip 
-                  formatter={(val) => [`${toBanglaDigits(String(val))} টি আবেদন`, 'ছুটির পরিমাণ']}
+                  formatter={(val) => [isEn ? `${formatNumber(String(val))} applications` : `${toBanglaDigits(String(val))} টি আবেদন`, isEn ? 'Leave Count' : 'ছুটির পরিমাণ']}
                   contentStyle={{ borderRadius: '12px', border: '1px solid var(--card-border, #e2e8f0)', backgroundColor: 'var(--card-bg, #ffffff)', color: 'var(--foreground, #0f172a)', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)', padding: '10px', fontSize: '12px' }}
                 />
                 {years.length > 1 && <Legend verticalAlign="top" height={32} iconType="circle" />}
@@ -373,7 +381,7 @@ export default function AnalyticsCharts({
                     key={yr}
                     type="monotone" 
                     dataKey={yr} 
-                    name={`${toBanglaDigits(yr)} সাল`}
+                    name={isEn ? String(yr) : `${toBanglaDigits(yr)} সাল`}
                     stroke={PIE_COLORS[idx % PIE_COLORS.length]} 
                     strokeWidth={2.5} 
                     dot={{ r: 3.5, fill: '#ffffff', stroke: PIE_COLORS[idx % PIE_COLORS.length], strokeWidth: 2 }}
@@ -392,10 +400,10 @@ export default function AnalyticsCharts({
           <div className="space-y-0.5">
             <h3 className="app-card-heading flex items-center gap-2 text-slate-850 dark:text-slate-100 text-sm sm:text-[15px]">
               <BarChart3 className="text-primary shrink-0" size={18} />
-              <span>তারিখ অনুযায়ী বিল ছাড়ার পরিমাণ (Daily Bill Releases)</span>
+              <span>{isEn ? 'Daily Bill Releases' : 'তারিখ অনুযায়ী বিল ছাড়ার পরিমাণ (Daily Bill Releases)'}</span>
             </h3>
             <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-              অফিস আদেশ জারির তারিখ অনুযায়ী রিলিজকৃত বিলের পরিসংখ্যান
+              {isEn ? 'Released bills grouped by office order date' : 'অফিস আদেশ জারির তারিখ অনুযায়ী রিলিজকৃত বিলের পরিসংখ্যান'}
             </p>
           </div>
         </div>
@@ -404,8 +412,8 @@ export default function AnalyticsCharts({
           {billReleases.length === 0 ? (
             <EmptyState
               icon={BarChart3}
-              title="কোনো বিল রিলিজের তথ্য নেই"
-              description="অফিস আদেশ অনুযায়ী কোনো বিল রিলিজের ডাটা পাওয়া যায়নি।"
+              title={isEn ? 'No Bill Release Data' : 'কোনো বিল রিলিজের তথ্য নেই'}
+              description={isEn ? 'No bill release data found for office orders.' : 'অফিস আদেশ অনুযায়ী কোনো বিল রিলিজের ডাটা পাওয়া যায়নি।'}
               className="h-full py-6"
             />
           ) : billReleases.length <= SPARSE_DATA_THRESHOLD ? (
@@ -425,7 +433,7 @@ export default function AnalyticsCharts({
                         {formatOrderDate(d.orderDate)}
                       </p>
                       <p className="app-amount-text text-base font-black text-slate-800 dark:text-slate-100">
-                        {toBanglaDigits(String(d.count))} টি বিল
+                        {isEn ? `${formatNumber(String(d.count))} bills` : `${toBanglaDigits(String(d.count))} টি বিল`}
                       </p>
                     </div>
                   </div>
@@ -433,7 +441,7 @@ export default function AnalyticsCharts({
               </div>
               <p className="text-xs text-slate-400 dark:text-slate-500 font-medium flex items-center gap-1">
                 <Info size={13} className="shrink-0" />
-                <span>আরও তারিখের বিল যোগ হলে বিস্তারিত বার-চার্ট ট্রেন্ড দেখা যাবে।</span>
+                <span>{isEn ? 'A full bar-chart trend appears once more billing dates are added.' : 'আরও তারিখের বিল যোগ হলে বিস্তারিত বার-চার্ট ট্রেন্ড দেখা যাবে।'}</span>
               </p>
             </div>
           ) : (
@@ -445,10 +453,10 @@ export default function AnalyticsCharts({
                   stroke="#94a3b8" 
                   fontSize={11} 
                   tickLine={false} 
-                  tickFormatter={(val) => toBanglaDigits(String(val))}
+                  tickFormatter={(val) => formatNumber(String(val))}
                 />
                 <Tooltip 
-                  formatter={(val) => [`${toBanglaDigits(String(val))} টি`, 'বিল সংখ্যা']}
+                  formatter={(val) => [isEn ? `${formatNumber(String(val))}` : `${toBanglaDigits(String(val))} টি`, isEn ? 'Bill Count' : 'বিল সংখ্যা']}
                   contentStyle={{ borderRadius: '12px', border: '1px solid var(--card-border, #e2e8f0)', backgroundColor: 'var(--card-bg, #ffffff)', color: 'var(--foreground, #0f172a)', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)', padding: '10px', fontSize: '12px' }}
                 />
                 <Bar dataKey="count" fill="#0ea5e9" radius={[6, 6, 0, 0]} barSize={26}>
@@ -469,10 +477,10 @@ export default function AnalyticsCharts({
             <div className="space-y-0.5">
               <h3 className="app-card-heading flex items-center gap-2 text-slate-850 dark:text-slate-100 text-sm sm:text-[15px]">
                 <Users className="text-indigo-600 shrink-0" size={18} />
-                <span>কর্মকর্তা অনুযায়ী বিল ছাড়ার সংখ্যা</span>
+                <span>{isEn ? 'Released Bills per Officer' : 'কর্মকর্তা অনুযায়ী বিল ছাড়ার সংখ্যা'}</span>
               </h3>
               <p className="app-body-subtext text-xs text-slate-500 dark:text-slate-400">
-                কর্মকর্তা-ভিত্তিক রিলিজ হওয়া বিল ও শতকরা অনুপাত
+                {isEn ? 'Officer-wise released bills and relative share' : 'কর্মকর্তা-ভিত্তিক রিলিজ হওয়া বিল ও শতকরা অনুপাত'}
               </p>
             </div>
           </div>
@@ -481,8 +489,8 @@ export default function AnalyticsCharts({
             {employeeBillCounts.length === 0 ? (
               <EmptyState
                 icon={Users}
-                title="কোনো কর্মকর্তার বিলের রেকর্ড নেই"
-                description="কর্মকর্তা-ভিত্তিক কোনো বিল রিলিজ রেকর্ড পাওয়া যায়নি।"
+                title={isEn ? 'No Officer Bill Records' : 'কোনো কর্মকর্তার বিলের রেকর্ড নেই'}
+                description={isEn ? 'No officer-wise bill release records found.' : 'কর্মকর্তা-ভিত্তিক কোনো বিল রিলিজ রেকর্ড পাওয়া যায়নি।'}
                 className="h-44 py-6"
               />
             ) : (
@@ -493,14 +501,14 @@ export default function AnalyticsCharts({
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="w-5 h-5 flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-full shrink-0">
-                          {toBanglaDigits((idx + 1).toString())}
+                          {formatNumber((idx + 1).toString())}
                         </span>
                         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {emp.employeeName}
                         </span>
                       </div>
                       <span className="font-sans font-bold text-slate-800 dark:text-slate-200 text-xs shrink-0">
-                        {toBanglaDigits(emp.count.toString())} টি বিল
+                        {isEn ? `${formatNumber(emp.count.toString())} bills` : `${toBanglaDigits(emp.count.toString())} টি বিল`}
                       </span>
                     </div>
 

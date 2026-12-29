@@ -120,7 +120,7 @@ export default function NotificationCenter() {
         aria-haspopup="true"
         aria-expanded={isOpen}
         className="relative p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer outline-none focus:ring-2 focus:ring-primary/20"
-        aria-label="নোটিফিকেশন সেন্টারে ক্লিক করুন"
+        aria-label={isEn ? 'Open notifications center' : 'নোটিফিকেশন সেন্টারে ক্লিক করুন'}
       >
         <Bell size={20} />
         {unreadCount > 0 && (

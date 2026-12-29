@@ -9,6 +9,7 @@ import {
   Building2, 
 } from 'lucide-react';
 import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface SummaryReportModalProps {
   isOpen: boolean;
@@ -32,6 +33,8 @@ interface EmployeeSummaryItem {
 }
 
 export default function SummaryReportModal({ isOpen, onClose, availableCells = [] }: SummaryReportModalProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [selectedYear, setSelectedYear] = useState('2026');
   const [selectedMonth, setSelectedMonth] = useState('all');
   const [selectedCellId, setSelectedCellId] = useState<string>('all');
@@ -54,19 +57,19 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
   } | null>(null);
 
   const monthOptions = [
-    { value: 'all', label: 'সমগ্র বছর (১২ মাস)' },
-    { value: '01', label: 'জানুয়ারি' },
-    { value: '02', label: 'ফেব্রুয়ারি' },
-    { value: '03', label: 'মার্চ' },
-    { value: '04', label: 'এপ্রিল' },
-    { value: '05', label: 'মে' },
-    { value: '06', label: 'জুন' },
-    { value: '07', label: 'জুলাই' },
-    { value: '08', label: 'আগস্ট' },
-    { value: '09', label: 'সেপ্টেম্বর' },
-    { value: '10', label: 'অক্টোবর' },
-    { value: '11', label: 'নভেম্বর' },
-    { value: '12', label: 'ডিসেম্বর' },
+    { value: 'all', label: isEn ? 'Full Year (12 Months)' : 'সমগ্র বছর (১২ মাস)' },
+    { value: '01', label: isEn ? 'January' : 'জানুয়ারি' },
+    { value: '02', label: isEn ? 'February' : 'ফেব্রুয়ারি' },
+    { value: '03', label: isEn ? 'March' : 'মার্চ' },
+    { value: '04', label: isEn ? 'April' : 'এপ্রিল' },
+    { value: '05', label: isEn ? 'May' : 'মে' },
+    { value: '06', label: isEn ? 'June' : 'জুন' },
+    { value: '07', label: isEn ? 'July' : 'জুলাই' },
+    { value: '08', label: isEn ? 'August' : 'আগস্ট' },
+    { value: '09', label: isEn ? 'September' : 'সেপ্টেম্বর' },
+    { value: '10', label: isEn ? 'October' : 'অক্টোবর' },
+    { value: '11', label: isEn ? 'November' : 'নভেম্বর' },
+    { value: '12', label: isEn ? 'December' : 'ডিসেম্বর' },
   ];
 
   const generateReport = async () => {
@@ -220,10 +223,10 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
             </div>
             <div>
               <h3 className="font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">
-                সমাপনী সামারি রিপোর্ট তৈরি করুন
+                {isEn ? 'Generate Closing Summary Report' : 'সমাপনী সামারি রিপোর্ট তৈরি করুন'}
               </h3>
               <p className="text-xs text-slate-500">
-                সেল-ওয়াইজ নাইট ডিউটি, হলিডে ও লেট সিটিং সম্মানী ভাতার চূড়ান্ত সমাপনী প্রতিবেদন
+                {isEn ? 'Final cell-wise summary report for Night Duty, Holiday & Late Sitting allowances' : 'সেল-ওয়াইজ নাইট ডিউটি, হলিডে ও লেট সিটিং সম্মানী ভাতার চূড়ান্ত সমাপনী প্রতিবেদন'}
               </p>
             </div>
           </div>
@@ -231,7 +234,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
           <div className="flex items-center gap-2">
             {/* Zoom Selector Pills */}
             <div className="hidden sm:flex items-center bg-slate-200 dark:bg-slate-700/80 p-0.5 rounded-xl text-xs font-semibold">
-              <span className="px-2 text-[10px] text-slate-500 font-bold uppercase">জুম:</span>
+              <span className="px-2 text-[10px] text-slate-500 font-bold uppercase">{isEn ? 'Zoom:' : 'জুম:'}</span>
               <button
                 type="button"
                 onClick={() => setPrintZoom('100')}
@@ -262,7 +265,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
               className="px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Printer size={15} />
-              প্রিন্ট / PDF করুন
+              {isEn ? 'Print / PDF' : 'প্রিন্ট / PDF করুন'}
             </button>
             <button
               type="button"
@@ -280,16 +283,16 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
               <Calendar size={12} />
-              বছর নির্বাচন
+              {isEn ? 'Select Year' : 'বছর নির্বাচন'}
             </label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
               className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none"
             >
-              <option value="2026">২০২৬ খ্রি.</option>
-              <option value="2025">২০২৫ খ্রি.</option>
-              <option value="2027">২০২৭ খ্রি.</option>
+              <option value="2026">{formatNumber(2026)}{isEn ? '' : ' খ্রি.'}</option>
+              <option value="2025">{formatNumber(2025)}{isEn ? '' : ' খ্রি.'}</option>
+              <option value="2027">{formatNumber(2027)}{isEn ? '' : ' খ্রি.'}</option>
             </select>
           </div>
 
@@ -297,7 +300,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
               <Calendar size={12} />
-              মাস নির্বাচন
+              {isEn ? 'Select Month' : 'মাস নির্বাচন'}
             </label>
             <select
               value={selectedMonth}
@@ -314,14 +317,14 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
               <Building2 size={12} />
-              সেল/বিভাগ নির্বাচন
+              {isEn ? 'Select Cell / Division' : 'সেল/বিভাগ নির্বাচন'}
             </label>
             <select
               value={selectedCellId}
               onChange={(e) => setSelectedCellId(e.target.value)}
               className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 outline-none"
             >
-              <option value="all">সকল সেল (All Cells)</option>
+              <option value="all">{isEn ? 'All Cells' : 'সকল সেল (All Cells)'}</option>
               {availableCells.map(c => (
                 <option key={c.id} value={String(c.id)}>{c.name}</option>
               ))}

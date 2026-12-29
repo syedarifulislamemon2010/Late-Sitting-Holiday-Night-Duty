@@ -537,10 +537,14 @@ export default function MyDutySummaryCard() {
             {filterType === 'all' && (isEn ? 'Total Earned Personal Duties & Allowance:' : 'অর্জিত সর্বমোট ব্যক্তিগত ডিউটি ও প্রদেয় ভাতা:')}
             {filterType === 'month' && (
               selectedMonths.length === 0
-                ? 'কোনো মাস নির্বাচন করা হয়নি:'
+                ? (isEn ? 'No month selected:' : 'কোনো মাস নির্বাচন করা হয়নি:')
                 : selectedMonths.length === 1
-                ? `${(() => { const [yy, mm] = String(selectedMonths[0]).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonths[0] : formatMonthYear(mi, parseInt(yy, 10)); })()} মাসের ডিউটি ও প্রদেয় ভাতা:`
-                : `${toBanglaDigits(selectedMonths.length)}টি মাসের অর্জিত ডিউটি ও প্রদেয় ভাতা:`
+                ? (isEn
+                    ? `Duties & Allowance for ${(() => { const [yy, mm] = String(selectedMonths[0]).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonths[0] : formatMonthYear(mi, parseInt(yy, 10)); })()}:`
+                    : `${(() => { const [yy, mm] = String(selectedMonths[0]).split('-'); const mi = parseInt(mm, 10) - 1; return isNaN(mi) ? selectedMonths[0] : formatMonthYear(mi, parseInt(yy, 10)); })()} মাসের ডিউটি ও প্রদেয় ভাতা:`)
+                : (isEn
+                    ? `Earned Duties & Allowance for ${formatNumber(selectedMonths.length)} months:`
+                    : `${toBanglaDigits(selectedMonths.length)}টি মাসের অর্জিত ডিউটি ও প্রদেয় ভাতা:`)
             )}
             {filterType === 'latest_bill' && (isEn ? 'Payable Allowance under Latest Office Order:' : 'লেটেস্ট অফিস আদেশের আওতাধীন প্রদেয় ভাতা:')}
           </div>

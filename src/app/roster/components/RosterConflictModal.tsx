@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, Eye, Trash2 } from 'lucide-react';
 import { DutyAssignment } from '../types';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface RosterConflictModalProps {
   conflictModalData: {
@@ -19,6 +20,8 @@ export default function RosterConflictModal({
   onRedirectToConflictingDuties,
   onOverwriteAndSave
 }: RosterConflictModalProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   if (!conflictModalData) return null;
 
   return (
@@ -30,9 +33,9 @@ export default function RosterConflictModal({
           </div>
           <div>
             <h3 className="font-extrabold text-base text-slate-800 dark:text-slate-100">
-              ⚠️ ডাটা আগে থেকেই সংরক্ষিত ছিল! (Conflict Detected)
+              {isEn ? '⚠️ Duplicate Duty Conflict Detected' : '⚠️ ডাটা আগে থেকেই সংরক্ষিত ছিল! (Conflict Detected)'}
             </h3>
-            <p className="text-xs text-slate-500 font-medium">ইনপুট কৃত তারিখ ও কর্মকর্তার তথ্য সিস্টেমে আগেই সংরক্ষিত ছিল।</p>
+            <p className="text-xs text-slate-500 font-medium">{isEn ? 'Selected date and officer records already exist in the system.' : 'ইনপুট কৃত তারিখ ও কর্মকর্তার তথ্য সিস্টেমে আগেই সংরক্ষিত ছিল।'}</p>
           </div>
         </div>
 
@@ -46,7 +49,7 @@ export default function RosterConflictModal({
             onClick={onClose}
             className="w-full sm:w-auto px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
-            বাতিল
+            {isEn ? 'Cancel' : 'বাতিল'}
           </button>
           
           <button
@@ -55,7 +58,7 @@ export default function RosterConflictModal({
             className="w-full sm:w-auto px-4 py-2.5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Eye size={14} />
-            তালিকায় কনফ্লিক্টিং ডাটা দেখুন
+            {isEn ? 'View Conflicting Data' : 'তালিকায় কনফ্লিক্টিং ডাটা দেখুন'}
           </button>
 
           <button
@@ -64,7 +67,7 @@ export default function RosterConflictModal({
             className="w-full sm:w-auto px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Trash2 size={14} />
-            কনফ্লিক্টিং ডাটা মুছে সেভ করুন
+            {isEn ? 'Overwrite & Save' : 'কনফ্লিক্টিং ডাটা মুছে সেভ করুন'}
           </button>
         </div>
       </div>

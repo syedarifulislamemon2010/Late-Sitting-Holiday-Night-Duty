@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/context/LanguageContext';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
@@ -78,6 +79,8 @@ export default function FilesTab({
   onUploadSubmit,
   onDeleteDoc,
 }: FilesTabProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const router = useRouter();
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
@@ -90,7 +93,7 @@ export default function FilesTab({
   const formatDateBengali = (dateStr: string) => {
     try {
       const date = new Date(dateStr);
-      return date.toLocaleDateString('bn-BD', {
+      return date.toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -178,7 +181,7 @@ export default function FilesTab({
           title={
             <span className="flex items-center gap-2">
               <UploadCloud size={20} className="text-indigo-600 dark:text-indigo-400" />
-              নতুন ফাইল আপলোড
+              {isEn ? 'Upload New File' : 'নতুন ফাইল আপলোড'}
             </span>
           }
           topBorderAccent="primary"
@@ -230,11 +233,11 @@ export default function FilesTab({
                       {selectedFile.name}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      সাইজ: {formatFileSize(selectedFile.size)}
+                      {isEn ? 'Size:' : 'সাইজ:'} {formatFileSize(selectedFile.size)}
                     </p>
                   </div>
                   <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                    সংযুক্ত করা হয়েছে
+                    {isEn ? 'Attached' : 'সংযুক্ত করা হয়েছে'}
                   </span>
                 </div>
               ) : (
@@ -244,14 +247,14 @@ export default function FilesTab({
                   </div>
                   <div>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                      এখানে ড্রাগ করে ফাইলটি ফেলুন অথবা
+                      {isEn ? 'Drag and drop file here or' : 'এখানে ড্রাগ করে ফাইলটি ফেলুন অথবা'}
                     </p>
                     <p className="text-xs text-indigo-500 font-semibold mt-1">
-                      কম্পিউটার থেকে ব্রাউজ করুন
+                      {isEn ? 'Browse from computer' : 'কম্পিউটার থেকে ব্রাউজ করুন'}
                     </p>
                   </div>
                   <p className="text-xs text-slate-400 dark:text-slate-400 font-medium">
-                    শুধুমাত্র পিডিএফ (.pdf) ফাইল, সর্বোচ্চ ১০ এমবি
+                    {isEn ? 'PDF (.pdf) files only, max 10 MB' : `শুধুমাত্র পিডিএফ (.pdf) ফাইল, সর্বোচ্চ ${formatNumber(10)} এমবি`}
                   </p>
                 </div>
               )}
@@ -260,12 +263,12 @@ export default function FilesTab({
             {selectedFile && (
               <div className="space-y-1.5 animate-fadeIn">
                 <label htmlFor="customName" className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                  ফাইলের নাম (ঐচ্ছিক)
+                  {isEn ? 'File Name (Optional)' : 'ফাইলের নাম (ঐচ্ছিক)'}
                 </label>
                 <input
                   id="customName"
                   type="text"
-                  placeholder="নথির টাইটেল লিখুন"
+                  placeholder={isEn ? 'Enter document title' : 'নথির টাইটেল লিখুন'}
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-sm focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500 transition-all"
@@ -283,12 +286,12 @@ export default function FilesTab({
                   {uploading ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      <span>আপলোড হচ্ছে...</span>
+                      <span>{isEn ? 'Uploading...' : 'আপলোড হচ্ছে...'}</span>
                     </>
                   ) : (
                     <>
                       <UploadCloud size={14} />
-                      <span>আর্কাইভে যুক্ত করুন</span>
+                      <span>{isEn ? 'Add to Archive' : 'আর্কাইভে যুক্ত করুন'}</span>
                     </>
                   )}
                 </button>
@@ -301,7 +304,7 @@ export default function FilesTab({
                   }}
                   className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold transition-all border border-slate-200 dark:border-slate-700"
                 >
-                  বাতিল
+                  {isEn ? 'Cancel' : 'বাতিল'}
                 </button>
               </div>
             )}
@@ -320,7 +323,7 @@ export default function FilesTab({
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                   <input
                     type="text"
-                    placeholder="নথির নাম দিয়ে অনুসন্ধান করুন..."
+                    placeholder={isEn ? 'Search by document name...' : 'নথির নাম দিয়ে অনুসন্ধান করুন...'}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/45 dark:bg-slate-900/30 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-500"
@@ -338,7 +341,7 @@ export default function FilesTab({
                     }`}
                   >
                     <Filter size={14} />
-                    <span>ফিল্টারসমূহ</span>
+                    <span>{isEn ? 'Filters' : 'ফিল্টারসমূহ'}</span>
                     {(filesFilterOrigin !== 'ALL' || filesFilterSize !== 'ALL') && (
                       <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
                     )}
@@ -350,10 +353,10 @@ export default function FilesTab({
                     onChange={(e) => setSortBy(e.target.value as 'date-desc' | 'date-asc' | 'size-desc' | 'size-asc')}
                     className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 text-xs font-semibold text-slate-600 dark:text-slate-300 focus:outline-none focus:border-indigo-500 transition-all cursor-pointer"
                   >
-                    <option value="date-desc">আপলোড তারিখ (নতুন আগে)</option>
-                    <option value="date-asc">আপলোড তারিখ (পুরাতন আগে)</option>
-                    <option value="size-desc">সাইজ (বড় আগে)</option>
-                    <option value="size-asc">সাইজ (ছোট আগে)</option>
+                    <option value="date-desc">{isEn ? 'Upload Date (Newest)' : 'আপলোড তারিখ (নতুন আগে)'}</option>
+                    <option value="date-asc">{isEn ? 'Upload Date (Oldest)' : 'আপলোড তারিখ (পুরাতন আগে)'}</option>
+                    <option value="size-desc">{isEn ? 'Size (Largest)' : 'সাইজ (বড় আগে)'}</option>
+                    <option value="size-asc">{isEn ? 'Size (Smallest)' : 'সাইজ (ছোট আগে)'}</option>
                   </select>
                 </div>
               </div>
@@ -361,31 +364,31 @@ export default function FilesTab({
               {showFilesFilters && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border border-slate-200/50 dark:border-slate-800/60 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 animate-fadeIn">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নথির উৎস</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Document Source' : 'নথির উৎস'}</label>
                     <select
                       value={filesFilterOrigin}
                       onChange={(e) => setFilesFilterOrigin(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="ALL">সকল উৎস (All)</option>
-                      <option value="generated_bill">সিস্টেম জেনারেটেড বিল</option>
-                      <option value="lunch_bill">লাঞ্চ বিল</option>
-                      <option value="employee_list">কর্মকর্তা তালিকা</option>
-                      <option value="manual_pdf">ম্যানুয়াল আপলোডকৃত পিডিএফ</option>
+                      <option value="ALL">{isEn ? 'All Sources' : 'সকল উৎস (All)'}</option>
+                      <option value="generated_bill">{isEn ? 'System Generated Bills' : 'সিস্টেম জেনারেটেড বিল'}</option>
+                      <option value="lunch_bill">{isEn ? 'Lunch Bills' : 'লাঞ্চ বিল'}</option>
+                      <option value="employee_list">{isEn ? 'Employee Directory' : 'কর্মকর্তা তালিকা'}</option>
+                      <option value="manual_pdf">{isEn ? 'Manual Uploaded PDFs' : 'ম্যানুয়াল আপলোডকৃত পিডিএফ'}</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ফাইলের সাইজ</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'File Size' : 'ফাইলের সাইজ'}</label>
                     <select
                       value={filesFilterSize}
                       onChange={(e) => setFilesFilterSize(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="ALL">সকল সাইজ (All)</option>
-                      <option value="small">ছোট (&lt; ১৫০ KB)</option>
-                      <option value="medium">মাঝারি (১৫০ KB - ১ MB)</option>
-                      <option value="large">বড় (&gt; ১ MB)</option>
+                      <option value="ALL">{isEn ? 'All Sizes' : 'সকল সাইজ (All)'}</option>
+                      <option value="small">{isEn ? 'Small (< 150 KB)' : `ছোট (< ${formatNumber(150)} KB)`}</option>
+                      <option value="medium">{isEn ? 'Medium (150 KB - 1 MB)' : `মাঝারি (${formatNumber(150)} KB - ${formatNumber(1)} MB)`}</option>
+                      <option value="large">{isEn ? 'Large (> 1 MB)' : `বড় (> ${formatNumber(1)} MB)`}</option>
                     </select>
                   </div>
                 </div>
@@ -397,8 +400,12 @@ export default function FilesTab({
             ) : filteredDocuments.length === 0 ? (
               <EmptyState
                 icon={FileText}
-                title="কোনো ফাইল পাওয়া যায়নি"
-                description={searchQuery ? 'আপনার অনুসন্ধানকৃত নাম অনুযায়ী কোনো ফাইল খুঁজে পাওয়া যায়নি।' : 'সংরক্ষণাগারটিতে এখনও কোনো অফিস আদেশ বা গেজেট ফাইল যুক্ত করা হয়নি।'}
+                title={isEn ? 'No files found' : 'কোনো ফাইল পাওয়া যায়নি'}
+                description={
+                  searchQuery
+                    ? isEn ? 'No files matched your search query.' : 'আপনার অনুসন্ধানকৃত নাম অনুযায়ী কোনো ফাইল খুঁজে পাওয়া যায়নি।'
+                    : isEn ? 'No office orders or gazette files have been added to the archive yet.' : 'সংরক্ষণাগারটিতে এখনও কোনো অফিস আদেশ বা গেজেট ফাইল যুক্ত করা হয়নি।'
+                }
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -436,17 +443,17 @@ export default function FilesTab({
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-bold transition-all"
-                          title="ভিউ করুন"
+                          title={isEn ? 'View' : 'ভিউ করুন'}
                         >
                           <Eye size={12} />
-                          <span>দেখুন</span>
+                          <span>{isEn ? 'View' : 'দেখুন'}</span>
                         </a>
                         
                         <a 
                           href={doc.filePath} 
                           download={doc.name + '.pdf'}
                           className="flex items-center justify-center p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-lg transition-all"
-                          title="ডাউনলোড করুন"
+                          title={isEn ? 'Download' : 'ডাউনলোড করুন'}
                         >
                           <FileDown size={12} />
                         </a>
@@ -455,10 +462,10 @@ export default function FilesTab({
                           <button 
                             onClick={() => router.push(`/lunch-bill`)}
                             className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-extrabold transition-all border border-slate-200 dark:border-slate-700"
-                            title="লাঞ্চ বিল শিটে ফিরে এডিট করুন"
+                            title={isEn ? 'Return to Lunch Bill sheet to edit' : 'লাঞ্চ বিল শিটে ফিরে এডিট করুন'}
                           >
                             <FileSignature size={12} />
-                            <span>সম্পাদনা</span>
+                            <span>{isEn ? 'Edit' : 'সম্পাদনা'}</span>
                           </button>
                         )}
                       </div>
@@ -467,7 +474,7 @@ export default function FilesTab({
                         <button 
                           onClick={() => onDeleteDoc(doc.id)}
                           className="p-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-500 dark:text-red-400 rounded-lg transition-all"
-                          title="মুছে ফেলুন"
+                          title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -481,9 +488,9 @@ export default function FilesTab({
 
           {!loading && filteredDocuments.length > 0 && (
             <div className="border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-              <span className="font-semibold">ডিউটি বিল ও অফিস আদেশ নথি সংরক্ষণাগার</span>
+              <span className="font-semibold">{isEn ? 'Duty Bill & Office Order Document Archive' : 'ডিউটি বিল ও অফিস আদেশ নথি সংরক্ষণাগার'}</span>
               <span className="bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
-                নিরাপদ স্টোরেজ
+                {isEn ? 'Secure Storage' : 'নিরাপদ স্টোরেজ'}
               </span>
             </div>
           )}

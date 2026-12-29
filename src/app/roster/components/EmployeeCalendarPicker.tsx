@@ -4,6 +4,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Holiday, LeaveRecord, getHolidayStatus, isDateDisabledForType } from '../types';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface EmployeeCalendarPickerProps {
   empId: number;
@@ -37,6 +38,8 @@ export default function EmployeeCalendarPicker({
   onPrevMonth,
   onNextMonth
 }: EmployeeCalendarPickerProps) {
+  const { lang, formatNumber, formatMonthYear, getWeekdays } = useLanguage();
+  const isEn = lang === 'en';
   const [yearStr, monthStr] = ym.split('-');
   const year = parseInt(yearStr, 10);
   const month = parseInt(monthStr, 10); // 1-indexed
@@ -50,8 +53,10 @@ export default function EmployeeCalendarPicker({
 
     const dateObj = new Date(year, month - 1, day);
     const dayOfWeek = dateObj.getDay(); // 0: Sun, 5: Fri, 6: Sat
-    const dayNamesBn = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
-    const dayName = dayNamesBn[dayOfWeek];
+    const dayNames = isEn
+      ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      : ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+    const dayName = dayNames[dayOfWeek];
 
     const isSelected = (selectedDates || []).includes(dateStr);
     const holidayStatus = getHolidayStatus(dateStr, holidays);
@@ -70,20 +75,24 @@ export default function EmployeeCalendarPicker({
     'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
     'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
   ];
-  const banglaMonthLabel = `${banglaMonths[month - 1]} ${toBanglaDigits(yearStr)}`;
+  const monthNamesEn = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+  const monthHeaderLabel = formatMonthYear(month - 1, year);
   const hasMonthSelections = (selectedDates || []).some(d => d.startsWith(ym));
 
   return (
     <div className="space-y-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 no-print flex-1 w-full min-w-0 font-sans select-none">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">ডিউটি তারিখসমূহ:</span>
+        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{isEn ? 'Duty Dates:' : 'ডিউটি তারিখসমূহ:'}</span>
         {hasMonthSelections && (
           <button
             type="button"
             onClick={() => onClearMonth(empId, ym)}
             className="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
           >
-            এই মাসের সব মুছুন
+            {isEn ? 'Clear Month' : 'এই মাসের সব মুছুন'}
           </button>
         )}
       </div>
@@ -94,20 +103,20 @@ export default function EmployeeCalendarPicker({
           type="button"
           onClick={() => onPrevMonth(empId)}
           className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-          title="পূর্ববর্তী মাস"
+          title={isEn ? 'Previous month' : 'পূর্ববর্তী মাস'}
         >
           <ChevronLeft size={15} />
         </button>
 
         <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 tracking-wide">
-          {banglaMonthLabel}
+          {monthHeaderLabel}
         </span>
 
         <button
           type="button"
           onClick={() => onNextMonth(empId)}
           className="p-1 hover:bg-slate-200/80 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-300 cursor-pointer"
-          title="পরবর্তী মাস"
+          title={isEn ? 'Next month' : 'পরবর্তী মাস'}
         >
           <ChevronRight size={15} />
         </button>
@@ -115,13 +124,11 @@ export default function EmployeeCalendarPicker({
 
       {/* Weekday headers with Red Friday & Saturday */}
       <div className="grid grid-cols-7 gap-1.5 text-center font-bold text-xs py-0.5">
-        <div className="text-slate-500 dark:text-slate-400">রবি</div>
-        <div className="text-slate-500 dark:text-slate-400">সোম</div>
-        <div className="text-slate-500 dark:text-slate-400">মঙ্গল</div>
-        <div className="text-slate-500 dark:text-slate-400">বুধ</div>
-        <div className="text-slate-500 dark:text-slate-400">বৃহ</div>
-        <div className="text-red-500 font-extrabold">শুক্র</div>
-        <div className="text-red-500 font-extrabold">শনি</div>
+        {getWeekdays(true).map((w, idx) => (
+          <div key={w} className={idx >= 5 ? 'text-red-500 font-extrabold' : 'text-slate-500 dark:text-slate-400'}>
+            {w}
+          </div>
+        ))}
       </div>
 
       {/* Modern, compact rounded date boxes grid */}
@@ -139,18 +146,20 @@ export default function EmployeeCalendarPicker({
             ? leaves.find(l => l.bankId === bankId && l.startDate <= c.dateStr && l.endDate >= c.dateStr)
             : null;
 
-          const leaveTypeBn = leaveConflict
+          const leaveTypeLabel = leaveConflict
             ? leaveConflict.leaveType === 'CASUAL'
-              ? 'নৈমিত্তিক ছুটি'
+              ? (isEn ? 'Casual Leave' : 'নৈমিত্তিক ছুটি')
               : leaveConflict.leaveType === 'POST_FACTO'
-                ? 'ঘটনাত্তোর নৈমিত্তিক'
-                : 'কর্মস্থল ত্যাগসহ নৈমিত্তিক'
+                ? (isEn ? 'Post-facto Casual' : 'ঘটনাত্তোর নৈমিত্তিক')
+                : (isEn ? 'Station Leave' : 'কর্মস্থল ত্যাগসহ নৈমিত্তিক')
             : '';
           const leaveTooltip = leaveConflict
-            ? `\n⚠️ ছুটি সংঘর্ষ: ${leaveTypeBn} (${leaveConflict.startDate.split('-').reverse().join('-')} হতে ${leaveConflict.endDate.split('-').reverse().join('-')})`
+            ? (isEn
+                ? `\n⚠️ Leave Conflict: ${leaveTypeLabel} (${leaveConflict.startDate} to ${leaveConflict.endDate})`
+                : `\n⚠️ ছুটি সংঘর্ষ: ${leaveTypeLabel} (${leaveConflict.startDate.split('-').reverse().join('-')} হতে ${leaveConflict.endDate.split('-').reverse().join('-')})`)
             : '';
 
-          const tooltipText = `${c.dateStr} (${c.label})${isDisabled ? ' - এই ক্যাটাগরিতে ডিজেবল' : ''}${leaveTooltip}`;
+          const tooltipText = `${c.dateStr} (${c.label})${isDisabled ? (isEn ? ' - Disabled for category' : ' - এই ক্যাটাগরিতে ডিজেবল') : ''}${leaveTooltip}`;
 
           return (
             <button
@@ -181,12 +190,12 @@ export default function EmployeeCalendarPicker({
                         : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30 shadow-2xs cursor-pointer font-bold'
               }`}
             >
-              <span>{c.day}</span>
+              <span>{formatNumber(c.day)}</span>
               {c.isGovtHoliday && (
-                <span className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" title={`সরকারি ছুটি: ${c.holidayName}`} />
+                <span className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" title={isEn ? `Govt. Holiday: ${c.holidayName}` : `সরকারি ছুটি: ${c.holidayName}`} />
               )}
               {leaveConflict && (
-                <span className="absolute -top-1 -right-1 flex h-2 w-2" title={`ছুটি সংঘর্ষ: ${leaveTypeBn}`}>
+                <span className="absolute -top-1 -right-1 flex h-2 w-2" title={isEn ? `Leave Conflict: ${leaveTypeLabel}` : `ছুটি সংঘর্ষ: ${leaveTypeLabel}`}>
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                 </span>
@@ -201,14 +210,14 @@ export default function EmployeeCalendarPicker({
         <div className="pt-2 border-t border-dashed border-slate-200/80 dark:border-slate-800/80">
           <div className="flex items-center justify-between mb-1">
             <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              মোট নির্বাচিত তারিখ: <span className="text-indigo-600 dark:text-indigo-400 font-extrabold font-sans">{toBanglaDigits(selectedDates.length)}টি</span>
+              {isEn ? 'Selected Dates:' : 'মোট নির্বাচিত তারিখ:'} <span className="text-indigo-600 dark:text-indigo-400 font-extrabold font-sans">{isEn ? formatNumber(selectedDates.length) : `${toBanglaDigits(selectedDates.length)}টি`}</span>
             </p>
             <button
               type="button"
               onClick={() => onClearAllDates(empId)}
               className="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
             >
-              সব তারিখ মুছুন
+              {isEn ? 'Clear All Dates' : 'সব তারিখ মুছুন'}
             </button>
           </div>
 
@@ -216,7 +225,9 @@ export default function EmployeeCalendarPicker({
             {[...selectedDates].sort().map(d => {
               const [, m, dayNum] = d.split('-');
               const mIndex = parseInt(m, 10) - 1;
-              const formatted = `${toBanglaDigits(parseInt(dayNum, 10).toString())} ${banglaMonths[mIndex]}`;
+              const formatted = isEn
+                ? `${parseInt(dayNum, 10)} ${monthNamesEn[mIndex]}`
+                : `${toBanglaDigits(parseInt(dayNum, 10).toString())} ${banglaMonths[mIndex]}`;
               return (
                 <span
                   key={d}
@@ -230,7 +241,7 @@ export default function EmployeeCalendarPicker({
                       onRemoveDate(empId, d);
                     }}
                     className="hover:text-red-500 cursor-pointer ml-0.5 text-xs font-bold"
-                    title="তারিখটি বাদ দিন"
+                    title={isEn ? 'Remove date' : 'তারিখটি বাদ দিন'}
                   >
                     ×
                   </button>

@@ -31,6 +31,7 @@ interface CalendarDatePickerProps {
   toBanglaDigits: (num: number | string) => string;
   placeholder?: string;
   disabled?: boolean;
+  isEn?: boolean;
 }
 
 function CalendarDatePicker({
@@ -38,8 +39,9 @@ function CalendarDatePicker({
   onChange,
   isNonWorkingDay,
   toBanglaDigits,
-  placeholder = 'তারিখ নির্বাচন করুন',
-  disabled = false
+  placeholder,
+  disabled = false,
+  isEn = false
 }: CalendarDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentDate, setCurrentDate] = useState(() => {
@@ -86,13 +88,22 @@ function CalendarDatePicker({
     'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
     'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
   ];
+  const monthNamesEN = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
 
   const getDisplayDate = () => {
-    if (!value) return placeholder;
+    const resolvedPlaceholder = placeholder || (isEn ? 'Select Date' : 'তারিখ নির্বাচন করুন');
+    if (!value) return resolvedPlaceholder;
     const parts = value.split('-');
     if (parts.length !== 3) return value;
     const [y, m, d] = parts;
-    return `${toBanglaDigits(parseInt(d, 10).toString())}ই ${monthNamesBN[parseInt(m, 10) - 1]} ${toBanglaDigits(y)}`;
+    const monthIdx = parseInt(m, 10) - 1;
+    if (isEn) {
+      return `${parseInt(d, 10)} ${monthNamesEN[monthIdx] || m}, ${y}`;
+    }
+    return `${toBanglaDigits(parseInt(d, 10).toString())}ই ${monthNamesBN[monthIdx]} ${toBanglaDigits(y)}`;
   };
 
   const days = [];
@@ -118,9 +129,9 @@ function CalendarDatePicker({
               ? 'text-rose-500 bg-rose-50/10 dark:bg-rose-950/5 cursor-not-allowed opacity-40 font-medium' 
               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer font-semibold'
         }`}
-        title={isWeekendOrHoliday ? 'ছুটির দিন (ডিজেবল)' : undefined}
+        title={isWeekendOrHoliday ? (isEn ? 'Holiday / Weekend (Disabled)' : 'ছুটির দিন (ডিজেবল)') : undefined}
       >
-        {toBanglaDigits(d)}
+        {isEn ? d : toBanglaDigits(d)}
       </button>
     );
   }
@@ -148,7 +159,7 @@ function CalendarDatePicker({
               ◀
             </button>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {monthNamesBN[month]} {toBanglaDigits(year)}
+              {isEn ? `${monthNamesEN[month]} ${year}` : `${monthNamesBN[month]} ${toBanglaDigits(year)}`}
             </span>
             <button
               type="button"
@@ -160,13 +171,13 @@ function CalendarDatePicker({
           </div>
 
           <div className="grid grid-cols-7 gap-1.5 text-center mb-1 text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>রবি</span>
-            <span>সোম</span>
-            <span>মঙ্গল</span>
-            <span>বুধ</span>
-            <span>বৃহ</span>
-            <span className="text-rose-500 font-bold">শুক্র</span>
-            <span className="text-rose-500 font-bold">শনি</span>
+            <span>{isEn ? 'Sun' : 'রবি'}</span>
+            <span>{isEn ? 'Mon' : 'সোম'}</span>
+            <span>{isEn ? 'Tue' : 'মঙ্গল'}</span>
+            <span>{isEn ? 'Wed' : 'বুধ'}</span>
+            <span>{isEn ? 'Thu' : 'বৃহ'}</span>
+            <span className="text-rose-500 font-bold">{isEn ? 'Fri' : 'শুক্র'}</span>
+            <span className="text-rose-500 font-bold">{isEn ? 'Sat' : 'শনি'}</span>
           </div>
 
           <div className="grid grid-cols-7 gap-1.5 text-center">
@@ -546,34 +557,38 @@ export default function HardwareRequisitionPage() {
     setSuccessMsg('');
 
     if (!selectedApplicantEmp) {
-      setErrorMsg('আবেদনকারী কর্মকর্তা নির্বাচন করা হয়নি।');
+      setErrorMsg(isEn ? 'Applicant officer is not selected.' : 'আবেদনকারী কর্মকর্তা নির্বাচন করা হয়নি।');
       return;
     }
 
     if (!hardwareType) {
-      setErrorMsg('অনুগ্রহ করে হার্ডওয়্যার ক্যাটাগরি নির্বাচন করুন।');
+      setErrorMsg(isEn ? 'Please select a hardware category.' : 'অনুগ্রহ করে হার্ডওয়্যার ক্যাটাগরি নির্বাচন করুন।');
       return;
     }
 
     if (hardwareType === 'OTHER' && !customHardwareType.trim()) {
-      setErrorMsg('অনুগ্রহ করে হার্ডওয়্যারের নাম টাইপ করুন।');
+      setErrorMsg(isEn ? 'Please enter the hardware name.' : 'অনুগ্রহ করে হার্ডওয়্যারের নাম টাইপ করুন।');
       return;
     }
 
     if (hardwareType === 'UPS' && !upsAction) {
-      setErrorMsg('অনুগ্রহ করে অনুরোধের ধরণ নির্বাচন করুন।');
+      setErrorMsg(isEn ? 'Please select a request type.' : 'অনুগ্রহ করে অনুরোধের ধরণ নির্বাচন করুন।');
       return;
     }
 
     if (isDateHoliday) {
-      setErrorMsg('ছুটির দিনে রিকুইজিশন করা যাবে না। অনুগ্রহ করে একটি কর্মদিবস নির্বাচন করুন।');
+      setErrorMsg(isEn ? 'Requisition cannot be created on a holiday. Please choose a working day.' : 'ছুটির দিনে রিকুইজিশন করা যাবে না। অনুগ্রহ করে একটি কর্মদিবস নির্বাচন করুন।');
       return;
     }
 
     if (entryMode === 'MULTIPLE') {
       const selectedCount = Object.values(checkedEmployees).filter(Boolean).length;
       if (selectedCount !== upsCount) {
-        setErrorMsg(`অনুরোধকৃত হার্ডওয়্যার সংখ্যা (${toBanglaDigits(upsCount)} টি) এবং নির্বাচিত কর্মকর্তার সংখ্যা (${toBanglaDigits(selectedCount)} জন) অবশ্যই সমান হতে হবে।`);
+        setErrorMsg(
+          isEn
+            ? `Requested hardware count (${upsCount}) and selected officers (${selectedCount}) must be equal.`
+            : `অনুরোধকৃত হার্ডওয়্যার সংখ্যা (${toBanglaDigits(upsCount)} টি) এবং নির্বাচিত কর্মকর্তার সংখ্যা (${toBanglaDigits(selectedCount)} জন) অবশ্যই সমান হতে হবে।`
+        );
         return;
       }
     }
@@ -604,10 +619,10 @@ export default function HardwareRequisitionPage() {
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.message || 'রিকুইজিশন সাবমিট করতে ব্যর্থ হয়েছে।');
+        throw new Error(err.message || (isEn ? 'Failed to submit requisition.' : 'রিকুইজিশন সাবমিট করতে ব্যর্থ হয়েছে।'));
       }
 
-      setSuccessMsg('হার্ডওয়্যার রিকুইজিশন সফলভাবে সংরক্ষণ করা হয়েছে!');
+      setSuccessMsg(isEn ? 'Hardware requisition saved successfully!' : 'হার্ডওয়্যার রিকুইজিশন সফলভাবে সংরক্ষণ করা হয়েছে!');
       refreshRequisitions();
       setActiveTab('ARCHIVE');
     } catch (err: unknown) {
@@ -708,7 +723,7 @@ export default function HardwareRequisitionPage() {
                   className="px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 hover:bg-slate-50 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Printer size={14} />
-                  প্রিন্ট প্রিভিউ
+                  {isEn ? 'Print Preview' : 'প্রিন্ট প্রিভিউ'}
                 </button>
 
                 <button
@@ -716,7 +731,7 @@ export default function HardwareRequisitionPage() {
                   disabled={submitting || isDateHoliday || !isFormValid}
                   className="px-5 py-2.5 bg-indigo-650 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-indigo-550/20 disabled:bg-slate-200 disabled:text-slate-400 disabled:dark:bg-slate-900 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? 'সংরক্ষণ হচ্ছে...' : 'রিকুইজিশন সাবমিট'}
+                  {submitting ? (isEn ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (isEn ? 'Submit Requisition' : 'রিকুইজিশন সাবমিট')}
                 </button>
               </div>
             )}
@@ -742,7 +757,7 @@ export default function HardwareRequisitionPage() {
                       : 'border-transparent text-slate-500 hover:text-slate-700'
                   }`}
                 >
-                  নতুন রিকুইজিশন
+                  {isEn ? 'New Requisition' : 'নতুন রিকুইজিশন'}
                 </button>
                 <button
                   type="button"
@@ -758,7 +773,7 @@ export default function HardwareRequisitionPage() {
                       : 'border-transparent text-slate-500 hover:text-slate-700'
                   }`}
                 >
-                  সংরক্ষিত রিকুইজিশন সমূহ
+                  {isEn ? 'Saved Requisitions' : 'সংরক্ষিত রিকুইজিশন সমূহ'}
                 </button>
               </div>
 
@@ -783,7 +798,7 @@ export default function HardwareRequisitionPage() {
                     title={
                       <span className="flex items-center gap-2">
                         <User size={16} className="text-primary-600" />
-                        রিকুয়েস্টার কর্মকর্তা তথ্য
+                        {isEn ? 'Requester Officer Info' : 'রিকুয়েস্টার কর্মকর্তা তথ্য'}
                       </span>
                     }
                   >
@@ -792,7 +807,7 @@ export default function HardwareRequisitionPage() {
                       {currentUser?.role === 'ADMIN' && (
                         <>
                           <div className="space-y-1.5 pb-2">
-                            <label className="font-bold text-indigo-700 dark:text-indigo-400 block">শাখা/সেল নির্বাচন করুন:</label>
+                            <label className="font-bold text-indigo-700 dark:text-indigo-400 block">{isEn ? 'Select Branch/Cell:' : 'শাখা/সেল নির্বাচন করুন:'}</label>
                             <select
                               value={selectedCellId}
                               onChange={(e) => {
@@ -802,7 +817,7 @@ export default function HardwareRequisitionPage() {
                               }}
                               className="w-full px-3 py-2 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900 rounded-xl outline-none focus:border-indigo-500 font-bold cursor-pointer text-indigo-900 dark:text-indigo-300"
                             >
-                              <option value="">শাখা/সেল নির্বাচন করুন...</option>
+                              <option value="">{isEn ? 'Select Branch/Cell...' : 'শাখা/সেল নির্বাচন করুন...'}</option>
                               {cells.map(cell => (
                                 <option key={cell.id} value={cell.id}>{cell.name}</option>
                               ))}
@@ -810,7 +825,7 @@ export default function HardwareRequisitionPage() {
                           </div>
 
                           <div className="space-y-1.5 pb-2 border-b border-dashed border-slate-200 dark:border-slate-800">
-                            <label className="font-bold text-indigo-700 dark:text-indigo-400 block">আবেদনকারী কর্মকর্তা নির্বাচন:</label>
+                            <label className="font-bold text-indigo-700 dark:text-indigo-400 block">{isEn ? 'Select Applicant Officer:' : 'আবেদনকারী কর্মকর্তা নির্বাচন:'}</label>
                             <select
                               value={selectedApplicantEmp?.id || ''}
                               disabled={!selectedCellId}
@@ -820,7 +835,7 @@ export default function HardwareRequisitionPage() {
                               }}
                               className="w-full px-3 py-2 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900 rounded-xl outline-none focus:border-indigo-500 font-bold cursor-pointer text-indigo-900 dark:text-indigo-300 disabled:bg-slate-100 disabled:dark:bg-slate-900 disabled:cursor-not-allowed"
                             >
-                              <option value="">কর্মকর্তা নির্বাচন করুন...</option>
+                              <option value="">{isEn ? 'Select Officer...' : 'কর্মকর্তা নির্বাচন করুন...'}</option>
                               {employees
                                 .filter(emp => emp.cellId === selectedCellId)
                                 .map(emp => (
@@ -835,20 +850,20 @@ export default function HardwareRequisitionPage() {
                       {selectedApplicantEmp ? (
                         <div className="grid grid-cols-2 gap-3 pt-1">
                           <div>
-                            <span className="text-slate-450 block">নাম:</span>
+                            <span className="text-slate-450 block">{isEn ? 'Name:' : 'নাম:'}</span>
                             <span className="font-extrabold text-slate-700 dark:text-slate-350">{selectedApplicantEmp.name}</span>
                           </div>
                           <div>
-                            <span className="text-slate-450 block">পদবী:</span>
+                            <span className="text-slate-450 block">{isEn ? 'Designation:' : 'পদবী:'}</span>
                             <span className="font-extrabold text-slate-700 dark:text-slate-350">{cleanDesignation(selectedApplicantEmp.designation)}</span>
                           </div>
                           <div className="col-span-2">
-                            <span className="text-slate-450 block">সেল/শাখা:</span>
+                            <span className="text-slate-450 block">{isEn ? 'Cell/Branch:' : 'সেল/শাখা:'}</span>
                             <span className="font-extrabold text-slate-700 dark:text-slate-350">{selectedApplicantEmp.cell?.name || 'Not Linked'}</span>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-rose-500 font-bold animate-pulse">প্রোফাইল ম্যাচ পাওয়া যায়নি!</div>
+                        <div className="text-rose-500 font-bold animate-pulse">{isEn ? 'Profile match not found!' : 'প্রোফাইল ম্যাচ পাওয়া যায়নি!'}</div>
                       )}
                     </div>
                   </Card>
@@ -865,7 +880,7 @@ export default function HardwareRequisitionPage() {
                             : 'text-slate-500 hover:text-slate-850'
                         }`}
                       >
-                        অপশন ১: নিজস্ব আবেদন
+                        {isEn ? 'Option 1: Individual' : 'অপশন ১: নিজস্ব আবেদন'}
                       </button>
                       <button
                         type="button"
@@ -876,7 +891,7 @@ export default function HardwareRequisitionPage() {
                             : 'text-slate-500 hover:text-slate-850'
                         }`}
                       >
-                        অপশন ২: একাধিক কর্মকর্তা
+                        {isEn ? 'Option 2: Multiple Officers' : 'অপশন ২: একাধিক কর্মকর্তা'}
                       </button>
                     </div>
                   )}
@@ -886,29 +901,30 @@ export default function HardwareRequisitionPage() {
                     title={
                       <span className="flex items-center gap-2">
                         <HardDrive size={16} className="text-primary-600" />
-                        হার্ডওয়্যার ও তারিখ নির্ধারণ
+                        {isEn ? 'Hardware & Date Selection' : 'হার্ডওয়্যার ও তারিখ নির্ধারণ'}
                       </span>
                     }
                   >
 
                     <div className="space-y-4 text-xs font-sans">
                       <div className="space-y-1.5">
-                        <label className="font-bold text-slate-500 block">তারিখ:</label>
+                        <label className="font-bold text-slate-500 block">{isEn ? 'Date:' : 'তারিখ:'}</label>
                         <CalendarDatePicker 
                           value={selectedDate}
                           onChange={(d) => setSelectedDate(d)}
                           isNonWorkingDay={isNonWorkingDay}
                           toBanglaDigits={toBanglaDigits}
+                          isEn={isEn}
                         />
                         {isDateHoliday && (
                           <span className="text-xs text-rose-500 font-bold block mt-1">
-                            ⚠️ নির্বাচিত তারিখটি ছুটির দিন বা সাপ্তাহিক ছুটির দিন। অনুগ্রহ করে অন্য তারিখ নির্বাচন করুন।
+                            {isEn ? '⚠️ Selected date is a holiday or weekend. Please choose another date.' : '⚠️ নির্বাচিত তারিখটি ছুটির দিন বা সাপ্তাহিক ছুটির দিন। অনুগ্রহ করে অন্য তারিখ নির্বাচন করুন।'}
                           </span>
                         )}
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="font-bold text-slate-500 block">হার্ডওয়্যার ক্যাটাগরি:</label>
+                        <label className="font-bold text-slate-500 block">{isEn ? 'Hardware Category:' : 'হার্ডওয়্যার ক্যাটাগরি:'}</label>
                         <select
                           value={hardwareType}
                           onChange={(e) => {
@@ -926,25 +942,25 @@ export default function HardwareRequisitionPage() {
                           }}
                           className="w-full h-10 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-bold cursor-pointer text-slate-800 dark:text-slate-100"
                         >
-                          <option value="">ক্যাটাগরি নির্বাচন করুন...</option>
-                          <option value="PC">পিসি (PC)</option>
-                          <option value="LAPTOP">ল্যাপটপ (Laptop)</option>
-                          <option value="UPS">ইউপিএস (UPS)</option>
-                          <option value="OTHER">অন্যান্য (Other)</option>
+                          <option value="">{isEn ? 'Select category...' : 'ক্যাটাগরি নির্বাচন করুন...'}</option>
+                          <option value="PC">{isEn ? 'PC' : 'পিসি (PC)'}</option>
+                          <option value="LAPTOP">{isEn ? 'Laptop' : 'ল্যাপটপ (Laptop)'}</option>
+                          <option value="UPS">{isEn ? 'UPS' : 'ইউপিএস (UPS)'}</option>
+                          <option value="OTHER">{isEn ? 'Other' : 'অন্যান্য (Other)'}</option>
                         </select>
                       </div>
 
                       {hardwareType === 'UPS' && (
                         <div className="space-y-1.5">
-                          <label className="font-bold text-slate-500 block">অনুরোধের ধরণ:</label>
+                          <label className="font-bold text-slate-500 block">{isEn ? 'Request Type:' : 'অনুরোধের ধরণ:'}</label>
                           <select
                             value={upsAction}
                             onChange={(e) => setUpsAction(e.target.value)}
                             className="w-full h-10 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-bold cursor-pointer text-slate-800 dark:text-slate-100"
                           >
-                            <option value="">অনুরোধের ধরণ নির্বাচন করুন...</option>
-                            <option value="REPAIR">অকেজো ইউপিএস মেরামত</option>
-                            <option value="NEW_SUPPLY">নতুন ইউপিএস সরবরাহ</option>
+                            <option value="">{isEn ? 'Select request type...' : 'অনুরোধের ধরণ নির্বাচন করুন...'}</option>
+                            <option value="REPAIR">{isEn ? 'Repair Faulty UPS' : 'অকেজো ইউপিএস মেরামত'}</option>
+                            <option value="NEW_SUPPLY">{isEn ? 'Supply New UPS' : 'নতুন ইউপিএস সরবরাহ'}</option>
                           </select>
                         </div>
                       )}
@@ -952,10 +968,10 @@ export default function HardwareRequisitionPage() {
                       {hardwareType === 'OTHER' && (
                         <>
                           <div className="space-y-1.5 animate-in fade-in duration-200">
-                            <label className="font-bold text-slate-500 block">হার্ডওয়্যারের নাম:</label>
+                            <label className="font-bold text-slate-500 block">{isEn ? 'Hardware Name:' : 'হার্ডওয়্যারের নাম:'}</label>
                             <input
                               type="text"
-                              placeholder="উদাঃ প্রিন্টার, স্ক্যানার"
+                              placeholder={isEn ? 'e.g., Printer, Scanner (in Bangla for note)' : 'উদাঃ প্রিন্টার, স্ক্যানার'}
                               value={customHardwareType}
                               onChange={(e) => setCustomHardwareType(e.target.value)}
                               className="w-full h-10 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-semibold text-slate-850 dark:text-slate-100 placeholder-slate-450 outline-none focus:border-indigo-500 text-xs"
@@ -963,10 +979,10 @@ export default function HardwareRequisitionPage() {
                           </div>
 
                           <div className="space-y-1.5 animate-in fade-in duration-200">
-                            <label className="font-bold text-slate-500 block">অনুরোধের ধরণ (ঐচ্ছিক):</label>
+                            <label className="font-bold text-slate-500 block">{isEn ? 'Request Type (Optional):' : 'অনুরোধের ধরণ (ঐচ্ছিক):'}</label>
                             <input
                               type="text"
-                              placeholder="উদাঃ মেরামত, নতুন সরবরাহ"
+                              placeholder={isEn ? 'e.g., মেরামত, নতুন সরবরাহ' : 'উদাঃ মেরামত, নতুন সরবরাহ'}
                               value={customRequestType}
                               onChange={(e) => setCustomRequestType(e.target.value)}
                               className="w-full h-10 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-semibold text-slate-850 dark:text-slate-100 placeholder-slate-455 outline-none focus:border-indigo-500 text-xs"
@@ -983,7 +999,7 @@ export default function HardwareRequisitionPage() {
                       title={
                         <span className="flex items-center gap-2">
                           <CalendarCheck size={16} className="text-primary-600" />
-                          কর্মকর্তা তালিকা (মোট কর্মকর্তা: {toBanglaDigits(maxSelectable)})
+                          {isEn ? `Officer List (Total: ${maxSelectable})` : `কর্মকর্তা তালিকা (মোট কর্মকর্তা: ${toBanglaDigits(maxSelectable)})`}
                         </span>
                       }
                       className="animate-in fade-in slide-in-from-bottom-2 duration-300"
@@ -991,21 +1007,21 @@ export default function HardwareRequisitionPage() {
 
                       <div className="space-y-4 text-xs font-sans">
                         <div className="space-y-1.5">
-                          <label className="font-bold text-slate-500 block">প্রয়োজনীয় হার্ডওয়্যার সংখ্যা:</label>
+                          <label className="font-bold text-slate-500 block">{isEn ? 'Required Hardware Count:' : 'প্রয়োজনীয় হার্ডওয়্যার সংখ্যা:'}</label>
                           <select
                             value={upsCount}
                             onChange={(e) => setUpsCount(parseInt(e.target.value, 10))}
                             className="w-full h-10 px-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl font-bold cursor-pointer text-slate-800 dark:text-slate-100"
                           >
                             {Array.from({ length: maxSelectable }, (_, i) => i + 1).map(num => (
-                              <option key={num} value={num}>{toBanglaDigits(num)} টি</option>
+                              <option key={num} value={num}>{isEn ? `${num} pcs` : `${toBanglaDigits(num)} টি`}</option>
                             ))}
                           </select>
                         </div>
 
                         <div className="space-y-2 max-h-60 overflow-y-auto pr-1 border border-slate-100 dark:border-slate-900 p-2.5 rounded-xl bg-slate-50/50 dark:bg-slate-950/20">
                           <label className="font-bold text-slate-500 block pb-1 border-b border-slate-100 dark:border-slate-900 mb-1">
-                            কর্মকর্তাবৃন্দ নির্বাচন করুন (হার্ডওয়্যার সংখ্যা অনুযায়ী):
+                            {isEn ? 'Select Officers (matching hardware count):' : 'কর্মকর্তাবৃন্দ নির্বাচন করুন (হার্ডওয়্যার সংখ্যা অনুযায়ী):'}
                           </label>
                           {eligibleEmployees.map(emp => {
                             const isChecked = checkedEmployees[emp.id] || false;
@@ -1021,7 +1037,11 @@ export default function HardwareRequisitionPage() {
                                     // Live validation warning in form info if over select
                                     const checkedCount = Object.values(nextChecked).filter(Boolean).length;
                                     if (checkedCount > upsCount) {
-                                      setErrorMsg(`হার্ডওয়্যার সংখ্যা (${toBanglaDigits(upsCount)}) এর চেয়ে বেশি কর্মকর্তা নির্বাচন করেছেন!`);
+                                      setErrorMsg(
+                                        isEn
+                                          ? `You selected more officers than the hardware count (${upsCount})!`
+                                          : `হার্ডওয়্যার সংখ্যা (${toBanglaDigits(upsCount)}) এর চেয়ে বেশি কর্মকর্তা নির্বাচন করেছেন!`
+                                      );
                                     } else {
                                       setErrorMsg('');
                                     }
@@ -1045,10 +1065,10 @@ export default function HardwareRequisitionPage() {
                 /* Archive Tab Content */
                 <div className="space-y-4">
                   {loading ? (
-                    <div className="text-center py-12 text-slate-500 text-xs font-bold animate-pulse">ডাটা লোড হচ্ছে...</div>
+                    <div className="text-center py-12 text-slate-500 text-xs font-bold animate-pulse">{isEn ? 'Loading data...' : 'ডাটা লোড হচ্ছে...'}</div>
                   ) : requisitions.length === 0 ? (
                     <div className="text-center py-12 text-slate-400 text-xs font-bold glass-card rounded-2xl p-5 border border-dashed border-slate-200">
-                      কোনো রিকুইজিশন রেকর্ড পাওয়া যায়নি।
+                      {isEn ? 'No requisition records found.' : 'কোনো রিকুইজিশন রেকর্ড পাওয়া যায়নি।'}
                     </div>
                   ) : (
                     requisitions.map(req => (
@@ -1060,16 +1080,16 @@ export default function HardwareRequisitionPage() {
                             </span>
                             <span className="ml-2 font-bold text-slate-800 dark:text-slate-200">{req.cellName}</span>
                           </div>
-                          <span className="text-slate-400 text-xs">{getBnDateString(req.requisitionDate)}</span>
+                          <span className="text-slate-400 text-xs">{isEn ? req.requisitionDate : getBnDateString(req.requisitionDate)}</span>
                         </div>
 
                         <div className="text-slate-600 dark:text-slate-400 text-xs line-clamp-2">
-                          <strong>বিষয়:</strong> {req.subjectLine.replace('বিষয়ঃ ', '').replace('विषয়ঃ ', '')}
+                          <strong>{isEn ? 'Subject:' : 'বিষয়:'}</strong> {req.subjectLine.replace('বিষয়ঃ ', '').replace('विषয়ঃ ', '')}
                         </div>
 
                         <div className="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-900">
                           <span className="text-xs text-slate-500">
-                            কর্মকর্তা: {toBanglaDigits(req.items.length)} জন
+                            {isEn ? `Officers: ${req.items.length}` : `কর্মকর্তা: ${toBanglaDigits(req.items.length)} জন`}
                           </span>
                           
                           <div className="flex items-center gap-2">
@@ -1079,7 +1099,7 @@ export default function HardwareRequisitionPage() {
                               className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-indigo-605 dark:text-indigo-400 rounded-lg font-bold text-xs transition-all cursor-pointer flex items-center gap-1"
                             >
                               <Printer size={10} />
-                              প্রিন্ট
+                              {isEn ? 'Print' : 'প্রিন্ট'}
                             </button>
                             
                             <button
@@ -1310,9 +1330,9 @@ export default function HardwareRequisitionPage() {
         <ConfirmDialog
           isOpen={!!reqToDelete}
           title={isEn ? 'Delete Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন মুছে ফেলা'}
-          description="আপনি কি নিশ্চিত যে এই রিকুইজিশনটি ডিলিট করতে চান?"
-          confirmText="হ্যাঁ, মুছে ফেলুন"
-          cancelText="বাতিল"
+          description={isEn ? 'Are you sure you want to delete this requisition?' : 'আপনি কি নিশ্চিত যে এই রিকুইজিশনটি ডিলিট করতে চান?'}
+          confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+          cancelText={isEn ? 'Cancel' : 'বাতিল'}
           variant="danger"
           onConfirm={confirmDelete}
           onCancel={() => setReqToDelete(null)}

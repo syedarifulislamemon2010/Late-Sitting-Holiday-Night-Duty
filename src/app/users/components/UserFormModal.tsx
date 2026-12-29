@@ -4,6 +4,7 @@ import React from 'react';
 import { User, Cell, Employee } from '../types';
 import { X, Save, CheckSquare, Square, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useLanguage } from '@/context/LanguageContext';
 import { normalizeBankId, normalizeMobile } from '@/lib/bank-id-helper';
 import { resolveUserNameFields } from '@/lib/bilingual-name-helper';
 
@@ -59,6 +60,8 @@ export default function UserFormModal({
   error,
   onSave
 }: UserFormModalProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   if (!isOpen) return null;
 
   const handleCellToggle = (cellId: number) => {
@@ -101,10 +104,10 @@ export default function UserFormModal({
   const banglaField = (
     <div key="bn-name-field">
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-        <span>বাংলা নাম (Name in Bangla){!isEnPrimary ? '*' : ''}</span>
+        <span>{isEn ? 'Name in Bangla' : 'বাংলা নাম (Name in Bangla)'}{!isEnPrimary ? '*' : ''}</span>
         {isEnPrimary && (
           <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-            অতিরিক্ত ফিল্ড (বাংলা)
+            {isEn ? 'Extra Field (Bangla)' : 'অতিরিক্ত ফিল্ড (বাংলা)'}
           </span>
         )}
       </label>
@@ -113,7 +116,7 @@ export default function UserFormModal({
         required={!nameEn.trim()}
         value={name}
         onChange={e => setName(e.target.value)}
-        placeholder="যেমন: জনাব মোঃ আরিফুল ইসলাম ইমন"
+        placeholder={isEn ? 'e.g., জনাব মোঃ আরিফুল ইসলাম ইমন' : 'যেমন: জনাব মোঃ আরিফুল ইসলাম ইমন'}
         className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
       />
     </div>
@@ -122,10 +125,10 @@ export default function UserFormModal({
   const englishField = (
     <div key="en-name-field">
       <label className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-        <span>ইংরেজি নাম (Name in English){isEnPrimary ? '*' : ''}</span>
+        <span>{isEn ? 'Name in English' : 'ইংরেজি নাম (Name in English)'}{isEnPrimary ? '*' : ''}</span>
         {!isEnPrimary && (
           <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold border border-sky-200 dark:border-sky-800">
-            অতিরিক্ত ফিল্ড (English)
+            {isEn ? 'Extra Field (English)' : 'অতিরিক্ত ফিল্ড (English)'}
           </span>
         )}
       </label>
@@ -145,7 +148,9 @@ export default function UserFormModal({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
-            {editingUser ? '✏️ ব্যবহারকারী অ্যাকাউন্ট সম্পাদনা' : '➕ নতুন ব্যবহারকারী তৈরি'}
+            {editingUser
+              ? (isEn ? '✏️ Edit User Account' : '✏️ ব্যবহারকারী অ্যাকাউন্ট সম্পাদনা')
+              : (isEn ? '➕ Create New User' : '➕ নতুন ব্যবহারকারী তৈরি')}
           </h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
             <X size={18} />
@@ -163,16 +168,16 @@ export default function UserFormModal({
           {!editingUser && employees.length > 0 && (
             <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl">
               <label className="block text-xs font-bold text-indigo-900 dark:text-indigo-300 mb-1">
-                কর্মকর্তা তালিকা থেকে দ্রুত অটো-ফিল করুন (ঐচ্ছিক)
+                {isEn ? 'Quick Auto-fill from Officer Directory (Optional)' : 'কর্মকর্তা তালিকা থেকে দ্রুত অটো-ফিল করুন (ঐচ্ছিক)'}
               </label>
               <select
                 onChange={e => handleEmployeeSelect(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 rounded-xl text-slate-700 dark:text-slate-200"
               >
-                <option value="">-- কর্মকর্তা নির্বাচন করুন --</option>
+                <option value="">{isEn ? '-- Select Officer --' : '-- কর্মকর্তা নির্বাচন করুন --'}</option>
                 {employees.map(emp => (
                   <option key={emp.id} value={emp.id.toString()}>
-                    {emp.name} {emp.nameEn ? `/ ${emp.nameEn}` : ''} ({emp.designation}) {emp.bankId ? `- ID: ${normalizeBankId(emp.bankId)}` : ''}
+                    {isEn ? `${emp.nameEn || emp.name} (${emp.designation})` : `${emp.name} ${emp.nameEn ? `/ ${emp.nameEn}` : ''} (${emp.designation})`} {emp.bankId ? `- ID: ${normalizeBankId(emp.bankId)}` : ''}
                   </option>
                 ))}
               </select>
@@ -194,7 +199,7 @@ export default function UserFormModal({
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                ইউজারনেম (Login ID / Bank ID)*
+                {isEn ? 'Username (Login ID / Bank ID)*' : 'ইউজারনেম (Login ID / Bank ID)*'}
               </label>
               <input
                 type="text"
@@ -202,50 +207,50 @@ export default function UserFormModal({
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 onBlur={() => setUsername(normalizeBankId(username) || username)}
-                placeholder="যেমন: 043308"
+                placeholder={isEn ? 'e.g., 043308' : 'যেমন: 043308'}
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 font-mono"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                মোবাইল নম্বর
+                {isEn ? 'Mobile Number' : 'মোবাইল নম্বর'}
               </label>
               <input
                 type="text"
                 value={mobile}
                 onChange={e => setMobile(e.target.value)}
                 onBlur={() => setMobile(normalizeMobile(mobile) || mobile)}
-                placeholder="যেমন: 017XXXXXXXX"
+                placeholder={isEn ? 'e.g., 017XXXXXXXX' : 'যেমন: 017XXXXXXXX'}
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                পাসওয়ার্ড {editingUser ? '(পরিবর্তন না করতে খালি রাখুন)' : '*'}
+                {isEn ? 'Password' : 'পাসওয়ার্ড'} {editingUser ? (isEn ? '(Leave blank to keep unchanged)' : '(পরিবর্তন না করতে খালি রাখুন)') : '*'}
               </label>
               <input
                 type="password"
                 required={!editingUser}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder={editingUser ? '••••••••' : 'পাসওয়ার্ড দিন'}
+                placeholder={editingUser ? '••••••••' : (isEn ? 'Enter password' : 'পাসওয়ার্ড দিন')}
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                ব্যবহারকারীর ভূমিকা (Role)
+                {isEn ? 'User Role' : 'ব্যবহারকারীর ভূমিকা (Role)'}
               </label>
               <select
                 value={role}
                 onChange={e => setRole(e.target.value)}
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-bold"
               >
-                <option value="USER">সাধারণ ব্যবহারকারী (USER)</option>
-                <option value="ADMIN">সিস্টেম অ্যাডমিন (ADMIN)</option>
+                <option value="USER">{isEn ? 'Regular User (USER)' : 'সাধারণ ব্যবহারকারী (USER)'}</option>
+                <option value="ADMIN">{isEn ? 'System Admin (ADMIN)' : 'সিস্টেম অ্যাডমিন (ADMIN)'}</option>
               </select>
             </div>
           </div>
@@ -253,7 +258,7 @@ export default function UserFormModal({
           {/* Cell Assignment Section */}
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-              নির্দিষ্ট সেল অ্যাসাইন করুন (Assign Cells)
+              {isEn ? 'Assign Specific Cells' : 'নির্দিষ্ট সেল অ্যাসাইন করুন (Assign Cells)'}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
               {cells.map(cell => {
@@ -282,10 +287,10 @@ export default function UserFormModal({
 
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="text-xs">
-              বাতিল
+              {isEn ? 'Cancel' : 'বাতিল'}
             </Button>
             <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-              <Save size={14} className="mr-1" /> {editingUser ? 'আপডেট করুন' : 'সংরক্ষণ করুন'}
+              <Save size={14} className="mr-1" /> {editingUser ? (isEn ? 'Update' : 'আপডেট করুন') : (isEn ? 'Save' : 'সংরক্ষণ করুন')}
             </Button>
           </div>
         </form>

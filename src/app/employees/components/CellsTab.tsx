@@ -81,7 +81,7 @@ export default function CellsTab({
           description={isEn ? 'No cell units found in the system. Click above to add a cell.' : 'বর্তমানে সিস্টেমে কোনো সেলের তথ্য সংরক্ষিত নেই। নতুন সেল যোগ করতে উপরের বাটনে ক্লিক করুন।'}
           action={
             currentUser?.role === 'ADMIN' ? {
-              label: 'নতুন সেল যোগ করুন',
+              label: isEn ? 'Add New Cell' : 'নতুন সেল যোগ করুন',
               onClick: onOpenNewCellModal
             } : undefined
           }
@@ -123,7 +123,7 @@ export default function CellsTab({
                         type="button"
                         onClick={() => onStartEditCell(cell)}
                         className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
-                        title="সম্পাদনা"
+                        title={isEn ? 'Edit' : 'সম্পাদনা'}
                       >
                         <Edit2 size={13} />
                       </button>
@@ -131,7 +131,7 @@ export default function CellsTab({
                         type="button"
                         onClick={() => onDeleteCell(cell)}
                         className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                        title="মুছে ফেলুন"
+                        title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                       >
                         <Trash2 size={13} />
                       </button>

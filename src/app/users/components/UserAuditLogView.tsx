@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TableSkeleton } from '@/components/SkeletonLoader';
 import { Shield, Search, FileText } from 'lucide-react';
-import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 import { AuditLog } from '../types';
 
 interface UserAuditLogViewProps {
@@ -21,6 +21,8 @@ export default function UserAuditLogView({
   searchQuery,
   setSearchQuery
 }: UserAuditLogViewProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const filteredLogs = logs.filter(log => {
     const q = searchQuery.toLowerCase();
     const user = log.username || log.bankId || '';
@@ -41,7 +43,7 @@ export default function UserAuditLogView({
     try {
       const d = new Date(dateVal);
       if (isNaN(d.getTime())) return '-';
-      return toBanglaDigits(d.toLocaleString('bn-BD', {
+      return formatNumber(d.toLocaleString(isEn ? 'en-US' : 'bn-BD', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -84,16 +86,18 @@ export default function UserAuditLogView({
         <div>
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <Shield size={18} className="text-indigo-600" />
-            <span>সিস্টেম অডিট ও অ্যাক্টিভিটি লগ (Security Audit)</span>
+            <span>{isEn ? 'System Audit & Activity Log' : 'সিস্টেম অডিট ও অ্যাক্টিভিটি লগ (Security Audit)'}</span>
           </h3>
-          <p className="text-xs text-slate-500 font-medium">ব্যবহারকারীদের লগইন ও ডাটাবেজ পরিবর্তনের নিরাপত্তা বিবরণী</p>
+          <p className="text-xs text-slate-500 font-medium">
+            {isEn ? 'Security log of user logins and database changes' : 'ব্যবহারকারীদের লগইন ও ডাটাবেজ পরিবর্তনের নিরাপত্তা বিবরণী'}
+          </p>
         </div>
 
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="ইউজারনেম বা অ্যাকশন দিয়ে খুঁজুন..."
+            placeholder={isEn ? 'Search by username or action...' : 'ইউজারনেম বা অ্যাকশন দিয়ে খুঁজুন...'}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
@@ -106,18 +110,18 @@ export default function UserAuditLogView({
       ) : filteredLogs.length === 0 ? (
         <EmptyState
           icon={FileText}
-          title="কোনো লগ রেকর্ড পাওয়া যায়নি"
-          description="সাম্প্রতিক সময়ে কোনো নিরাপত্তা অডিট রেকর্ড পাওয়া যায়নি।"
+          title={isEn ? 'No log records found' : 'কোনো লগ রেকর্ড পাওয়া যায়নি'}
+          description={isEn ? 'No recent security audit records were found.' : 'সাম্প্রতিক সময়ে কোনো নিরাপত্তা অডিট রেকর্ড পাওয়া যায়নি।'}
         />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 font-bold">
-                <th className="py-2.5 px-3">সময়</th>
-                <th className="py-2.5 px-3">ব্যবহারকারী</th>
-                <th className="py-2.5 px-3">কার্যক্রম (Action)</th>
-                <th className="py-2.5 px-3">বিস্তারিত</th>
+                <th className="py-2.5 px-3">{isEn ? 'Time' : 'সময়'}</th>
+                <th className="py-2.5 px-3">{isEn ? 'User' : 'ব্যবহারকারী'}</th>
+                <th className="py-2.5 px-3">{isEn ? 'Action' : 'কার্যক্রম (Action)'}</th>
+                <th className="py-2.5 px-3">{isEn ? 'Details' : 'বিস্তারিত'}</th>
                 <th className="py-2.5 px-3">IP Address</th>
               </tr>
             </thead>

@@ -1,5 +1,6 @@
 import { Briefcase, Edit2, Trash2, UserCheck } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useLanguage } from '@/context/LanguageContext';
 import { Executive, User } from '../types';
 
 interface ExecutiveCardGridProps {
@@ -17,12 +18,14 @@ export function ExecutiveCardGrid({
   startEditExec,
   deleteExec
 }: ExecutiveCardGridProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   if (filteredExecutives.length === 0) {
     return (
       <EmptyState
         icon={UserCheck}
-        title="কোনো নির্বাহী কর্মকর্তা পাওয়া যায়নি"
-        description="খুঁজে পাওয়া ডাটা খালি। অনুগ্রহ করে অন্য নাম লিখুন বা নতুন নির্বাহী যোগ করুন।"
+        title={isEn ? 'No executives found' : 'কোনো নির্বাহী কর্মকর্তা পাওয়া যায়নি'}
+        description={isEn ? 'No matching executives found. Try a different name or add a new executive.' : 'খুঁজে পাওয়া ডাটা খালি। অনুগ্রহ করে অন্য নাম লিখুন বা নতুন নির্বাহী যোগ করুন।'}
       />
     );
   }
@@ -87,12 +90,12 @@ export function ExecutiveCardGrid({
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                   {exec.bankId && (
                     <div className="flex items-center gap-1">
-                      <span className="font-bold">আইডি: {exec.bankId}</span>
+                      <span className="font-bold">{isEn ? 'ID:' : 'আইডি:'} {exec.bankId}</span>
                     </div>
                   )}
                   {exec.fileNo && (
                     <div className="flex items-center gap-1">
-                      <span className="font-bold">নথি নং: {exec.fileNo}</span>
+                      <span className="font-bold">{isEn ? 'File No:' : 'নথি নং:'} {exec.fileNo}</span>
                     </div>
                   )}
                 </div>
@@ -104,14 +107,14 @@ export function ExecutiveCardGrid({
                 <button
                   onClick={() => startEditExec(exec)}
                   className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
-                  title="সম্পাদনা"
+                  title={isEn ? 'Edit' : 'সম্পাদনা'}
                 >
                   <Edit2 size={13} />
                 </button>
                 <button
                   onClick={() => deleteExec(exec)}
                   className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-red-50 dark:hover:bg-red-950/20 text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 transition-colors cursor-pointer"
-                  title="মুছে ফেলুন"
+                  title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                 >
                   <Trash2 size={13} />
                 </button>

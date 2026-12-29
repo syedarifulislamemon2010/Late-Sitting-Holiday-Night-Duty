@@ -111,7 +111,7 @@ export default function BillingFilters({
                 </button>
                 
                 <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider font-sans">
-                  {toBanglaDigits(currentPickerYear)} সাল
+                  {isEn ? currentPickerYear : `${toBanglaDigits(currentPickerYear)} সাল`}
                 </span>
                 
                 <button
@@ -137,13 +137,16 @@ export default function BillingFilters({
                       : 'bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-100/50 dark:border-indigo-900/50 text-indigo-650 dark:text-indigo-400 hover:bg-indigo-100/50'
                   }`}
                 >
-                  সকল মাস (Show All Months)
+                  {isEn ? 'All Months' : 'সকল মাস (Show All Months)'}
                 </button>
               </div>
 
               {/* Month Selection Grid */}
               <div className="grid grid-cols-3 gap-2 py-4">
-                {['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'].map((mName, idx) => {
+                {(isEn
+                  ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+                  : ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর']
+                ).map((mName, idx) => {
                   const ymStr = `${currentPickerYear}-${String(idx + 1).padStart(2, '0')}`;
                   const isSelected = selectedMonth === ymStr;
                   
@@ -179,7 +182,7 @@ export default function BillingFilters({
                   }}
                   className="text-xs font-bold text-indigo-500 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors cursor-pointer"
                 >
-                  চলতি মাস রিসেট
+                  {isEn ? 'Reset Current Month' : 'চলতি মাস রিসেট'}
                 </button>
                 
                 <button
@@ -187,7 +190,7 @@ export default function BillingFilters({
                   onClick={() => setIsMonthPickerOpen(false)}
                   className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-md transition-colors cursor-pointer"
                 >
-                  ঠিক আছে
+                  {isEn ? 'OK' : 'ঠিক আছে'}
                 </button>
               </div>
             </div>

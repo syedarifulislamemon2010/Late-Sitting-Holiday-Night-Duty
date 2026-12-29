@@ -81,7 +81,11 @@ export default function RosterHeaderBanner({
             <div>
               <h4 className="text-xs font-extrabold text-amber-800 dark:text-amber-400 uppercase tracking-wider">{isEn ? 'Archive Edit Mode Active' : 'আর্কাইভ সম্পাদন মোড সক্রিয়'}</h4>
               <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">
-                আপনি স্মারক সূত্র নম্বর <span className="font-mono font-bold text-amber-900 dark:text-amber-300 break-all">{orderRef}</span> এর অন্তর্গত অর্ডারটি এডিট করছেন।
+                {isEn ? (
+                  <>Editing order under Memo Ref <span className="font-mono font-bold text-amber-900 dark:text-amber-300 break-all">{orderRef}</span>.</>
+                ) : (
+                  <>আপনি স্মারক সূত্র নম্বর <span className="font-mono font-bold text-amber-900 dark:text-amber-300 break-all">{orderRef}</span> এর অন্তর্গত অর্ডারটি এডিট করছেন।</>
+                )}
               </p>
             </div>
           </div>

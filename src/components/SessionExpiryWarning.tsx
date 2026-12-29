@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Clock, RefreshCw, LogOut, ShieldAlert } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import logger from '@/lib/logger';
+import { useLanguage } from '@/context/LanguageContext';
 
 // 15 minutes total idle limit; 60 seconds warning before timeout
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes (900,000 ms)
@@ -11,6 +12,8 @@ const WARNING_THRESHOLD_MS = 14 * 60 * 1000; // 14 minutes (840,000 ms)
 const ACTIVITY_THROTTLE_MS = 3000; // Throttle storage writes to every 3s
 
 export default function SessionExpiryWarning() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [showModal, setShowModal] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [refreshing, setRefreshing] = useState(false);
@@ -172,14 +175,14 @@ export default function SessionExpiryWarning() {
             className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center justify-center gap-2"
           >
             <ShieldAlert size={18} className="text-amber-600 dark:text-amber-400" />
-            সেশন সমাপ্তির সতর্কতা
+            {isEn ? 'Session Expiry Warning' : 'সেশন সমাপ্তির সতর্কতা'}
           </h3>
           <p id="session-warning-desc" className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed px-2">
-            আপনি দীর্ঘক্ষণ নিষ্ক্রিয় রয়েছেন। ব্যাংকিং নিরাপত্তার স্বার্থে আর{' '}
+            {isEn ? 'You have been inactive for a while. For banking security, your session will automatically close in ' : 'আপনি দীর্ঘক্ষণ নিষ্ক্রিয় রয়েছেন। ব্যাংকিং নিরাপত্তার স্বার্থে আর '}
             <span className="font-mono font-extrabold text-amber-600 dark:text-amber-400 text-base">
               {secondsLeft}
             </span>{' '}
-            সেকেন্ডের মধ্যে আপনার সেশন স্বয়ংক্রিয়ভাবে বন্ধ হয়ে যাবে।
+            {isEn ? 'seconds.' : 'সেকেন্ডের মধ্যে আপনার সেশন স্বয়ংক্রিয়ভাবে বন্ধ হয়ে যাবে।'}
           </p>
         </div>
 
@@ -190,7 +193,7 @@ export default function SessionExpiryWarning() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
             </span>
-            <span>অবশিষ্ট সময়: {secondsLeft} সেকেন্ড</span>
+            <span>{isEn ? `Time left: ${secondsLeft}s` : `অবশিষ্ট সময়: ${secondsLeft} সেকেন্ড`}</span>
           </div>
         </div>
 
@@ -202,7 +205,7 @@ export default function SessionExpiryWarning() {
             className="w-full sm:w-auto px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
           >
             <LogOut size={14} />
-            <span>লগআউট করুন</span>
+            <span>{isEn ? 'Sign Out' : 'লগআউট করুন'}</span>
           </button>
 
           <button
@@ -213,7 +216,7 @@ export default function SessionExpiryWarning() {
             className="w-full sm:w-auto flex-1 px-5 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
           >
             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
-            <span>{refreshing ? 'নবায়ন হচ্ছে...' : 'সেশন চালু রাখুন'}</span>
+            <span>{refreshing ? (isEn ? 'Refreshing...' : 'নবায়ন হচ্ছে...') : (isEn ? 'Keep Session Active' : 'সেশন চালু রাখুন')}</span>
           </button>
         </div>
       </div>

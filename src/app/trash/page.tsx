@@ -130,8 +130,10 @@ export default function TrashPage() {
     if (selectedIds.length === 0) return;
     setConfirmModal({
       isOpen: true,
-      title: 'নির্বাচিত রেকর্ড পুনরুদ্ধার',
-      description: `আপনি কি নিশ্চিতভাবে নির্বাচিত ${toBanglaDigits(selectedIds.length)}টি রেকর্ড পুনরুদ্ধার করতে চান?`,
+      title: isEn ? 'Restore Selected Records' : 'নির্বাচিত রেকর্ড পুনরুদ্ধার',
+      description: isEn
+        ? `Are you sure you want to restore the ${formatNumber(selectedIds.length)} selected record(s)?`
+        : `আপনি কি নিশ্চিতভাবে নির্বাচিত ${toBanglaDigits(selectedIds.length)}টি রেকর্ড পুনরুদ্ধার করতে চান?`,
       onConfirm: async () => {
         setConfirmModal(prev => ({ ...prev, isOpen: false }));
         try {
@@ -171,7 +173,7 @@ export default function TrashPage() {
     { id: 'DUTY', label: (isEn ? 'Duty Roster' : 'ডিউটি রোস্টার'), icon: CalendarDays },
     { id: 'EXECUTIVE', label: (isEn ? 'Executive Panel' : 'নির্বাহী প্যানেল'), icon: UserCheck },
     { id: 'DOCUMENT', label: (isEn ? 'PDF Archive' : 'পিডিএফ আর্কাইভ'), icon: FileText },
-    { id: 'MANUAL_DOCUMENT', label: 'ম্যানুয়াল ডকুমেন্ট', icon: FileText }
+    { id: 'MANUAL_DOCUMENT', label: isEn ? 'Manual Docs' : 'ম্যানুয়াল ডকুমেন্ট', icon: FileText }
   ];
 
   const filteredItems = trashItems.filter(item => {
@@ -196,13 +198,13 @@ export default function TrashPage() {
 
   const getCategoryName = (type: string) => {
     switch (type) {
-      case 'EMPLOYEE': return 'কর্মকর্তা';
-      case 'CELL': return 'সেল';
-      case 'DUTY': return 'ডিউটি';
-      case 'EXECUTIVE': return 'নির্বাহী';
-      case 'DOCUMENT': return 'ডকুমেন্ট';
-      case 'MANUAL_DOCUMENT': return 'ম্যানুয়াল ডকুমেন্ট';
-      case 'OFFICE_ORDER': return 'অফিস আদেশ/বিল';
+      case 'EMPLOYEE': return isEn ? 'Officer' : 'কর্মকর্তা';
+      case 'CELL': return isEn ? 'Cell' : 'সেল';
+      case 'DUTY': return isEn ? 'Duty' : 'ডিউটি';
+      case 'EXECUTIVE': return isEn ? 'Executive' : 'নির্বাহী';
+      case 'DOCUMENT': return isEn ? 'Document' : 'ডকুমেন্ট';
+      case 'MANUAL_DOCUMENT': return isEn ? 'Manual Document' : 'ম্যানুয়াল ডকুমেন্ট';
+      case 'OFFICE_ORDER': return isEn ? 'Office Order / Bill' : 'অফিস আদেশ/বিল';
       default: return type;
     }
   };
@@ -214,17 +216,17 @@ export default function TrashPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Recycle Bin' : 'রিসাইকেল বিন'}</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">মুছে ফেলা সমস্ত রেকর্ড এখানে ৩০ দিনের জন্য জমা থাকবে। এর পর স্থায়ীভাবে স্বয়ংক্রিয়ভাবে মুছে যাবে।</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{isEn ? 'Deleted records are retained here for 30 days before permanent automatic removal.' : 'মুছে ফেলা সমস্ত রেকর্ড এখানে ৩০ দিনের জন্য জমা থাকবে। এর পর স্থায়ীভাবে স্বয়ংক্রিয়ভাবে মুছে যাবে।'}</p>
           </div>
           
           <button
             onClick={fetchTrash}
             disabled={loading}
-            aria-label="রিলোড করুন"
+            aria-label={isEn ? 'Reload' : 'রিলোড করুন'}
             className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm font-semibold transition-all shadow-sm cursor-pointer"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            রিলোড করুন
+            {isEn ? 'Reload' : 'রিলোড করুন'}
           </button>
         </div>
 
@@ -264,8 +266,8 @@ export default function TrashPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="রেকর্ড খুঁজুন..."
-                aria-label="মুছে ফেলা রেকর্ড খুঁজুন"
+                placeholder={isEn ? 'Search records...' : 'রেকর্ড খুঁজুন...'}
+                aria-label={isEn ? 'Search deleted records' : 'মুছে ফেলা রেকর্ড খুঁজুন'}
                 className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 font-sans"
               />
             </div>
@@ -275,7 +277,9 @@ export default function TrashPage() {
           <div className="p-3.5 bg-amber-50/50 dark:bg-amber-950/10 border border-amber-100/50 dark:border-amber-900/20 rounded-xl flex items-start gap-2.5">
             <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={16} />
             <div className="text-xs text-amber-700 dark:text-amber-400 font-semibold leading-relaxed">
-              সতর্কতা: রিসাইকেল বিনের ফাইলগুলো ৩০ দিন অতিবাহিত হলে স্থায়ীভাবে স্বয়ংক্রিয়ভাবে মুছে যাবে। আপনি যদি কোনো অফিসারকে পুনরুদ্ধার করতে চান, তবে তার পূর্বে নিশ্চিত করুন কর্মকর্তাটির সংশ্লিষ্ট সেলটি ইতিমধ্যে ডাটাবেজে উপস্থিত রয়েছে।
+              {isEn
+                ? 'Warning: Items in the Recycle Bin are permanently removed after 30 days. Before restoring an officer, ensure their assigned cell exists in the database.'
+                : 'সতর্কতা: রিসাইকেল বিনের ফাইলগুলো ৩০ দিন অতিবাহিত হলে স্থায়ীভাবে স্বয়ংক্রিয়ভাবে মুছে যাবে। আপনি যদি কোনো অফিসারকে পুনরুদ্ধার করতে চান, তবে তার পূর্বে নিশ্চিত করুন কর্মকর্তাটির সংশ্লিষ্ট সেলটি ইতিমধ্যে ডাটাবেজে উপস্থিত রয়েছে।'}
             </div>
           </div>
 
@@ -285,7 +289,7 @@ export default function TrashPage() {
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  {toBanglaDigits(selectedIds.length)}টি রেকর্ড নির্বাচিত করা হয়েছে
+                  {isEn ? `${formatNumber(selectedIds.length)} records selected` : `${toBanglaDigits(selectedIds.length)}টি রেকর্ড নির্বাচিত করা হয়েছে`}
                 </span>
               </div>
               
@@ -293,11 +297,11 @@ export default function TrashPage() {
                 <button
                   onClick={handleBulkRestore}
                   disabled={actionLoading !== null}
-                  aria-label="সব নির্বাচিত রেকর্ড রিস্টোর করুন"
+                  aria-label={isEn ? 'Restore all selected records' : 'সব নির্বাচিত রেকর্ড রিস্টোর করুন'}
                   className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw size={12} />
-                  সব রিস্টোর করুন
+                  {isEn ? 'Restore All' : 'সব রিস্টোর করুন'}
                 </button>
               </div>
             </div>
@@ -308,8 +312,8 @@ export default function TrashPage() {
             <TableSkeleton rows={5} columns={6} />
           ) : filteredItems.length === 0 ? (
             <EmptyState
-              title="এই বিভাগে কোনো মুছে ফেলা রেকর্ড নেই"
-              description="রিসাইকেল বিনে বর্তমানে কোনো রেকর্ড জমা নেই।"
+              title={isEn ? 'No Deleted Records in This Category' : 'এই বিভাগে কোনো মুছে ফেলা রেকর্ড নেই'}
+              description={isEn ? 'There are currently no records in the Recycle Bin.' : 'রিসাইকেল বিনে বর্তমানে কোনো রেকর্ড জমা নেই।'}
               icon={Trash2}
             />
           ) : (
@@ -320,28 +324,28 @@ export default function TrashPage() {
                     <th className="px-5 py-3.5 w-12 text-center">
                       <input 
                         type="checkbox" 
-                        aria-label="সব রেকর্ড নির্বাচন করুন"
+                        aria-label={isEn ? 'Select all records' : 'সব রেকর্ড নির্বাচন করুন'}
                         checked={filteredItems.length > 0 && selectedIds.length === filteredItems.length}
                         onChange={toggleSelectAll}
                         className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4"
                       />
                     </th>
-                    <th className="px-5 py-3.5">রেকর্ডের নাম ও বিবরণ</th>
-                    <th className="px-5 py-3.5 w-32">ধরণ</th>
-                    <th className="px-5 py-3.5 w-44">মুছে ফেলার তারিখ</th>
-                    <th className="px-5 py-3.5 w-44">বাকি সময়</th>
-                    <th className="px-5 py-3.5 w-56 text-right">পদক্ষেপ</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Record Name & Details' : 'রেকর্ডের নাম ও বিবরণ'}</th>
+                    <th className="px-5 py-3.5 w-32">{isEn ? 'Type' : 'ধরণ'}</th>
+                    <th className="px-5 py-3.5 w-44">{isEn ? 'Deleted Date' : 'মুছে ফেলার তারিখ'}</th>
+                    <th className="px-5 py-3.5 w-44">{isEn ? 'Time Left' : 'বাকি সময়'}</th>
+                    <th className="px-5 py-3.5 w-56 text-right">{isEn ? 'Action' : 'পদক্ষেপ'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {filteredItems.map((item) => {
                     const remainingDays = getRemainingDays(item.deletedAt);
-                    const delDate = new Date(item.deletedAt).toLocaleDateString('bn-BD', {
+                    const delDate = new Date(item.deletedAt).toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
                       day: '2-digit',
                       month: 'long',
                       year: 'numeric'
                     });
-                    const delTime = new Date(item.deletedAt).toLocaleTimeString('bn-BD', {
+                    const delTime = new Date(item.deletedAt).toLocaleTimeString(isEn ? 'en-US' : 'bn-BD', {
                       hour: '2-digit',
                       minute: '2-digit',
                       hour12: true
@@ -355,7 +359,7 @@ export default function TrashPage() {
                         <td className="px-5 py-4 w-12 text-center">
                           <input 
                             type="checkbox" 
-                            aria-label={`নির্বাচন করুন ${item.name}`}
+                            aria-label={isEn ? `Select ${item.name}` : `নির্বাচন করুন ${item.name}`}
                             checked={isSelected}
                             onChange={() => toggleSelect(item.id)}
                             className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4"
@@ -391,15 +395,15 @@ export default function TrashPage() {
                               type="button"
                               onClick={() => handleRestore(item)}
                               disabled={isBtnLoading}
-                              aria-label={`রিস্টোর করুন ${item.name}`}
+                              aria-label={isEn ? `Restore ${item.name}` : `রিস্টোর করুন ${item.name}`}
                               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border border-emerald-200 hover:bg-emerald-50 text-emerald-600 dark:border-emerald-950 dark:hover:bg-emerald-950/30 dark:text-emerald-400 rounded-xl transition-all shadow-sm disabled:opacity-50 cursor-pointer"
                             >
                               <RotateCcw size={12} />
-                              রিস্টোর
+                              {isEn ? 'Restore' : 'রিস্টোর'}
                             </button>
                             
                             <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
-                              স্থায়ী সংরক্ষণ
+                              {isEn ? 'Retained' : 'স্থায়ী সংরক্ষণ'}
                             </span>
                           </div>
                         </td>
@@ -417,8 +421,8 @@ export default function TrashPage() {
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}
         description={confirmModal.description}
-        confirmText="হ্যাঁ, পুনরুদ্ধার করুন"
-        cancelText="বাতিল"
+        confirmText={isEn ? 'Yes, Restore' : 'হ্যাঁ, পুনরুদ্ধার করুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="primary"
         isLoading={actionLoading !== null}
         onConfirm={confirmModal.onConfirm}

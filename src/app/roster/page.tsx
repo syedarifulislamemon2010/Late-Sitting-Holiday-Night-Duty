@@ -6,6 +6,7 @@ import { useLayout, LayoutPriority } from '@/context/LayoutContext';
 import { TableSkeleton } from '@/components/ui/Skeleton';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useLanguage } from '@/context/LanguageContext';
 import { AlertCircle, X, CheckCircle, ChevronRight } from 'lucide-react';
 
 import { useRosterData } from './hooks/useRosterData';
@@ -20,6 +21,8 @@ import OfficeOrderPrintPreview from './components/OfficeOrderPrintPreview';
 import RosterConflictModal from './components/RosterConflictModal';
 
 export default function RosterPage() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const { currentUser } = useProfile();
   const { activeLayout, setLayoutPriority } = useLayout();
   const isAssignmentPrimary = activeLayout === LayoutPriority.ASSIGNMENT;
@@ -305,7 +308,7 @@ export default function RosterPage() {
           <div className="flex items-start gap-3">
             <CheckCircle className="text-emerald-500 shrink-0 mt-0.5" size={20} />
             <div className="text-sm font-semibold text-emerald-900 dark:text-emerald-100 leading-relaxed">
-              ✅ অফিস আদেশ সফলভাবে তৈরি হয়েছে। 💰 এখন বিল মেমো তৈরি করতে চান?
+              {isEn ? '✅ Office order generated successfully. 💰 Want to prepare the Bill Memo now?' : '✅ অফিস আদেশ সফলভাবে তৈরি হয়েছে। 💰 এখন বিল মেমো তৈরি করতে চান?'}
             </div>
             <button onClick={() => setBillSuggestion(null)} className="text-slate-400 hover:text-slate-600 ml-auto p-1 rounded-lg shrink-0 cursor-pointer -mt-1 -mr-1">
               <X size={16} />
@@ -316,7 +319,7 @@ export default function RosterPage() {
               href={`/billing?orderRef=${encodeURIComponent(billSuggestion.ref)}&category=${encodeURIComponent(billSuggestion.category)}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
             >
-              বিলিং পেজে যান <ChevronRight size={14} />
+              {isEn ? 'Go to Billing' : 'বিলিং পেজে যান'} <ChevronRight size={14} />
             </a>
           </div>
         </div>
@@ -332,7 +335,7 @@ export default function RosterPage() {
              }}>
           <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={18} />
           <div>
-            <div className="font-bold text-red-800">ডিউটি সংঘর্ষ বা ছুটির ওভারল্যাপ</div>
+            <div className="font-bold text-red-800">{isEn ? 'Duty Conflict or Leave Overlap' : 'ডিউটি সংঘর্ষ বা ছুটির ওভারল্যাপ'}</div>
             <div className="mt-1 text-xs text-red-700">{toast.message}</div>
           </div>
           <button onClick={() => setToast(null)} className="text-red-400 hover:text-red-650 ml-auto p-0.5 rounded-lg shrink-0 cursor-pointer">
@@ -344,10 +347,12 @@ export default function RosterPage() {
       {/* Bulk Delete Confirm Dialog */}
       <ConfirmDialog
         isOpen={dutyAssignment.isBulkDeleteConfirmOpen}
-        title="ডিউটি রোস্টার মুছে ফেলা"
-        description={`আপনি কি নিশ্চিত যে নির্বাচিত ${toBanglaDigits(dutyAssignment.selectedDutyIds.length)} টি ডিউটি মুছে ফেলতে চান?`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Delete Duty Roster' : 'ডিউটি রোস্টার মুছে ফেলা'}
+        description={isEn
+          ? `Are you sure you want to delete the ${formatNumber(dutyAssignment.selectedDutyIds.length)} selected duty records?`
+          : `আপনি কি নিশ্চিত যে নির্বাচিত ${toBanglaDigits(dutyAssignment.selectedDutyIds.length)} টি ডিউটি মুছে ফেলতে চান?`}
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         isLoading={dutyAssignment.submitting}
         onConfirm={dutyAssignment.executeBulkDeleteDuties}
@@ -357,10 +362,12 @@ export default function RosterPage() {
       {/* Delete Grouped Duties Confirm Dialog */}
       <ConfirmDialog
         isOpen={!!dutyAssignment.groupDutiesToDelete}
-        title="ডিউটি রেকর্ডসমূহ মুছে ফেলা"
-        description={`আপনি কি নিশ্চিতভাবে এই কর্মকর্তার ${toBanglaDigits(dutyAssignment.groupDutiesToDelete?.length || 0)} টি ডিউটি রেকর্ড মুছে ফেলতে চান?`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Delete Duty Records' : 'ডিউটি রেকর্ডসমূহ মুছে ফেলা'}
+        description={isEn
+          ? `Are you sure you want to delete ${formatNumber(dutyAssignment.groupDutiesToDelete?.length || 0)} duty records for this officer?`
+          : `আপনি কি নিশ্চিতভাবে এই কর্মকর্তার ${toBanglaDigits(dutyAssignment.groupDutiesToDelete?.length || 0)} টি ডিউটি রেকর্ড মুছে ফেলতে চান?`}
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         isLoading={dutyAssignment.submitting}
         onConfirm={dutyAssignment.confirmDeleteGroupedDuties}
@@ -370,10 +377,12 @@ export default function RosterPage() {
       {/* Delete Office Order Confirm Dialog */}
       <ConfirmDialog
         isOpen={!!orderGen.orderToDelete}
-        title="অফিস আদেশ মুছে ফেলার নিশ্চিতকরণ"
-        description={`আপনি কি নিশ্চিত যে স্মারক নং: ${orderGen.orderToDelete?.refNo} এর অফিস আদেশটি মুছে ফেলতে চান? এটি মুছে ফেললে এর সাথে সম্পর্কিত ডিউটিগুলো আবার অপেক্ষমাণ তালিকায় ফিরে যাবে।`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Confirm Office Order Deletion' : 'অফিস আদেশ মুছে ফেলার নিশ্চিতকরণ'}
+        description={isEn
+          ? `Are you sure you want to delete Office Order Ref: ${orderGen.orderToDelete?.refNo}? Linked duties will return to the pending list.`
+          : `আপনি কি নিশ্চিত যে স্মারক নং: ${orderGen.orderToDelete?.refNo} এর অফিস আদেশটি মুছে ফেলতে চান? এটি মুছে ফেললে এর সাথে সম্পর্কিত ডিউটিগুলো আবার অপেক্ষমাণ তালিকায় ফিরে যাবে।`}
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={orderGen.confirmDeleteOfficeOrder}
         onCancel={() => orderGen.setOrderToDelete(null)}

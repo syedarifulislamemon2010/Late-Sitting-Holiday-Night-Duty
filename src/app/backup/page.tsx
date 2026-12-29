@@ -226,7 +226,7 @@ export default function BackupPage() {
             <button
               onClick={handleBackup}
               disabled={loading}
-              aria-label="সম্পূর্ণ ব্যাকআপ ডাউনলোড করুন"
+              aria-label={isEn ? 'Download Full Backup' : 'সম্পূর্ণ ব্যাকআপ ডাউনলোড করুন'}
               className="mt-auto flex items-center justify-center gap-2 w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold transition-all shadow-md shadow-indigo-500/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
@@ -289,7 +289,7 @@ export default function BackupPage() {
               <button
                 onClick={() => setIsRestoreModalOpen(true)}
                 disabled={loading || !file}
-                aria-label="ডাটাবেস পুনরুদ্ধার করুন"
+                aria-label={isEn ? 'Restore Database' : 'ডাটাবেস পুনরুদ্ধার করুন'}
                 className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-semibold transition-all shadow-md shadow-amber-500/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
@@ -321,7 +321,7 @@ export default function BackupPage() {
             </div>
             <button 
               onClick={copyCronCommand}
-              aria-label="কমান্ড কপি করুন"
+              aria-label={isEn ? 'Copy command' : 'কমান্ড কপি করুন'}
               className="absolute top-3 right-3 p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-md transition-colors cursor-pointer"
               title="Copy command"
             >

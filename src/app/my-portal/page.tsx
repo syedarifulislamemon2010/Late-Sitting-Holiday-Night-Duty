@@ -383,7 +383,7 @@ export default function MyPortalPage() {
           }`}
         >
           <Receipt size={16} />
-          বিলিং খতিয়ান
+          {isEn ? 'Billing Ledger' : 'বিলিং খতিয়ান'}
         </button>
       </div>
 
@@ -404,20 +404,20 @@ export default function MyPortalPage() {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                        <th className="p-4 pl-6">ক্রমিক</th>
-                        <th className="p-4">তারিখ</th>
-                        <th className="p-4">ডিউটির প্রকার</th>
-                        <th className="p-4">বিবরণ</th>
-                        <th className="p-4">আপ্যায়ন ভাতা</th>
-                        <th className="p-4">যাতায়াত ভাতা</th>
-                        <th className="p-4 text-right pr-6">সর্বমোট</th>
+                        <th className="p-4 pl-6">{isEn ? 'SL' : 'ক্রমিক'}</th>
+                        <th className="p-4">{isEn ? 'Date' : 'তারিখ'}</th>
+                        <th className="p-4">{isEn ? 'Duty Type' : 'ডিউটির প্রকার'}</th>
+                        <th className="p-4">{isEn ? 'Details' : 'বিবরণ'}</th>
+                        <th className="p-4">{isEn ? 'Entertainment' : 'আপ্যায়ন ভাতা'}</th>
+                        <th className="p-4">{isEn ? 'Transport' : 'যাতায়াত ভাতা'}</th>
+                        <th className="p-4 text-right pr-6">{isEn ? 'Total' : 'সর্বমোট'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-sm">
                       {dutiesList.map((duty, idx) => (
                         <tr key={duty.id} className="hover:bg-slate-50/50 transition-colors">
-                          <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{toBanglaDigits(idx + 1)}</td>
-                          <td className="p-4 font-bold text-slate-700">{formatDateBn(duty.date)}</td>
+                          <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{formatNumber(idx + 1)}</td>
+                          <td className="p-4 font-bold text-slate-700">{isEn ? duty.date : formatDateBn(duty.date)}</td>
                           <td className="p-4">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${getDutyTypeBadgeColor(duty.type)}`}>
                               {getDutyTypeLabel(duty.type)}
@@ -426,9 +426,9 @@ export default function MyPortalPage() {
                           <td className="p-4 text-slate-500 font-medium text-xs max-w-xs truncate" title={duty.description || ''}>
                             {duty.description || '—'}
                           </td>
-                          <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(duty.allowance1)}</td>
-                          <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(duty.allowance2)}</td>
-                          <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{toBanglaDigits(duty.totalBill)}</td>
+                          <td className="p-4 font-sans text-slate-600 font-semibold">৳{formatNumber(duty.allowance1)}</td>
+                          <td className="p-4 font-sans text-slate-600 font-semibold">৳{formatNumber(duty.allowance2)}</td>
+                          <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{formatNumber(duty.totalBill)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -453,7 +453,7 @@ export default function MyPortalPage() {
                   <div>
                     <p className="text-xs text-slate-400 font-bold">{isEn ? 'Total Casual Quota' : 'মোট নৈমিত্তিক বরাদ্দ'}</p>
                     <p className="text-sm font-black text-slate-800 font-sans mt-0.5">
-                      {toBanglaDigits(leaveBalance?.total || 20)} দিন
+                      {formatNumber(leaveBalance?.total || 20)} {isEn ? 'days' : 'দিন'}
                     </p>
                   </div>
                 </div>
@@ -465,7 +465,7 @@ export default function MyPortalPage() {
                   <div>
                     <p className="text-xs text-slate-400 font-bold">{isEn ? 'Days Used' : 'ভোগকৃত দিন'}</p>
                     <p className="text-sm font-black text-amber-600 font-sans mt-0.5">
-                      {toBanglaDigits(leaveBalance?.used || 0)} দিন
+                      {formatNumber(leaveBalance?.used || 0)} {isEn ? 'days' : 'দিন'}
                     </p>
                   </div>
                 </div>
@@ -477,7 +477,7 @@ export default function MyPortalPage() {
                   <div>
                     <p className="text-xs text-slate-400 font-bold">{isEn ? 'Remaining Leave' : 'অবশিষ্ট ছুটি'}</p>
                     <p className="text-sm font-black text-emerald-600 font-sans mt-0.5">
-                      {toBanglaDigits(leaveBalance?.remaining || 0)} দিন
+                      {formatNumber(leaveBalance?.remaining || 0)} {isEn ? 'days' : 'দিন'}
                     </p>
                   </div>
                 </div>
@@ -488,7 +488,7 @@ export default function MyPortalPage() {
                 className="px-5 py-2.5 bg-gradient-to-r from-primary-600 to-primary-800 hover:from-primary-700 hover:to-primary-900 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Plus size={16} />
-                নতুন ছুটির আবেদন
+                {isEn ? 'New Leave Application' : 'নতুন ছুটির আবেদন'}
               </button>
             </div>
 
@@ -507,27 +507,27 @@ export default function MyPortalPage() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                          <th className="p-4 pl-6">ক্রমিক</th>
-                          <th className="p-4">আবেদনের তারিখ</th>
-                          <th className="p-4">ছুটির প্রকার</th>
-                          <th className="p-4">শুরুর তারিখ</th>
-                          <th className="p-4">শেষের তারিখ</th>
-                          <th className="p-4">ছুটিকালীন ঠিকানা</th>
-                          <th className="p-4 pr-6">মোবাইল</th>
+                          <th className="p-4 pl-6">{isEn ? 'SL' : 'ক্রমিক'}</th>
+                          <th className="p-4">{isEn ? 'Applied Date' : 'আবেদনের তারিখ'}</th>
+                          <th className="p-4">{isEn ? 'Leave Type' : 'ছুটির প্রকার'}</th>
+                          <th className="p-4">{isEn ? 'Start Date' : 'শুরুর তারিখ'}</th>
+                          <th className="p-4">{isEn ? 'End Date' : 'শেষের তারিখ'}</th>
+                          <th className="p-4">{isEn ? 'Leave Location' : 'ছুটিকালীন ঠিকানা'}</th>
+                          <th className="p-4 pr-6">{isEn ? 'Mobile' : 'মোবাইল'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-sm">
                         {leavesList.map((leave, idx) => (
                           <tr key={leave.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{toBanglaDigits(idx + 1)}</td>
-                            <td className="p-4 text-slate-500 font-medium">{formatDateBn(leave.applicationDate)}</td>
+                            <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{formatNumber(idx + 1)}</td>
+                            <td className="p-4 text-slate-500 font-medium">{isEn ? leave.applicationDate : formatDateBn(leave.applicationDate)}</td>
                             <td className="p-4 font-bold text-slate-700">{getLeaveTypeLabel(leave.leaveType)}</td>
-                            <td className="p-4 font-semibold text-slate-700">{formatDateBn(leave.startDate)}</td>
-                            <td className="p-4 font-semibold text-slate-700">{formatDateBn(leave.endDate)}</td>
+                            <td className="p-4 font-semibold text-slate-700">{isEn ? leave.startDate : formatDateBn(leave.startDate)}</td>
+                            <td className="p-4 font-semibold text-slate-700">{isEn ? leave.endDate : formatDateBn(leave.endDate)}</td>
                             <td className="p-4 text-slate-500 font-medium text-xs max-w-xs truncate" title={leave.leaveLocation}>
                               {leave.leaveLocation}
                             </td>
-                            <td className="p-4 pr-6 font-sans text-slate-500 font-semibold">{toBanglaDigits(leave.mobileNo)}</td>
+                            <td className="p-4 pr-6 font-sans text-slate-500 font-semibold">{formatNumber(leave.mobileNo)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -574,7 +574,7 @@ export default function MyPortalPage() {
                     
                     {/* Leave Category & Subtype */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">ছুটির ধরণ</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'Leave Category' : 'ছুটির ধরণ'}</label>
                       <select
                         value={leaveCategory}
                         onChange={(e) => {
@@ -592,15 +592,15 @@ export default function MyPortalPage() {
                         className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                         required
                       >
-                        <option value="CL">নৈমিত্তিক ছুটি (C/L)</option>
-                        <option value="OL">সাধারণ ছুটি (O/L)</option>
+                        <option value="CL">{isEn ? 'Casual Leave (C/L)' : 'নৈমিত্তিক ছুটি (C/L)'}</option>
+                        <option value="OL">{isEn ? 'Ordinary Leave (O/L)' : 'সাধারণ ছুটি (O/L)'}</option>
                       </select>
                     </div>
 
                     {leaveCategory && (
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                          {leaveCategory === 'CL' ? 'নৈমিত্তিক ছুটির ধরণ' : 'সাধারণ ছুটির ধরণ'}
+                          {leaveCategory === 'CL' ? (isEn ? 'Casual Leave Subtype' : 'নৈমিত্তিক ছুটির ধরণ') : (isEn ? 'Ordinary Leave Subtype' : 'সাধারণ ছুটির ধরণ')}
                         </label>
                         <select
                           value={leaveType}
@@ -609,7 +609,7 @@ export default function MyPortalPage() {
                           required
                         >
                           {(leaveCategory === 'CL' ? CASUAL_LEAVE_SUBTYPES : ORDINARY_LEAVE_SUBTYPES).map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            <option key={opt.value} value={opt.value}>{isEn ? getLeaveTypeShortLabel(opt.value, 'en') : opt.label}</option>
                           ))}
                         </select>
                       </div>
@@ -618,7 +618,7 @@ export default function MyPortalPage() {
                     {/* Dates Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">শুরুর তারিখ</label>
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'Start Date' : 'শুরুর তারিখ'}</label>
                         <input
                           type="date"
                           value={startDate}
@@ -628,7 +628,7 @@ export default function MyPortalPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">শেষের তারিখ</label>
+                        <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'End Date' : 'শেষের তারিখ'}</label>
                         <input
                           type="date"
                           value={endDate}
@@ -641,25 +641,25 @@ export default function MyPortalPage() {
 
                     {/* District (Optional) */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">ছুটিকালীন জেলা (যদি প্রযোজ্য হয়)</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'District During Leave (If applicable)' : 'ছুটিকালীন জেলা (যদি প্রযোজ্য হয়)'}</label>
                       <input
                         type="text"
                         value={selectedDistrict}
                         onChange={(e) => setSelectedDistrict(e.target.value)}
-                        placeholder="যেমন: কুমিল্লা"
+                        placeholder={isEn ? 'e.g. Cumilla' : 'যেমন: কুমিল্লা'}
                         className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                       />
                     </div>
 
                     {/* Covering Officer (DelegateId) */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">দায়িত্ব পালনকারী কর্মকর্তা (Covering Officer)</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'Covering Officer' : 'দায়িত্ব পালনকারী কর্মকর্তা (Covering Officer)'}</label>
                       <select
                         value={delegateId}
                         onChange={(e) => setDelegateId(e.target.value)}
                         className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all"
                       >
-                        <option value="">কর্মকর্তা নির্বাচন করুন (ঐচ্ছিক)</option>
+                        <option value="">{isEn ? 'Select Officer (Optional)' : 'কর্মকর্তা নির্বাচন করুন (ঐচ্ছিক)'}</option>
                         {coveringOfficers.map(officer => (
                           <option key={officer.id} value={officer.id}>
                             {officer.name} ({officer.designation})
@@ -670,18 +670,18 @@ export default function MyPortalPage() {
 
                     {/* Location & Mobile */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">ছুটিকালীন ঠিকানা / যোগাযোগস্থল</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'Address / Location During Leave' : 'ছুটিকালীন ঠিকানা / যোগাযোগস্থল'}</label>
                       <textarea
                         value={leaveLocation}
                         onChange={(e) => setLeaveLocation(e.target.value)}
-                        placeholder="যেমন: গ্রাম- বানিয়াচং, ডাকঘর- বানিয়াচং, জেলা- হবিগঞ্জ।"
+                        placeholder={isEn ? 'Enter contact address during leave...' : 'যেমন: গ্রাম- বানিয়াচং, ডাকঘর- বানিয়াচং, জেলা- হবিগঞ্জ।'}
                         className="w-full px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-primary transition-all min-h-[60px]"
                         required
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">জরুরি যোগাযোগ নম্বর</label>
+                      <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{isEn ? 'Emergency Mobile No.' : 'জরুরি যোগাযোগ নম্বর'}</label>
                       <input
                         type="text"
                         value={mobileNo}
@@ -700,7 +700,7 @@ export default function MyPortalPage() {
                       {formSubmitLoading ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
-                        'ছুটির আবেদন সাবমিট করুন'
+                        (isEn ? 'Submit Leave Application' : 'ছুটির আবেদন সাবমিট করুন')
                       )}
                     </button>
 
@@ -717,7 +717,7 @@ export default function MyPortalPage() {
             {monthlyLedger.length === 0 ? (
               <div className="p-12 text-center bg-white rounded-2xl border border-slate-100 text-slate-400">
                 <Receipt size={48} className="mx-auto mb-2 opacity-50" />
-                <p className="text-sm font-semibold">আপনার কোনো ভাতার ডাটা পাওয়া যায়নি।</p>
+                <p className="text-sm font-semibold">{isEn ? 'No allowance data found.' : 'আপনার কোনো ভাতার ডাটা পাওয়া যায়নি।'}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -726,9 +726,9 @@ export default function MyPortalPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <p className="text-xs text-slate-400 font-bold">মোট আপ্যায়ন ভাতা</p>
+                      <p className="text-xs text-slate-400 font-bold">{isEn ? 'Total Entertainment Allowance' : 'মোট আপ্যায়ন ভাতা'}</p>
                       <p className="text-lg font-black text-slate-800 font-sans">
-                        ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.allowance1, 0).toLocaleString())}
+                        ৳{formatNumber(monthlyLedger.reduce((acc, row) => acc + row.allowance1, 0))}
                       </p>
                     </div>
                     <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -738,9 +738,9 @@ export default function MyPortalPage() {
 
                   <div className="p-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <p className="text-xs text-slate-400 font-bold">মোট যাতায়াত ভাতা</p>
+                      <p className="text-xs text-slate-400 font-bold">{isEn ? 'Total Transport Allowance' : 'মোট যাতায়াত ভাতা'}</p>
                       <p className="text-lg font-black text-slate-800 font-sans">
-                        ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.allowance2, 0).toLocaleString())}
+                        ৳{formatNumber(monthlyLedger.reduce((acc, row) => acc + row.allowance2, 0))}
                       </p>
                     </div>
                     <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
@@ -750,9 +750,9 @@ export default function MyPortalPage() {
 
                   <div className="p-4 bg-primary-700 text-white rounded-2xl shadow-sm flex items-center justify-between border border-primary-800">
                     <div className="space-y-0.5">
-                      <p className="text-xs text-blue-200 font-bold">সর্বমোট উপার্জিত ভাতা</p>
+                      <p className="text-xs text-blue-200 font-bold">{isEn ? 'Total Earned Allowance' : 'সর্বমোট উপার্জিত ভাতা'}</p>
                       <p className="text-lg font-black font-sans">
-                        ৳{toBanglaDigits(monthlyLedger.reduce((acc, row) => acc + row.totalBill, 0).toLocaleString())}
+                        ৳{formatNumber(monthlyLedger.reduce((acc, row) => acc + row.totalBill, 0))}
                       </p>
                     </div>
                     <div className="w-10 h-10 rounded-2xl bg-white/10 text-white flex items-center justify-center">
@@ -767,21 +767,21 @@ export default function MyPortalPage() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
-                          <th className="p-4 pl-6">ক্রমিক</th>
-                          <th className="p-4">মাস</th>
-                          <th className="p-4">আপ্যায়ন ভাতা খরচ</th>
-                          <th className="p-4">যাতায়াত ভাতা খরচ</th>
-                          <th className="p-4 text-right pr-6">মোট বিল</th>
+                          <th className="p-4 pl-6">{isEn ? 'SL' : 'ক্রমিক'}</th>
+                          <th className="p-4">{isEn ? 'Month' : 'মাস'}</th>
+                          <th className="p-4">{isEn ? 'Entertainment Allowance' : 'আপ্যায়ন ভাতা খরচ'}</th>
+                          <th className="p-4">{isEn ? 'Transport Allowance' : 'যাতায়াত ভাতা খরচ'}</th>
+                          <th className="p-4 text-right pr-6">{isEn ? 'Total Bill' : 'মোট বিল'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-sm">
                         {monthlyLedger.map((row, idx) => (
                           <tr key={row.month} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{toBanglaDigits(idx + 1)}</td>
-                            <td className="p-4 font-bold text-slate-700">{formatMonthBn(row.month)}</td>
-                            <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(row.allowance1.toLocaleString())}</td>
-                            <td className="p-4 font-sans text-slate-600 font-semibold">৳{toBanglaDigits(row.allowance2.toLocaleString())}</td>
-                            <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{toBanglaDigits(row.totalBill.toLocaleString())}</td>
+                            <td className="p-4 pl-6 font-sans text-slate-400 font-bold">{formatNumber(idx + 1)}</td>
+                            <td className="p-4 font-bold text-slate-700">{isEn ? row.month : formatMonthBn(row.month)}</td>
+                            <td className="p-4 font-sans text-slate-600 font-semibold">৳{formatNumber(row.allowance1)}</td>
+                            <td className="p-4 font-sans text-slate-600 font-semibold">৳{formatNumber(row.allowance2)}</td>
+                            <td className="p-4 text-right pr-6 font-sans font-bold text-primary">৳{formatNumber(row.totalBill)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -798,10 +798,12 @@ export default function MyPortalPage() {
 
       <ConfirmDialog
         isOpen={ordinaryWarningOpen}
-        title="সাধারণ ছুটি (O/L) সতর্কবার্তা"
-        description={`আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(leaveBalance?.total || 20)} টার মধ্যে ${toBanglaDigits(leaveBalance?.total || 20)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`}
-        confirmText="হ্যাঁ, কিছুই অবশিষ্ট নেই"
-        cancelText="না, অবশিষ্ট আছে"
+        title={isEn ? 'Ordinary Leave (O/L) Warning' : 'সাধারণ ছুটি (O/L) সতর্কবার্তা'}
+        description={isEn
+          ? `Have you exhausted all ${formatNumber(leaveBalance?.total || 20)} Casual Leave (C/L) days with 0 days remaining?`
+          : `আপনার কি নৈমিত্তিক ছুটি ${toBanglaDigits(leaveBalance?.total || 20)} টার মধ্যে ${toBanglaDigits(leaveBalance?.total || 20)} টাই ভোগ করা শেষ? কিছুই কি অবশিষ্ট নেই?`}
+        confirmText={isEn ? 'Yes, 0 days left' : 'হ্যাঁ, কিছুই অবশিষ্ট নেই'}
+        cancelText={isEn ? 'No, still remaining' : 'না, অবশিষ্ট আছে'}
         variant="warning"
         onConfirm={() => {
           setOrdinaryWarningOpen(false);

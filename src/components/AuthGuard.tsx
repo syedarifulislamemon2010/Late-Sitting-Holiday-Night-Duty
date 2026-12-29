@@ -154,7 +154,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     const { isBlocked, timeRemaining } = checkBlockStatus();
     if (isBlocked) {
       const minutes = Math.ceil(timeRemaining / 60000);
-      setError(`অতিরিক্ত ভুল প্রচেষ্টার কারণে আপনার লগইন সাময়িকভাবে ব্লক করা হয়েছে। অনুগ্রহ করে ${minutes} মিনিট পর পুনরায় চেষ্টা করুন।`);
+      setError(isEn ? `Too many failed attempts. Please try again after ${minutes} minute(s).` : `অতিরিক্ত ভুল প্রচেষ্টার কারণে আপনার লগইন সাময়িকভাবে ব্লক করা হয়েছে। অনুগ্রহ করে ${minutes} মিনিট পর পুনরায় চেষ্টা করুন।`);
       return;
     }
 
@@ -185,14 +185,14 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         window.location.href = '/';
       } else {
         if (res?.error === 'CredentialsSignin' || res?.error) {
-          setError('ভুল ব্যাংক আইডি বা পাসওয়ার্ড! অনুগ্রহ করে সঠিক তথ্য প্রদান করুন।');
+          setError(isEn ? 'Invalid Bank ID or password! Please provide valid credentials.' : 'ভুল ব্যাংক আইডি বা পাসওয়ার্ড! অনুগ্রহ করে সঠিক তথ্য প্রদান করুন।');
         } else {
-          setError('লগইন ব্যর্থ হয়েছে। অনুগ্রহ করে ব্যাংক আইডি ও পাসওয়ার্ড পরীক্ষা করুন।');
+          setError(isEn ? 'Login failed. Please check your Bank ID and password.' : 'লগইন ব্যর্থ হয়েছে। অনুগ্রহ করে ব্যাংক আইডি ও পাসওয়ার্ড পরীক্ষা করুন।');
         }
       }
     } catch (err) {
       logger.error('Login error:', err);
-      setError('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ইন্টারনেট বা সার্ভার কানেকশন চেক করুন।');
+      setError(isEn ? 'Failed to connect to the server. Please check your connection.' : 'সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ইন্টারনেট বা সার্ভার কানেকশন চেক করুন।');
     } finally {
       setLoading(false);
     }
@@ -285,7 +285,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 {idleTimeoutNotice && (
                   <div role="status" className="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 rounded-xl flex items-center gap-2 text-xs font-semibold animate-fade-in">
                     <Clock size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
-                    <span>দীর্ঘক্ষণ নিষ্ক্রিয় থাকার কারণে আপনার সেশনটি স্বয়ংক্রিয়ভাবে বন্ধ হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।</span>
+                    <span>{isEn ? 'Your session closed due to prolonged inactivity. Please sign in again.' : 'দীর্ঘক্ষণ নিষ্ক্রিয় থাকার কারণে আপনার সেশনটি স্বয়ংক্রিয়ভাবে বন্ধ হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।'}</span>
                   </div>
                 )}
                 {error && (
@@ -430,15 +430,15 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     setForceError('');
     const cleanPass = forceNewPassword.trim();
     if (!cleanPass || cleanPass.length < 6) {
-      setForceError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+      setForceError(isEn ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
       return;
     }
     if (cleanPass === '123456') {
-      setForceError('ডিফল্ট পাসওয়ার্ড (123456) ব্যবহার করা যাবে না। একটি নতুন শক্তিশালী পাসওয়ার্ড দিন।');
+      setForceError(isEn ? 'Default password (123456) cannot be used. Please choose a strong password.' : 'ডিফল্ট পাসওয়ার্ড (123456) ব্যবহার করা যাবে না। একটি নতুন শক্তিশালী পাসওয়ার্ড দিন।');
       return;
     }
     if (cleanPass !== forceConfirmPassword.trim()) {
-      setForceError('উভয় পাসওয়ার্ড হুবহু মিলছে না।');
+      setForceError(isEn ? 'Both passwords do not match.' : 'উভয় পাসওয়ার্ড হুবহু মিলছে না।');
       return;
     }
 
@@ -451,7 +451,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setForceError(data.error || 'পাসওয়ার্ড পরিবর্তন করতে ব্যর্থ হয়েছে।');
+        setForceError(data.error || (isEn ? 'Failed to update password.' : 'পাসওয়ার্ড পরিবর্তন করতে ব্যর্থ হয়েছে।'));
       } else {
         if (userProfile) {
           const updated = { ...userProfile, mustChangePassword: false };
@@ -461,7 +461,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         }
       }
     } catch {
-      setForceError('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে। নেটওয়ার্ক চেক করুন।');
+      setForceError(isEn ? 'Failed to reach server. Please check your network.' : 'সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে। নেটওয়ার্ক চেক করুন।');
     } finally {
       setForceLoading(false);
     }
@@ -483,10 +483,10 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
             <div className="space-y-1.5">
               <h3 id="force-password-title" className="text-lg font-black text-slate-900 dark:text-slate-100">
-                পাসওয়ার্ড পরিবর্তন আবশ্যক
+                {isEn ? 'Password Change Required' : 'পাসওয়ার্ড পরিবর্তন আবশ্যক'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                আপনার অ্যাকাউন্টে বর্তমানে সিস্টেমের প্রাথমিক ডিফল্ট পাসওয়ার্ড সংরক্ষিত রয়েছে। ব্যাংকিং নিরাপত্তা বজায় রাখতে পোর্টালে কাজের পূর্বে অবিলম্বে একটি নতুন পাসওয়ার্ড সেট করুন।
+                {isEn ? 'Your account currently uses the initial default password. For banking security, please set a new password before continuing.' : 'আপনার অ্যাকাউন্টে বর্তমানে সিস্টেমের প্রাথমিক ডিফল্ট পাসওয়ার্ড সংরক্ষিত রয়েছে। ব্যাংকিং নিরাপত্তা বজায় রাখতে পোর্টালে কাজের পূর্বে অবিলম্বে একটি নতুন পাসওয়ার্ড সেট করুন।'}
               </p>
             </div>
 
@@ -500,7 +500,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             <form onSubmit={handleForcePasswordChange} className="space-y-3 pt-1 text-left">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
-                  নতুন পাসওয়ার্ড
+                  {isEn ? 'New Password' : 'নতুন পাসওয়ার্ড'}
                 </label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 text-slate-400">
@@ -510,7 +510,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     type={forceShowPassword ? 'text' : 'password'}
                     value={forceNewPassword}
                     onChange={(e) => setForceNewPassword(e.target.value)}
-                    placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড"
+                    placeholder={isEn ? 'At least 6 characters' : 'কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড'}
                     className="w-full pl-10 pr-10 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl text-sm font-semibold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 font-mono"
                     required
                     autoFocus
@@ -527,7 +527,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider px-1">
-                  নতুন পাসওয়ার্ড নিশ্চিত করুন
+                  {isEn ? 'Confirm New Password' : 'নতুন পাসওয়ার্ড নিশ্চিত করুন'}
                 </label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 text-slate-400">
@@ -537,7 +537,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     type={forceShowPassword ? 'text' : 'password'}
                     value={forceConfirmPassword}
                     onChange={(e) => setForceConfirmPassword(e.target.value)}
-                    placeholder="পাসওয়ার্ডটি আবার লিখুন"
+                    placeholder={isEn ? 'Re-enter password' : 'পাসওয়ার্ডটি আবার লিখুন'}
                     className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-xl text-sm font-semibold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 font-mono"
                     required
                   />
@@ -554,7 +554,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 ) : (
                   <>
                     <ShieldCheck size={16} />
-                    <span>পাসওয়ার্ড সংরক্ষণ ও এগিয়ে যান</span>
+                    <span>{isEn ? 'Save Password & Continue' : 'পাসওয়ার্ড সংরক্ষণ ও এগিয়ে যান'}</span>
                   </>
                 )}
               </button>

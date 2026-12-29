@@ -212,7 +212,7 @@ export default function EmployeeControls({
                           type="button"
                           onClick={() => setIsMultiCellOpen(false)}
                           className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                          aria-label="বন্ধ করুন"
+                          aria-label={isEn ? 'Close' : 'বন্ধ করুন'}
                         >
                           <X size={14} />
                         </button>

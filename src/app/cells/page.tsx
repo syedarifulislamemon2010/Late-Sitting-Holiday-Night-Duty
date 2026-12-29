@@ -193,9 +193,9 @@ export default function CellsPage() {
           <EmptyState
             icon={Building2}
             title={isEn ? 'No Cells Found' : 'কোনো সেল পাওয়া যায়নি'}
-            description="বর্তমানে কোনো সেল ইউনিট তৈরি করা নেই। নতুন সেল তৈরি করতে উপরের বাটনে চাপুন।"
+            description={isEn ? 'No cell units have been created yet. Click the button above to add one.' : 'বর্তমানে কোনো সেল ইউনিট তৈরি করা নেই। নতুন সেল তৈরি করতে উপরের বাটনে চাপুন।'}
             action={{
-              label: 'নতুন সেল যুক্ত করুন',
+              label: isEn ? 'Add New Cell' : 'নতুন সেল যুক্ত করুন',
               onClick: handleOpenAddModal,
               icon: Plus
             }}
@@ -240,14 +240,14 @@ export default function CellsPage() {
                     <button
                       onClick={() => handleOpenEditModal(cell)}
                       className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-all cursor-pointer"
-                      title="সম্পাদনা করুন"
+                      title={isEn ? 'Edit' : 'সম্পাদনা করুন'}
                     >
                       <Edit3 size={15} />
                     </button>
                     <button
                       onClick={() => handleDelete(cell)}
                       className="p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 transition-all cursor-pointer"
-                      title="ডিলিট করুন"
+                      title={isEn ? 'Delete' : 'ডিলিট করুন'}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -285,7 +285,7 @@ export default function CellsPage() {
                     id="cell_name_input"
                     type="text"
                     required
-                    placeholder="যেমন: R9, R22, CBS Cell"
+                    placeholder={isEn ? 'e.g. R9, R22, CBS Cell' : 'যেমন: R9, R22, CBS Cell'}
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm font-bold focus:outline-none focus:border-indigo-500"
@@ -297,7 +297,7 @@ export default function CellsPage() {
                   <textarea
                     id="cell_desc_input"
                     rows={3}
-                    placeholder="সেলের কাজের ক্ষেত্র বা বিবরণ..."
+                    placeholder={isEn ? 'Cell responsibilities or description...' : 'সেলের কাজের ক্ষেত্র বা বিবরণ...'}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-xs font-medium focus:outline-none focus:border-indigo-500"
@@ -328,10 +328,12 @@ export default function CellsPage() {
         {/* Confirm Delete Cell Dialog */}
         <ConfirmDialog
           isOpen={!!cellToDelete}
-          title="সেল মুছে ফেলার নিশ্চিতকরণ"
-          description={`আপনি কি নিশ্চিতভাবে "${cellToDelete?.name}" সেলটি ডিলিট করতে চান? এটি ডিলিট করলে সেলটি মুছে যাবে।`}
-          confirmText="হ্যাঁ, মুছে ফেলুন"
-          cancelText="বাতিল"
+          title={isEn ? 'Confirm Cell Deletion' : 'সেল মুছে ফেলার নিশ্চিতকরণ'}
+          description={isEn
+            ? `Are you sure you want to delete "${cellToDelete?.name}"? This will remove the cell.`
+            : `আপনি কি নিশ্চিতভাবে "${cellToDelete?.name}" সেলটি ডিলিট করতে চান? এটি ডিলিট করলে সেলটি মুছে যাবে।`}
+          confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+          cancelText={isEn ? 'Cancel' : 'বাতিল'}
           variant="danger"
           onConfirm={confirmDeleteCell}
           onCancel={() => setCellToDelete(null)}

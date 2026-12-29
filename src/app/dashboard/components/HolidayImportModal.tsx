@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/context/ToastContext';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 import { Holiday } from '../types';
 
 interface HolidayDraftRow {
@@ -91,6 +92,8 @@ export function HolidayImportModal({
   existingHolidays,
   onSaved,
 }: HolidayImportModalProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -298,18 +301,18 @@ export function HolidayImportModal({
       title={
         <span className="flex items-center gap-2">
           <Calendar size={18} className="text-primary-600" />
-          ভবিষ্যৎ বছরের ছুটির তালিকা আপলোড ও ব্যবস্থাপনা (Admin)
+          {isEn ? 'Future Year Holiday Upload & Management (Admin)' : 'ভবিষ্যৎ বছরের ছুটির তালিকা আপলোড ও ব্যবস্থাপনা (Admin)'}
         </span>
       }
       footer={
         activeTab === 'UPLOAD' ? (
           <div className="flex items-center justify-between w-full gap-3">
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              বৈধ এন্ট্রি: <strong>{toBanglaDigits(validCount)}টি</strong>
+              {isEn ? 'Valid entries:' : 'বৈধ এন্ট্রি:'} <strong>{isEn ? formatNumber(validCount) : `${toBanglaDigits(validCount)}টি`}</strong>
             </span>
             <div className="flex items-center gap-2">
               <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-                বাতিল
+                {isEn ? 'Cancel' : 'বাতিল'}
               </Button>
               <Button
                 type="button"
@@ -318,13 +321,13 @@ export function HolidayImportModal({
                 onClick={handleSave}
                 disabled={saving || validCount === 0}
               >
-                {saving ? 'সংরক্ষণ হচ্ছে...' : 'ডাটাবেসে সংরক্ষণ করুন'}
+                {saving ? (isEn ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (isEn ? 'Save to Database' : 'ডাটাবেসে সংরক্ষণ করুন')}
               </Button>
             </div>
           </div>
         ) : (
           <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-            বন্ধ করুন
+            {isEn ? 'Close' : 'বন্ধ করুন'}
           </Button>
         )
       }
@@ -341,7 +344,7 @@ export function HolidayImportModal({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            নতুন আপলোড / এন্ট্রি
+            {isEn ? 'New Upload / Entry' : 'নতুন আপলোড / এন্ট্রি'}
           </button>
           <button
             type="button"
@@ -352,7 +355,7 @@ export function HolidayImportModal({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            ডাটাবেসে সংরক্ষিত কাস্টম ছুটি ({toBanglaDigits(savedDbHolidays.length)})
+            {isEn ? `Saved Custom Holidays (${formatNumber(savedDbHolidays.length)})` : `ডাটাবেসে সংরক্ষিত কাস্টম ছুটি (${toBanglaDigits(savedDbHolidays.length)})`}
           </button>
         </div>
 
@@ -363,10 +366,12 @@ export function HolidayImportModal({
               <div className="space-y-1">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                   <FileSpreadsheet size={15} className="text-primary-600" />
-                  CSV অথবা XLSX ফাইল আপলোড করুন (কলাম: তারিখ, ছুটির নাম, কর্মদিবস কি না)
+                  {isEn ? 'Upload CSV or XLSX file (columns: date, name, isWorkingDay)' : 'CSV অথবা XLSX ফাইল আপলোড করুন (কলাম: তারিখ, ছুটির নাম, কর্মদিবস কি না)'}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {fileName ? `নির্বাচিত ফাইল: ${fileName}` : '২০২৬ ও ২০২৭ সালের ডিফল্ট ছুটি অক্ষত থাকবে; কেবল নতুন/সংশোধিত তারিখ যোগ বা আপডেট হবে।'}
+                  {fileName
+                    ? (isEn ? `Selected file: ${fileName}` : `নির্বাচিত ফাইল: ${fileName}`)
+                    : (isEn ? 'Default 2026 & 2027 holidays remain intact; only added or updated dates are saved.' : '২০২৬ ও ২০২৭ সালের ডিফল্ট ছুটি অক্ষত থাকবে; কেবল নতুন/সংশোধিত তারিখ যোগ বা আপডেট হবে।')}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -376,13 +381,13 @@ export function HolidayImportModal({
                   accept=".csv,.xlsx,.xls"
                   onChange={handleFileChange}
                   className="hidden"
-                  aria-label="ছুটির তালিকা CSV বা XLSX ফাইল নির্বাচন করুন"
+                  aria-label={isEn ? 'Select holiday CSV or XLSX file' : 'ছুটির তালিকা CSV বা XLSX ফাইল নির্বাচন করুন'}
                 />
                 <Button type="button" variant="secondary" size="sm" onClick={handleDownloadSampleCsv}>
-                  <Download size={13} className="mr-1 inline" /> নমুনা CSV
+                  <Download size={13} className="mr-1 inline" /> {isEn ? 'Sample CSV' : 'নমুনা CSV'}
                 </Button>
                 <Button type="button" variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
-                  <Upload size={13} className="mr-1 inline" /> ফাইল বাছাই
+                  <Upload size={13} className="mr-1 inline" /> {isEn ? 'Choose File' : 'ফাইল বাছাই'}
                 </Button>
               </div>
             </div>
@@ -390,7 +395,7 @@ export function HolidayImportModal({
             {hasDuplicates && (
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2 font-semibold">
                 <AlertTriangle size={14} className="shrink-0" />
-                তালিকায় একই তারিখ একাধিকবার রয়েছে; সংরক্ষণের সময় শেষ এন্ট্রিটি কার্যকর হবে।
+                {isEn ? 'Duplicate dates detected; the last entry for each date will take effect on save.' : 'তালিকায় একই তারিখ একাধিকবার রয়েছে; সংরক্ষণের সময় শেষ এন্ট্রিটি কার্যকর হবে।'}
               </div>
             )}
 
@@ -402,7 +407,7 @@ export function HolidayImportModal({
                   className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                 >
                   <div className="sm:col-span-3">
-                    <label className="sr-only" htmlFor={`hol-date-${row.localId}`}>তারিখ</label>
+                    <label className="sr-only" htmlFor={`hol-date-${row.localId}`}>{isEn ? 'Date' : 'তারিখ'}</label>
                     <input
                       id={`hol-date-${row.localId}`}
                       type="date"
@@ -411,17 +416,17 @@ export function HolidayImportModal({
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-mono"
                     />
                     {!row.dateOk && (
-                      <span className="text-xs text-rose-600 block mt-0.5">সঠিক তারিখ দিন ({row.date || 'খালি'})</span>
+                      <span className="text-xs text-rose-600 block mt-0.5">{isEn ? `Valid date required (${row.date || 'empty'})` : `সঠিক তারিখ দিন (${row.date || 'খালি'})`}</span>
                     )}
                   </div>
 
                   <div className="sm:col-span-5">
-                    <label className="sr-only" htmlFor={`hol-name-${row.localId}`}>ছুটির নাম</label>
+                    <label className="sr-only" htmlFor={`hol-name-${row.localId}`}>{isEn ? 'Holiday Name' : 'ছুটির নাম'}</label>
                     <input
                       id={`hol-name-${row.localId}`}
                       type="text"
                       value={row.name}
-                      placeholder={`ছুটির বিবরণ #${toBanglaDigits(idx + 1)}`}
+                      placeholder={isEn ? `Holiday title #${formatNumber(idx + 1)}` : `ছুটির বিবরণ #${toBanglaDigits(idx + 1)}`}
                       onChange={(e) => handleUpdateRow(row.localId, { name: e.target.value })}
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs"
                     />
@@ -436,20 +441,20 @@ export function HolidayImportModal({
                       className="rounded border-slate-300 cursor-pointer"
                     />
                     <label htmlFor={`hol-work-${row.localId}`} className="text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-                      বিশেষ কর্মদিবস
+                      {isEn ? 'Special Working Day' : 'বিশেষ কর্মদিবস'}
                     </label>
                   </div>
 
                   <div className="sm:col-span-1 flex items-center justify-end gap-1">
                     {row.isValid ? (
-                      <CheckCircle2 size={14} className="text-emerald-500 shrink-0" aria-label="বৈধ" />
+                      <CheckCircle2 size={14} className="text-emerald-500 shrink-0" aria-label={isEn ? 'Valid' : 'বৈধ'} />
                     ) : (
-                      <AlertTriangle size={14} className="text-amber-500 shrink-0" aria-label="অসম্পূর্ণ" />
+                      <AlertTriangle size={14} className="text-amber-500 shrink-0" aria-label={isEn ? 'Incomplete' : 'অসম্পূর্ণ'} />
                     )}
                     <button
                       type="button"
                       onClick={() => handleRemoveRow(row.localId)}
-                      aria-label="সারি সরান"
+                      aria-label={isEn ? 'Remove row' : 'সারি সরান'}
                       className="p-1 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg cursor-pointer"
                     >
                       <Trash2 size={13} />
@@ -460,14 +465,16 @@ export function HolidayImportModal({
             </div>
 
             <Button type="button" variant="secondary" size="sm" onClick={handleAddRow}>
-              <Plus size={13} className="mr-1 inline" /> আরেকটি তারিখ যোগ করুন
+              <Plus size={13} className="mr-1 inline" /> {isEn ? 'Add Another Date' : 'আরেকটি তারিখ যোগ করুন'}
             </Button>
           </div>
         ) : (
           <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
             {savedDbHolidays.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
-                ডাটাবেসে এখনো কোনো কাস্টম ছুটি বা কর্মদিবস ওভাররাইড সংরক্ষিত নেই (ডিফল্ট ২০২৬–২০২৭ তালিকা স্বয়ংক্রিয়ভাবে সক্রিয় রয়েছে)।
+                {isEn
+                  ? 'No custom holidays or working-day overrides saved yet (default 2026–2027 calendar is active).'
+                  : 'ডাটাবেসে এখনো কোনো কাস্টম ছুটি বা কর্মদিবস ওভাররাইড সংরক্ষিত নেই (ডিফল্ট ২০২৬–২০২৭ তালিকা স্বয়ংক্রিয়ভাবে সক্রিয় রয়েছে)।'}
               </p>
             ) : (
               savedDbHolidays.map((h) => (
@@ -485,7 +492,7 @@ export function HolidayImportModal({
                             : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
                         }`}
                       >
-                        {h.isWorkingDay ? 'বিশেষ কর্মদিবস' : 'সরকারি ছুটি'}
+                        {h.isWorkingDay ? (isEn ? 'Special Working Day' : 'বিশেষ কর্মদিবস') : (isEn ? 'Public Holiday' : 'সরকারি ছুটি')}
                       </span>
                     </div>
                     <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1 truncate">{h.name}</p>
@@ -494,10 +501,10 @@ export function HolidayImportModal({
                     type="button"
                     disabled={deletingDate === h.date}
                     onClick={() => handleDeleteDbHoliday(h.date)}
-                    aria-label={`${h.date} মুছে ফেলুন`}
+                    aria-label={isEn ? `Delete ${h.date}` : `${h.date} মুছে ফেলুন`}
                     className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
-                    <Trash2 size={12} /> মুছুন
+                    <Trash2 size={12} /> {isEn ? 'Delete' : 'মুছুন'}
                   </button>
                 </div>
               ))

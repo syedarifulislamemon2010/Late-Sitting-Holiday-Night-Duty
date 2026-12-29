@@ -26,7 +26,7 @@ function EmployeesPageContent() {
   const searchParams = useSearchParams();
   const initialCellId = searchParams.get('cellId');
   const { currentUser } = useProfile();
-  const { lang } = useLanguage();
+  const { lang, formatNumber } = useLanguage();
   const isEn = lang === 'en';
 
   const {
@@ -359,10 +359,14 @@ function EmployeesPageContent() {
       {/* Confirm Delete Single Employee Dialog */}
       <ConfirmDialog
         isOpen={!!empToDelete}
-        title="কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ"
-        description={`আপনি কি নিশ্চিতভাবে "${empToDelete?.name}" (${empToDelete?.designation || 'কর্মকর্তা'})-কে মুছে ফেলতে চান? এর ফলে তার সব ডিউটি হিস্ট্রি ডিলিট হবে।`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Confirm Officer Deletion' : 'কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ'}
+        description={
+          isEn
+            ? `Are you sure you want to delete "${empToDelete?.nameEn || empToDelete?.name}" (${empToDelete?.designationEn || empToDelete?.designation || 'Officer'})? This will also remove all associated duty history.`
+            : `আপনি কি নিশ্চিতভাবে "${empToDelete?.name}" (${empToDelete?.designation || 'কর্মকর্তা'})-কে মুছে ফেলতে চান? এর ফলে তার সব ডিউটি হিস্ট্রি ডিলিট হবে।`
+        }
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={confirmDeleteEmp}
         onCancel={() => setEmpToDelete(null)}
@@ -371,10 +375,14 @@ function EmployeesPageContent() {
       {/* Confirm Delete Cell Dialog */}
       <ConfirmDialog
         isOpen={!!cellToDelete}
-        title="সেল মুছে ফেলার নিশ্চিতকরণ"
-        description={`আপনি কি নিশ্চিতভাবে "${cellToDelete?.name}" সেলটি মুছে ফেলতে চান?`}
-        confirmText="হ্যাঁ, মুছে ফেলুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Confirm Cell Deletion' : 'সেল মুছে ফেলার নিশ্চিতকরণ'}
+        description={
+          isEn
+            ? `Are you sure you want to delete the cell "${cellToDelete?.name}"?`
+            : `আপনি কি নিশ্চিতভাবে "${cellToDelete?.name}" সেলটি মুছে ফেলতে চান?`
+        }
+        confirmText={isEn ? 'Yes, Delete' : 'হ্যাঁ, মুছে ফেলুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={confirmDeleteCell}
         onCancel={() => setCellToDelete(null)}
@@ -383,10 +391,14 @@ function EmployeesPageContent() {
       {/* Confirm Bulk Delete Dialog */}
       <ConfirmDialog
         isOpen={isBulkDeleteConfirmOpen}
-        title="একাধিক কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ"
-        description={`আপনি কি নিশ্চিতভাবে নির্বাচিত ${selectedEmps.length} জন কর্মকর্তাকে মুছে ফেলতে চান? এটি মুছে ফেললে সংশ্লিষ্ট সকল ডিউটি হিস্ট্রি ডিলিট হবে।`}
-        confirmText="হ্যাঁ, সকলকে মুছুন"
-        cancelText="বাতিল"
+        title={isEn ? 'Confirm Multiple Officer Deletion' : 'একাধিক কর্মকর্তা মুছে ফেলার নিশ্চিতকরণ'}
+        description={
+          isEn
+            ? `Are you sure you want to delete the selected ${formatNumber(selectedEmps.length)} officers? This will remove all related duty history.`
+            : `আপনি কি নিশ্চিতভাবে নির্বাচিত ${formatNumber(selectedEmps.length)} জন কর্মকর্তাকে মুছে ফেলতে চান? এটি মুছে ফেললে সংশ্লিষ্ট সকল ডিউটি হিস্ট্রি ডিলিট হবে।`
+        }
+        confirmText={isEn ? 'Yes, Delete All' : 'হ্যাঁ, সকলকে মুছুন'}
+        cancelText={isEn ? 'Cancel' : 'বাতিল'}
         variant="danger"
         onConfirm={confirmBulkDelete}
         onCancel={() => setIsBulkDeleteConfirmOpen(false)}

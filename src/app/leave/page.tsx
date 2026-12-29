@@ -309,14 +309,16 @@ export default function LeaveGeneratorPage() {
                 <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-xl flex justify-between items-center shadow-sm">
                   <span className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping" />
-                    আপনি বর্তমানে একটি সংরক্ষিত আবেদন (আইডি #{toBanglaDigits(editingLeaveId)}) এডিট করছেন।
+                    {isEn
+                      ? `You are currently editing a saved application (ID #${editingLeaveId}).`
+                      : `আপনি বর্তমানে একটি সংরক্ষিত আবেদন (আইডি #${toBanglaDigits(editingLeaveId)}) এডিট করছেন।`}
                   </span>
                   <button
                     type="button"
                     onClick={handleCancelEdit}
                     className="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 hover:bg-amber-200 rounded-lg transition-colors cursor-pointer text-xs font-extrabold"
                   >
-                    বাতিল করুন
+                    {isEn ? 'Cancel' : 'বাতিল করুন'}
                   </button>
                 </div>
               )}

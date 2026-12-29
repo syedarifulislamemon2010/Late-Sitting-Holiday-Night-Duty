@@ -211,7 +211,7 @@ interface LeavePattern {
 }
 
 export default function AnalyticsDashboardPage() {
-  const { lang } = useLanguage();
+  const { lang, formatNumber } = useLanguage();
   const isEn = lang === 'en';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -222,9 +222,16 @@ export default function AnalyticsDashboardPage() {
   const [selectedYear, setSelectedYear] = useState('2026');
   const [selectedDutyTypes, setSelectedDutyTypes] = useState<string[]>([]);
 
-  const monthsOptions = MONTH_OPTIONS_BASE.map(m => ({
+  const dutyTypeOptions = [
+    { value: 'NIGHT_SHIFT', label: isEn ? 'Night Shift' : 'রাত্রীকালীন ডিউটি (Night Shift)' },
+    { value: 'LATE_SITTING', label: isEn ? 'Late Sitting' : 'লেট সিটিং (Late Sitting)' },
+    { value: 'HOLIDAY', label: isEn ? 'Holiday Duty' : 'ছুটির দিন (Holiday)' },
+  ];
+
+  const monthsOptionsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const monthsOptions = MONTH_OPTIONS_BASE.map((m, idx) => ({
     value: `${selectedYear}-${m.monthNum}`,
-    label: `${m.label} ${toBanglaDigits(selectedYear)}`
+    label: isEn ? `${monthsOptionsEn[idx]} ${selectedYear}` : `${m.label} ${toBanglaDigits(selectedYear)}`
   }));
   const [cellsList, setCellsList] = useState<{ id: number; name: string }[]>([]);
   const [selectedCellId, setSelectedCellId] = useState('all');
@@ -363,12 +370,12 @@ export default function AnalyticsDashboardPage() {
         <div className="space-y-1">
           <h1 className="text-xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <BarChart2 className="text-primary" size={24} />
-            সিস্টেম অ্যানালিটিক্স ড্যাশবোর্ড
+            {isEn ? 'System Analytics Dashboard' : 'সিস্টেম অ্যানালিটিক্স ড্যাশবোর্ড'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
             {role === 'EMPLOYEE' 
-              ? 'আমার প্রাপ্ত ভাতা এবং সামগ্রিক বিল রিলিজ সংক্রান্ত পরিসংখ্যান ও গ্রাফিকাল চার্ট'
-              : 'ভাতা খরচ, ডিউটি পারফর্মার এবং সেল-ভিত্তিক বাজেটের সামগ্রিক পরিসংখ্যান'}
+              ? (isEn ? 'Personal allowance stats and released bill analytics' : 'আমার প্রাপ্ত ভাতা এবং সামগ্রিক বিল রিলিজ সংক্রান্ত পরিসংখ্যান ও গ্রাফিকাল চার্ট')
+              : (isEn ? 'Overview of allowance expenses, top duty performers & cell-wise budgets' : 'ভাতা খরচ, ডিউটি পারফর্মার এবং সেল-ভিত্তিক বাজেটের সামগ্রিক পরিসংখ্যান')}
           </p>
         </div>
         
@@ -378,7 +385,7 @@ export default function AnalyticsDashboardPage() {
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-emerald-500"
           >
             <FileSpreadsheet size={15} />
-            সমাপনী সামারি রিপোর্ট
+            {isEn ? 'Closing Summary Report' : 'সমাপনী সামারি রিপোর্ট'}
           </button>
 
           <button 
@@ -387,7 +394,7 @@ export default function AnalyticsDashboardPage() {
             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 border border-slate-200 dark:border-slate-700"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            রিফ্রেশ করুন
+            {isEn ? 'Refresh' : 'রিফ্রেশ করুন'}
           </button>
         </div>
       </div>
@@ -423,8 +430,8 @@ export default function AnalyticsDashboardPage() {
             {/* Card 1: Total Released Bills */}
             <div className="bg-gradient-to-br from-white to-blue-50/25 dark:from-slate-900 dark:to-blue-950/20 rounded-2xl p-5 border-y border-r border-blue-100/70 dark:border-blue-900/40 border-l-4 border-l-blue-500 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none hover:shadow-md transition-all duration-normal ease-premium flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট রিলিজ হওয়া বিল</span>
-                <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalReleasedBills.toString())} টি</p>
+                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Total Released Bills' : 'মোট রিলিজ হওয়া বিল'}</span>
+                <p className="app-metric-hero text-slate-850 dark:text-slate-100">{isEn ? `${formatNumber(summary.totalReleasedBills.toString())}` : `${toBanglaDigits(summary.totalReleasedBills.toString())} টি`}</p>
                 <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold">{isEn ? 'Finalized orders across all cells' : 'সকল সেল ভিত্তিক চূড়ান্ত আদেশ'}</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-xs border border-blue-100 dark:border-blue-900/50 shrink-0">
@@ -435,8 +442,8 @@ export default function AnalyticsDashboardPage() {
             {/* Card 2: Total Duties Completed */}
             <div className="bg-gradient-to-br from-white to-indigo-50/25 dark:from-slate-900 dark:to-indigo-950/20 rounded-2xl p-5 border-y border-r border-indigo-100/70 dark:border-indigo-900/40 border-l-4 border-l-indigo-500 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none hover:shadow-md transition-all duration-normal ease-premium flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট ডিউটি সম্পন্ন</span>
-                <p className="app-metric-hero text-slate-850 dark:text-slate-100">{toBanglaDigits(summary.totalDutiesCompleted.toString())} টি</p>
+                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Total Duties Completed' : 'মোট ডিউটি সম্পন্ন'}</span>
+                <p className="app-metric-hero text-slate-850 dark:text-slate-100">{isEn ? `${formatNumber(summary.totalDutiesCompleted.toString())}` : `${toBanglaDigits(summary.totalDutiesCompleted.toString())} টি`}</p>
                 <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">{isEn ? 'Late Sitting, Holiday & Night Duty' : 'লেট, হলিডে ও নাইট ডিউটি'}</p>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shadow-xs border border-indigo-100 dark:border-indigo-900/50 shrink-0">
@@ -447,7 +454,7 @@ export default function AnalyticsDashboardPage() {
             {/* Card 3: Total Org Allowance / Budget */}
             <div className="bg-gradient-to-br from-white to-emerald-50/25 dark:from-slate-900 dark:to-emerald-950/20 rounded-2xl p-5 border-y border-r border-emerald-100/70 dark:border-emerald-900/40 border-l-4 border-l-emerald-500 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none hover:shadow-md transition-all duration-normal ease-premium flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">মোট অনুমোদিত ভাতা খরচ</span>
+                <span className="app-card-heading text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Total Approved Allowance' : 'মোট অনুমোদিত ভাতা খরচ'}</span>
                 <p className="app-metric-hero text-slate-850 dark:text-slate-100">৳ {toBanglaDigits(totalOrgBudget.toLocaleString())}/-</p>
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{isEn ? 'Budget & allowance breakdown' : 'বাজেট ও ভাতা ব্যয় বিভাজন'}</p>
               </div>
@@ -512,10 +519,10 @@ export default function AnalyticsDashboardPage() {
               <div className="flex items-center gap-1.5 animate-in fade-in">
                 <label className="text-xs text-slate-450 font-bold uppercase dark:text-slate-400">{isEn ? 'Duty Type' : 'ডিউটি ধরন'}</label>
                 <MultiSelect
-                  options={DUTY_TYPE_OPTIONS}
+                  options={dutyTypeOptions}
                   selectedValues={selectedDutyTypes}
                   onChange={setSelectedDutyTypes}
-                  placeholder="সিলেক্ট করুন"
+                  placeholder={isEn ? 'Select' : 'সিলেক্ট করুন'}
                 />
               </div>
 
@@ -528,7 +535,7 @@ export default function AnalyticsDashboardPage() {
                   options={monthsOptions}
                   selectedValues={selectedMonths}
                   onChange={setSelectedMonths}
-                  placeholder="সিলেক্ট করুন"
+                  placeholder={isEn ? 'Select' : 'সিলেক্ট করুন'}
                 />
               </div>
 
@@ -549,9 +556,9 @@ export default function AnalyticsDashboardPage() {
                       : 'border-slate-200 dark:border-slate-800 focus:border-primary'
                   }`}
                 >
-                  <option value="2026">২০২৬</option>
-                  <option value="2025">২০২৫</option>
-                  <option value="2024">২০২৪</option>
+                  <option value="2026">{formatNumber(2026)}</option>
+                  <option value="2025">{formatNumber(2025)}</option>
+                  <option value="2024">{formatNumber(2024)}</option>
                 </select>
               </div>
 
@@ -559,7 +566,7 @@ export default function AnalyticsDashboardPage() {
 
               {/* Bill Release Date Filter */}
               <div className="flex items-center gap-1.5">
-                <label className="text-xs text-slate-450 font-bold uppercase font-sans dark:text-slate-400">বিল ছাড়ার তারিখ</label>
+                <label className="text-xs text-slate-450 font-bold uppercase font-sans dark:text-slate-400">{isEn ? 'Bill Release Date' : 'বিল ছাড়ার তারিখ'}</label>
                 <select
                   value={selectedReleaseDate}
                   onChange={(e) => setSelectedReleaseDate(e.target.value)}
@@ -569,13 +576,13 @@ export default function AnalyticsDashboardPage() {
                       : 'border-slate-200 dark:border-slate-800 focus:border-primary'
                   }`}
                 >
-                  <option value="">সর্বশেষ তারিখ {resolvedReleaseDate ? `(${formatBengaliDate(resolvedReleaseDate)})` : ''}</option>
+                  <option value="">{isEn ? `Latest Date ${resolvedReleaseDate ? `(${resolvedReleaseDate})` : ''}` : `সর্বশেষ তারিখ ${resolvedReleaseDate ? `(${formatBengaliDate(resolvedReleaseDate)})` : ''}`}</option>
                   {availableReleaseDates.map((date) => (
                     <option key={date} value={date}>
-                      {formatBengaliDate(date)}
+                      {isEn ? date : formatBengaliDate(date)}
                     </option>
                   ))}
-                  <option value="all">সকল তারিখের বিল (All Bills)</option>
+                  <option value="all">{isEn ? 'All Bills (All Dates)' : 'সকল তারিখের বিল (All Bills)'}</option>
                 </select>
               </div>
 
@@ -586,11 +593,11 @@ export default function AnalyticsDashboardPage() {
                   className="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl border border-rose-200 dark:border-rose-900/50 cursor-pointer transition-all shadow-xs flex items-center gap-1 animate-in fade-in"
                 >
                   <X size={13} />
-                  <span>রিসেট</span>
+                  <span>{isEn ? 'Reset' : 'রিসেট'}</span>
                 </button>
               ) : (
                 <span className="text-xs text-slate-400 select-none hidden lg:inline font-sans">
-                  ডিফল্ট ফিল্টার
+                  {isEn ? 'Default Filter' : 'ডিফল্ট ফিল্টার'}
                 </span>
               )}
 
@@ -605,7 +612,7 @@ export default function AnalyticsDashboardPage() {
           <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-red-500 dark:text-red-400 rounded-full flex items-center justify-center mx-auto">
             <AlertCircle size={32} />
           </div>
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">ডাটা লোড সমস্যা</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">{isEn ? 'Data Loading Error' : 'ডাটা লোড সমস্যা'}</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">{error}</p>
         </div>
       ) : (
@@ -614,7 +621,7 @@ export default function AnalyticsDashboardPage() {
             <div className="min-h-[400px] w-full flex items-center justify-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm animate-pulse">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs font-bold text-slate-400 dark:text-slate-400">ডাটা বিশ্লেষণ করা হচ্ছে...</p>
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-400">{isEn ? 'Analyzing data...' : 'ডাটা বিশ্লেষণ করা হচ্ছে...'}</p>
               </div>
             </div>
           ) : (

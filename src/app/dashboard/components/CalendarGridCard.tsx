@@ -202,7 +202,7 @@ export function CalendarGridCard({
               <div
                 key={`day-${slot.day}`}
                 onClick={() => slot.dateStr && handleDateClick(slot.dateStr)}
-                title={slot.holidayName || (slot.isWeekend ? 'সাপ্তাহিক ছুটি' : '')}
+                title={slot.holidayName || (slot.isWeekend ? (isEn ? 'Weekly Holiday' : 'সাপ্তাহিক ছুটি') : '')}
                 className={`aspect-square rounded-xl text-xs flex flex-col items-center justify-center transition-all relative ${cellClass}`}
               >
                 <span className="font-sans font-bold text-sm">
@@ -210,7 +210,7 @@ export function CalendarGridCard({
                 </span>
                 {existingDuty && (
                   <span className="text-xs font-bold mt-0.5 px-1 py-0.2 rounded bg-white/60 dark:bg-slate-950/40">
-                    {existingDuty.type === 'LATE_SITTING' ? 'লেট' : existingDuty.type === 'HOLIDAY' ? 'হলিডে' : 'নাইট'}
+                    {existingDuty.type === 'LATE_SITTING' ? (isEn ? 'Late' : 'লেট') : existingDuty.type === 'HOLIDAY' ? (isEn ? 'Hol.' : 'হলিডে') : (isEn ? 'Night' : 'নাইট')}
                   </span>
                 )}
                 {isToday && !existingDuty && (
@@ -236,20 +236,20 @@ export function CalendarGridCard({
       {/* List of Holidays for Selected Month */}
       {selectedMonthHolidays.length > 0 ? (
         <div className="pt-2 space-y-2">
-          <p className="text-xs font-bold text-slate-500">ছুটির বিবরণীসমূহ:</p>
+          <p className="text-xs font-bold text-slate-500">{isEn ? 'Holiday Details:' : 'ছুটির বিবরণীসমূহ:'}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {selectedMonthHolidays.map(h => (
               <div key={h.date} className="flex items-center gap-2 p-2 bg-rose-50/30 dark:bg-rose-955/5 border border-rose-100/30 dark:border-rose-950/10 rounded-xl">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  {toBanglaDigits(parseIsoDateLocal(h.date).getDate())} তারিখ: {h.name}
+                  {isEn ? `${parseIsoDateLocal(h.date).getDate()}: ${h.name}` : `${toBanglaDigits(parseIsoDateLocal(h.date).getDate())} তারিখ: ${h.name}`}
                 </span>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <p className="text-xs text-slate-400 italic pt-2">এই মাসে সাধারণ সরকারি কোনো ছুটি নেই।</p>
+        <p className="text-xs text-slate-400 italic pt-2">{isEn ? 'No public holidays this month.' : 'এই মাসে সাধারণ সরকারি কোনো ছুটি নেই।'}</p>
       )}
     </Card>
   );

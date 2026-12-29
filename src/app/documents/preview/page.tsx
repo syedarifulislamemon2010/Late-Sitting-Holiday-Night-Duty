@@ -3,6 +3,7 @@ import logger from '@/lib/logger';
 
 import { Suspense, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useLanguage } from '@/context/LanguageContext';
 
 const loadPdfJs = async (): Promise<typeof import('pdfjs-dist')> => {
   if (typeof window === 'undefined') {
@@ -27,10 +28,12 @@ const loadPdfJs = async (): Promise<typeof import('pdfjs-dist')> => {
 };
 
 function PreviewContent() {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const searchParams = useSearchParams();
   const file = searchParams.get('file');
   const id = searchParams.get('id');
-  const name = searchParams.get('name') || 'নথি';
+  const name = searchParams.get('name') || (isEn ? 'Document' : 'নথি');
   const type = searchParams.get('type') || '';
   const source = searchParams.get('source') || '';
 
@@ -94,13 +97,13 @@ function PreviewContent() {
           if (!bytes && file) {
             // Fallback: fetch raw PDF file as arrayBuffer
             const res = await fetch(file);
-            if (!res.ok) throw new Error(`সার্ভার স্ট্যাটাস: ${res.status}`);
+            if (!res.ok) throw new Error(isEn ? `Server status: ${res.status}` : `সার্ভার স্ট্যাটাস: ${res.status}`);
             const buffer = await res.arrayBuffer();
             bytes = new Uint8Array(buffer);
           }
 
           if (!bytes) {
-            throw new Error('নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।');
+            throw new Error(isEn ? 'Failed to load document. Please download the file and print.' : 'নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।');
           }
 
           if (!active) return;
@@ -159,7 +162,7 @@ function PreviewContent() {
         } catch (err: any) {
           if (!active) return;
           logger.error('Error loading PDF document:', err);
-          setError(err.message || 'নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।');
+          setError(err.message || (isEn ? 'Failed to load document. Please download the file and print.' : 'নথি লোড করতে ব্যর্থ হয়েছে। অনুগ্রহ করে ফাইলটি ডাউনলোড করে প্রিন্ট করুন।'));
           setLoading(false);
         }
       };
@@ -193,12 +196,12 @@ function PreviewContent() {
           }
 
           if (!loaded) {
-            throw new Error('ছবিটি লোড করতে ব্যর্থ হয়েছে।');
+            throw new Error(isEn ? 'Failed to load image.' : 'ছবিটি লোড করতে ব্যর্থ হয়েছে।');
           }
         } catch (err: any) {
           if (!active) return;
           logger.error('Error loading image:', err);
-          setError('ছবিটি লোড করতে ব্যর্থ হয়েছে।');
+          setError(isEn ? 'Failed to load image.' : 'ছবিটি লোড করতে ব্যর্থ হয়েছে।');
           setLoading(false);
         }
       };
@@ -262,7 +265,7 @@ function PreviewContent() {
                 fontSize: '12px'
               }}
             >
-              প্রিন্ট
+              {isEn ? 'Print' : 'প্রিন্ট'}
             </button>
             <a
               href={fallbackPdfUrl}
@@ -279,7 +282,7 @@ function PreviewContent() {
                 alignItems: 'center'
               }}
             >
-              ডাউনলোড
+              {isEn ? 'Download' : 'ডাউনলোড'}
             </a>
             <button
               type="button"
@@ -295,7 +298,7 @@ function PreviewContent() {
                 fontSize: '12px'
               }}
             >
-              বন্ধ করুন
+              {isEn ? 'Close' : 'বন্ধ করুন'}
             </button>
           </div>
         </div>
@@ -315,7 +318,7 @@ function PreviewContent() {
       <div style={{ textAlign: 'center', marginTop: '100px', fontFamily: 'sans-serif', padding: '20px' }}>
         <p style={{ color: '#ef4444', fontWeight: 'bold', fontSize: '16px' }}>{error}</p>
         <p style={{ color: '#64748b', fontSize: '14px', marginTop: '12px' }}>
-          অনুগ্রহ করে প্রিভিউ উইন্ডোটি বন্ধ করে ডাউনলোড বাটনে ক্লিক করুন।
+          {isEn ? 'Please close the preview window and click the download button.' : 'অনুগ্রহ করে প্রিভিউ উইন্ডোটি বন্ধ করে ডাউনলোড বাটনে ক্লিক করুন।'}
         </p>
         {file && (
           <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '12px' }}>
@@ -334,7 +337,7 @@ function PreviewContent() {
                 alignItems: 'center'
               }}
             >
-              ডাউনলোড করুন
+              {isEn ? 'Download' : 'ডাউনলোড করুন'}
             </a>
             <button
               type="button"
@@ -350,7 +353,7 @@ function PreviewContent() {
                 fontSize: '13px'
               }}
             >
-              উইন্ডো বন্ধ করুন
+              {isEn ? 'Close Window' : 'উইন্ডো বন্ধ করুন'}
             </button>
           </div>
         )}
@@ -375,7 +378,7 @@ function PreviewContent() {
           }}
         />
         <p style={{ fontWeight: 'bold', fontSize: '15px', marginTop: '20px' }}>
-          {isPDF ? 'নথি লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...' : 'ছবি লোড হচ্ছে...'}
+          {isPDF ? (isEn ? 'Loading document, please wait...' : 'নথি লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...') : (isEn ? 'Loading image...' : 'ছবি লোড হচ্ছে...')}
         </p>
         <style>{`
           @keyframes spin {
@@ -438,7 +441,7 @@ function PreviewContent() {
             }}
             onError={() => {
               setLoading(false);
-              setError('ছবিটি লোড করতে ব্যর্থ হয়েছে।');
+              setError(isEn ? 'Failed to load image.' : 'ছবিটি লোড করতে ব্যর্থ হয়েছে।');
             }}
           />
         )}

@@ -3,6 +3,7 @@ import logger from '@/lib/logger';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Edit2, Check, X, Loader2, Plus } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface InlineEditProps {
   value: string;
@@ -16,11 +17,14 @@ interface InlineEditProps {
 export default function InlineEdit({
   value,
   onSave,
-  placeholder = 'তথ্য নেই',
+  placeholder,
   className = '',
   inputClassName = '',
   canEdit = true
 }: InlineEditProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const resolvedPlaceholder = placeholder ?? (isEn ? 'No data' : 'তথ্য নেই');
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState(value);
   const [loading, setLoading] = useState(false);
@@ -45,7 +49,7 @@ export default function InlineEdit({
         {value ? (
           value
         ) : (
-          <span className="text-slate-400 dark:text-slate-500 italic text-xs select-none">{placeholder}</span>
+          <span className="text-slate-400 dark:text-slate-500 italic text-xs select-none">{resolvedPlaceholder}</span>
         )}
       </span>
     );
@@ -106,8 +110,8 @@ export default function InlineEdit({
                 handleSave();
               }}
               className="p-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-md cursor-pointer transition-colors"
-              title="সংরক্ষণ করুন"
-              aria-label="সংরক্ষণ করুন"
+              title={isEn ? 'Save' : 'সংরক্ষণ করুন'}
+              aria-label={isEn ? 'Save' : 'সংরক্ষণ করুন'}
             >
               <Check size={13} />
             </button>
@@ -119,8 +123,8 @@ export default function InlineEdit({
                 setIsEditing(false);
               }}
               className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-md cursor-pointer transition-colors"
-              title="বাতিল"
-              aria-label="বাতিল"
+              title={isEn ? 'Cancel' : 'বাতিল'}
+              aria-label={isEn ? 'Cancel' : 'বাতিল'}
             >
               <X size={13} />
             </button>
@@ -135,7 +139,7 @@ export default function InlineEdit({
     <div 
       role="button"
       tabIndex={0}
-      aria-label={value ? `${value} — সম্পাদনা করতে চাপুন` : placeholder}
+      aria-label={value ? (isEn ? `${value} — click to edit` : `${value} — সম্পাদনা করতে চাপুন`) : resolvedPlaceholder}
       onClick={(e) => {
         e.stopPropagation();
         setIsEditing(true);
@@ -152,7 +156,7 @@ export default function InlineEdit({
           ? `hover:bg-slate-100/70 dark:hover:bg-slate-800/60 px-1.5 py-0.5 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 ${className}` 
           : 'border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 hover:border-primary/60 px-2 py-0.5 text-slate-400 dark:text-slate-500 hover:text-primary transition-colors'
       }`}
-      title={value ? 'সম্পাদনা করতে ক্লিক করুন' : 'নতুন তথ্য যোগ করতে ক্লিক করুন'}
+      title={value ? (isEn ? 'Click to edit' : 'সম্পাদনা করতে ক্লিক করুন') : (isEn ? 'Click to add' : 'নতুন তথ্য যোগ করতে ক্লিক করুন')}
     >
       <span className="truncate min-w-0 text-xs">
         {value ? (
@@ -160,7 +164,7 @@ export default function InlineEdit({
         ) : (
           <span className="text-xs font-medium flex items-center gap-1">
             <Plus size={10} className="shrink-0 text-primary/70" />
-            <span>{placeholder}</span>
+            <span>{resolvedPlaceholder}</span>
           </span>
         )}
       </span>

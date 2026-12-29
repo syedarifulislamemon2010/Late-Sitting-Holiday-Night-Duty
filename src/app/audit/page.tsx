@@ -203,7 +203,7 @@ export default function AuditPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ইউজার বা রেকর্ড আইডি..."
+                  placeholder={isEn ? 'User or record ID...' : 'ইউজার বা রেকর্ড আইডি...'}
                   className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 font-sans h-9"
                 />
               </div>
@@ -268,20 +268,20 @@ export default function AuditPage() {
         <div className="glass-card p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 mb-5">
             <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm">
-              অ্যাক্টিভিটি ডাটা ({formatNumber(totalCount)}{isEn ? '' : 'টি'} রেকর্ড)
+              {isEn ? `Activity Data (${formatNumber(totalCount)} records)` : `অ্যাক্টিভিটি ডাটা (${formatNumber(totalCount)}টি রেকর্ড)`}
             </h3>
             <div className="flex bg-slate-100 dark:bg-slate-850 p-0.5 rounded-xl border border-slate-200/50 dark:border-slate-700/60 font-sans">
               <button 
                 onClick={() => setViewMode('timeline')}
                 className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${viewMode === 'timeline' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
               >
-                টাইমলাইন ভিউ
+                {isEn ? 'Timeline View' : 'টাইমলাইন ভিউ'}
               </button>
               <button 
                 onClick={() => setViewMode('table')}
                 className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-400 dark:text-slate-400'}`}
               >
-                তালিকা ভিউ
+                {isEn ? 'Table View' : 'তালিকা ভিউ'}
               </button>
             </div>
           </div>
@@ -291,20 +291,22 @@ export default function AuditPage() {
           ) : filteredLogs.length === 0 ? (
             <EmptyState
               icon={ClipboardList}
-              title="কোনো অডিট রেকর্ড পাওয়া যায়নি"
-              description={searchQuery || selectedAction !== 'ALL' || selectedCell !== 'ALL' || startDate || endDate ? 'আপনার নির্বাচিত ফিল্টারের সাথে মিলে এমন কোনো অডিট লগ নেই।' : 'বর্তমানে সিস্টেমে কোনো অডিট লগ বিদ্যমান নেই।'}
+              title={isEn ? 'No Audit Records Found' : 'কোনো অডিট রেকর্ড পাওয়া যায়নি'}
+              description={searchQuery || selectedAction !== 'ALL' || selectedCell !== 'ALL' || startDate || endDate
+                ? (isEn ? 'No audit logs match your selected filters.' : 'আপনার নির্বাচিত ফিল্টারের সাথে মিলে এমন কোনো অডিট লগ নেই।')
+                : (isEn ? 'No audit logs currently exist in the system.' : 'বর্তমানে সিস্টেমে কোনো অডিট লগ বিদ্যমান নেই।')}
             />
           ) : viewMode === 'table' ? (
             <div className="overflow-x-auto rounded-xl border border-slate-100">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50/70 text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                    <th className="px-5 py-3.5">সময় (Timestamp)</th>
-                    <th className="px-5 py-3.5">ইউজার (Bank ID)</th>
-                    <th className="px-5 py-3.5">সংশ্লিষ্ট সেল</th>
-                    <th className="px-5 py-3.5">অ্যাকশন</th>
-                    <th className="px-5 py-3.5">রেকর্ড আইডি</th>
-                    <th className="px-5 py-3.5">কার্যক্রমের বিবরণ</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Timestamp' : 'সময় (Timestamp)'}</th>
+                    <th className="px-5 py-3.5">{isEn ? 'User (Bank ID)' : 'ইউজার (Bank ID)'}</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Cell' : 'সংশ্লিষ্ট সেল'}</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Action' : 'অ্যাকশন'}</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Record ID' : 'রেকর্ড আইডি'}</th>
+                    <th className="px-5 py-3.5">{isEn ? 'Details' : 'কার্যক্রমের বিবরণ'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -419,7 +421,7 @@ export default function AuditPage() {
                       </p>
                       
                       <div className="flex items-center justify-between text-xs text-slate-450 dark:text-slate-400 pt-1 border-t border-dashed border-slate-200/50 dark:border-slate-800/60 font-sans font-semibold">
-                        <span>রেকর্ড আইডি: {log.recordId || 'N/A'}</span>
+                        <span>{isEn ? `Record ID: ${log.recordId || 'N/A'}` : `রেকর্ড আইডি: ${log.recordId || 'N/A'}`}</span>
                         <span>IP: {log.ipAddress}</span>
                       </div>
                     </div>
@@ -445,7 +447,7 @@ export default function AuditPage() {
                 onClick={() => setSelectedLog(null)}
                 className="text-slate-400 hover:text-slate-600 text-sm font-extrabold p-1 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
-                বন্ধ করুন
+                {isEn ? 'Close' : 'বন্ধ করুন'}
               </button>
             </div>
 
@@ -453,40 +455,40 @@ export default function AuditPage() {
             <div className="p-6 space-y-4 overflow-y-auto font-sans text-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">অ্যাকশন টাইপ</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'Action Type' : 'অ্যাকশন টাইপ'}</span>
                   <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${getActionBadgeColor(selectedLog.actionType)}`}>
                     {selectedLog.actionType}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">সংশ্লিষ্ট সেল</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'Cell / Unit' : 'সংশ্লিষ্ট সেল'}</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.cell || 'N/A'}</span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">ইউজার ব্যাংক আইডি</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'User Bank ID' : 'ইউজার ব্যাংক আইডি'}</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.bankId}</span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">রেকর্ড আইডি (Record ID)</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'Record ID' : 'রেকর্ড আইডি (Record ID)'}</span>
                   <span className="font-semibold text-slate-800 block">{selectedLog.recordId}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">সময় (Timestamp)</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'Timestamp' : 'সময় (Timestamp)'}</span>
                   <span className="font-semibold text-slate-800 block flex items-center gap-1">
                     <Clock size={12} className="text-slate-400" />
-                    {new Date(selectedLog.timestamp).toLocaleString('bn-BD', { hour12: true })}
+                    {new Date(selectedLog.timestamp).toLocaleString(isEn ? 'en-US' : 'bn-BD', { hour12: true })}
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">আইপি অ্যাড্রেস</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'IP Address' : 'আইপি অ্যাড্রেস'}</span>
                   <span className="font-semibold text-slate-800 block font-sans">{selectedLog.ipAddress}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">ইউজার এজেন্ট (User Agent)</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'User Agent' : 'ইউজার এজেন্ট (User Agent)'}</span>
                   <span className="font-semibold text-slate-600 block font-sans text-xs leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100 overflow-x-auto whitespace-pre-wrap">{selectedLog.userAgent}</span>
                 </div>
                 <div className="space-y-1 col-span-2">
-                  <span className="text-xs font-bold text-slate-400 uppercase block">কার্যক্রমের বিবরণ</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase block">{isEn ? 'Activity Details' : 'কার্যক্রমের বিবরণ'}</span>
                   <p className="font-semibold text-slate-800 leading-relaxed text-xs bg-indigo-50/30 p-3 rounded-xl border border-indigo-100/50">
                     {selectedLog.details}
                   </p>

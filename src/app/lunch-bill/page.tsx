@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useProfile } from '@/context/ProfileContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { TableSkeleton } from '@/components/ui/Skeleton';
 import { AlertTriangle, CheckCircle, X } from 'lucide-react';
 import AuthGuard from '@/components/AuthGuard';
@@ -14,6 +15,8 @@ import LunchBillTable from './components/LunchBillTable';
 
 export default function LunchBillPage() {
   const { currentUser } = useProfile();
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const isAdmin = currentUser?.role === 'ADMIN';
 
   const data = useLunchBillData(currentUser);
@@ -215,7 +218,7 @@ export default function LunchBillPage() {
               onClick={data.closeAlertModal}
               className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
             >
-              ঠিক আছে
+              {isEn ? 'OK' : 'ঠিক আছে'}
             </button>
           }
         >

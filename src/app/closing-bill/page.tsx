@@ -94,7 +94,7 @@ const getInitialClosingMonth = () => {
 };
 
 export default function ClosingBillPage() {
-  const { lang } = useLanguage();
+  const { lang, formatNumber, formatMonthYear } = useLanguage();
   const isEn = lang === 'en';
   const { currentUser } = useProfile();
   const [activeCellId, setActiveCellId] = useState<number | null>(null);
@@ -527,8 +527,8 @@ export default function ClosingBillPage() {
             <h1 className="app-page-title text-slate-800 dark:text-slate-100 font-sans tracking-wide">{isEn ? 'Closing Allowance Bill Generator' : 'ক্লোজিং ভাতার বিল জেনারেটর'}</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               {isAdmin 
-                ? 'জুন এবং ডিসেম্বর মাসের জন্য কর্মকর্তা ও নির্বাহীদের ক্লোজিং ভাতার সমন্বিত হিসাব প্যানেল।'
-                : 'আপনার সেলের চূড়ান্তকৃত ক্লোজিং ভাতার বিল ও প্রিন্ট বিবরণী।'}
+                ? (isEn ? 'Consolidated June & December closing allowance sheet for officers and executives.' : 'জুন এবং ডিসেম্বর মাসের জন্য কর্মকর্তা ও নির্বাহীদের ক্লোজিং ভাতার সমন্বিত হিসাব প্যানেল।')
+                : (isEn ? 'Finalized closing allowance bill and print summary for your cell.' : 'আপনার সেলের চূড়ান্তকৃত ক্লোজিং ভাতার বিল ও প্রিন্ট বিবরণী।')}
             </p>
           </div>
         </div>
@@ -537,16 +537,18 @@ export default function ClosingBillPage() {
         <div className="glass-card p-6 rounded-2xl space-y-5 max-w-xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label htmlFor="selectedMonth" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ক্লোজিং মাস নির্বাচন করুন</label>
+              <label htmlFor="selectedMonth" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Select Closing Month' : 'ক্লোজিং মাস নির্বাচন করুন'}</label>
               <select
                 id="selectedMonth"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
                 className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 font-bold font-sans"
               >
-                {closingMonthOptions.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
+                {closingMonthOptions.map(opt => {
+                  const [yrStr, moStr] = opt.value.split('-');
+                  const lbl = formatMonthYear(parseInt(moStr, 10) - 1, parseInt(yrStr, 10));
+                  return <option key={opt.value} value={opt.value}>{lbl}</option>;
+                })}
               </select>
             </div>
 
@@ -562,7 +564,7 @@ export default function ClosingBillPage() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input
                 type="text"
-                placeholder="কর্মকর্তার নাম, পদবী বা ব্যাংক আইডি দিয়ে খুঁজুন..."
+                placeholder={isEn ? 'Search by name, designation or Bank ID...' : 'কর্মকর্তার নাম, পদবী বা ব্যাংক আইডি দিয়ে খুঁজুন...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 placeholder:text-slate-400"
@@ -580,7 +582,7 @@ export default function ClosingBillPage() {
               }`}
             >
               <Filter size={14} />
-              <span>ফিল্টারসমূহ</span>
+              <span>{isEn ? 'Filters' : 'ফিল্টারসমূহ'}</span>
               {(filterCell !== 'ALL' || filterType !== 'ALL') && (
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
               )}
@@ -594,14 +596,14 @@ export default function ClosingBillPage() {
               {/* Cell Filter */}
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">শাখা/সেল</label>
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Division / Cell' : 'শাখা/সেল'}</label>
                   <select
                     value={filterCell}
                     onChange={(e) => setFilterCell(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
-                    <option value="ALL">সকল সেল (All)</option>
-                    <option value="0">নির্বাহী প্যানেল (Executives)</option>
+                    <option value="ALL">{isEn ? 'All Cells' : 'সকল সেল (All)'}</option>
+                    <option value="0">{isEn ? 'Executives' : 'নির্বাহী প্যানেল (Executives)'}</option>
                     {cells.map(c => (
                       <option key={c.id} value={c.id.toString()}>{c.name}</option>
                     ))}
@@ -611,15 +613,15 @@ export default function ClosingBillPage() {
 
               {/* Type Filter */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ধরণ</label>
+                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Type' : 'ধরণ'}</label>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                 >
-                  <option value="ALL">সবাই (All)</option>
-                  <option value="officer">কর্মকর্তা (Cell Officers)</option>
-                  <option value="executive">নির্বাহী (Executives)</option>
+                  <option value="ALL">{isEn ? 'All' : 'সবাই (All)'}</option>
+                  <option value="officer">{isEn ? 'Cell Officers' : 'কর্মকর্তা (Cell Officers)'}</option>
+                  <option value="executive">{isEn ? 'Executives' : 'নির্বাহী (Executives)'}</option>
                 </select>
               </div>
             </div>
@@ -649,9 +651,9 @@ export default function ClosingBillPage() {
               <Calendar size={28} />
             </div>
             <div className="space-y-2">
-              <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-lg">ক্লোজিং বিল সেবা নিষ্ক্রিয়</h3>
+              <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-lg">{isEn ? 'Closing Bill Unavailable' : 'ক্লোজিং বিল সেবা নিষ্ক্রিয়'}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
-                ক্লোজিং বিল কেবলমাত্র জুন এবং ডিসেম্বর মাসে প্রস্তুত করা সম্ভব। বর্তমানে এই সুবিধাটি নিষ্ক্রিয় রয়েছে।
+                {isEn ? 'Closing bills can only be prepared in June and December. This service is currently inactive.' : 'ক্লোজিং বিল কেবলমাত্র জুন এবং ডিসেম্বর মাসে প্রস্তুত করা সম্ভব। বর্তমানে এই সুবিধাটি নিষ্ক্রিয় রয়েছে।'}
               </p>
             </div>
           </div>
@@ -662,16 +664,16 @@ export default function ClosingBillPage() {
             <div className="px-6 py-4 bg-slate-50/50 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-base">
-                  ক্লোজিং বিল শিট - {cells.find(c => c.id === primaryCellId)?.name || ''} - {getBanglaMonthLabel(selectedMonth)}
+                  {isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট'} - {cells.find(c => c.id === primaryCellId)?.name || ''} - {isEn ? selectedMonth : getBanglaMonthLabel(selectedMonth)}
                 </h3>
                 <p className="text-xs mt-0.5 font-sans">
                   {savedBill ? (
                     <span className="text-emerald-600 font-bold flex items-center gap-1">
-                      <CheckCircle size={10} /> প্রশাসন সেল কর্তৃক ডাটাবেজে চূড়ান্তকৃত ক্লোজিং শিট
+                      <CheckCircle size={10} /> {isEn ? 'Finalized closing sheet saved by Admin Cell' : 'প্রশাসন সেল কর্তৃক ডাটাবেজে চূড়ান্তকৃত ক্লোজিং শিট'}
                     </span>
                   ) : (
                     <span className="text-amber-500 font-bold flex items-center gap-1">
-                      <AlertTriangle size={10} /> খসড়া বিবরণী (ডাটাবেজে চূড়ান্ত করা হয়নি)
+                      <AlertTriangle size={10} /> {isEn ? 'Draft statement (not finalized in database yet)' : 'খসড়া বিবরণী (ডাটাবেজে চূড়ান্ত করা হয়নি)'}
                     </span>
                   )}
                 </p>
@@ -685,7 +687,7 @@ export default function ClosingBillPage() {
                     className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center gap-2 border border-slate-200/50 dark:border-slate-700 transition-colors"
                   >
                     {saving && <Loader2 className="animate-spin" size={12} />}
-                    সেভ করুন
+                    {isEn ? 'Save' : 'সেভ করুন'}
                   </button>
                 )}
                 
@@ -695,7 +697,7 @@ export default function ClosingBillPage() {
                   className="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center gap-2 border border-slate-200/50 dark:border-slate-700 transition-colors"
                 >
                   <Eye size={14} />
-                  প্রিন্ট প্রিভিউ
+                  {isEn ? 'Print Preview' : 'প্রিন্ট প্রিভিউ'}
                 </button>
 
                 <button
@@ -705,7 +707,7 @@ export default function ClosingBillPage() {
                 >
                   {generating && <Loader2 className="animate-spin" size={12} />}
                   <Printer size={14} />
-                  প্রিন্ট পিডিএফ
+                  {isEn ? 'Print PDF' : 'প্রিন্ট পিডিএফ'}
                 </button>
               </div>
             </div>
@@ -748,11 +750,13 @@ export default function ClosingBillPage() {
                       <div className="flex items-center gap-2">
                         <Lock size={16} className="text-rose-500" />
                         <span className="font-extrabold text-xs text-rose-800 dark:text-rose-300 uppercase tracking-wide">
-                          নির্বাহী প্যানেল (ডিজিএম {toBanglaDigits(dgmCount)} জন + এজিএম {toBanglaDigits(agmCount)} জন = মোট {toBanglaDigits(totalExec)} জন নির্বাহী)
+                          {isEn
+                            ? `Executive Panel (DGM ${formatNumber(dgmCount)} + AGM ${formatNumber(agmCount)} = Total ${formatNumber(totalExec)})`
+                            : `নির্বাহী প্যানেল (ডিজিএম ${toBanglaDigits(dgmCount)} জন + এজিএম ${toBanglaDigits(agmCount)} জন = মোট ${toBanglaDigits(totalExec)} জন নির্বাহী)`}
                         </span>
                       </div>
                       <span className="text-xs font-bold text-rose-600 dark:text-rose-350">
-                        নির্বাহীদের বিল সমষ্টি: ৳{toBanglaDigits(execGrand)}
+                        {isEn ? `Executive Total: ৳${formatNumber(execGrand)}` : `নির্বাহীদের বিল সমষ্টি: ৳${toBanglaDigits(execGrand)}`}
                       </span>
                     </div>
 
@@ -760,14 +764,14 @@ export default function ClosingBillPage() {
                       <table className="w-full text-sm text-center border-collapse">
                         <thead>
                           <tr className="bg-rose-50/20 dark:bg-rose-950/5 text-rose-900 dark:text-rose-300 font-bold text-xs border-b border-rose-150 dark:border-rose-900/30 uppercase tracking-wider">
-                            <th className="py-2.5 px-3 w-10">ক্রমিক</th>
-                            <th className="py-2.5 px-3 text-left">নির্বাহীর নাম</th>
-                            <th className="py-2.5 px-3">পদবী</th>
-                            <th className="py-2.5 px-3">ব্যাংক আইডি</th>
-                            <th className="py-2.5 px-3">মোবাইল নম্বর</th>
-                            <th className="py-2.5 px-3">ভাতার পরিমাণ</th>
-                            <th className="py-2.5 px-3">রেভেনিউ স্ট্যাম্প</th>
-                            <th className="py-2.5 px-3">প্রাপ্তব্য</th>
+                            <th className="py-2.5 px-3 w-10">{isEn ? 'SL' : 'ক্রমিক'}</th>
+                            <th className="py-2.5 px-3 text-left">{isEn ? 'Executive Name' : 'নির্বাহীর নাম'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Designation' : 'পদবী'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Bank ID' : 'ব্যাংক আইডি'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Mobile No.' : 'মোবাইল নম্বর'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Allowance' : 'ভাতার পরিমাণ'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Revenue Stamp' : 'রেভেনিউ স্ট্যাম্প'}</th>
+                            <th className="py-2.5 px-3">{isEn ? 'Net Payable' : 'প্রাপ্তব্য'}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-rose-50 dark:divide-rose-950/20">
@@ -791,7 +795,7 @@ export default function ClosingBillPage() {
 
                           <tr className="bg-rose-100/80 dark:bg-rose-900/60 font-bold border-t border-rose-200 dark:border-rose-800">
                             <td colSpan={5} className="py-3 px-4 text-right pr-6 text-rose-900 dark:text-rose-200 text-xs">
-                              সর্বমোট (নির্বাহী প্যানেল) =
+                              {isEn ? 'Total (Executive Panel) =' : 'সর্বমোট (নির্বাহী প্যানেল) ='}
                             </td>
                             <td className="py-3 px-4 font-sans font-bold text-rose-900 dark:text-rose-200">
                               ৳{toBanglaDigits(execClaim)}/-
@@ -831,11 +835,11 @@ export default function ClosingBillPage() {
                       <div className="flex items-center gap-2">
                         <Users size={16} className="text-slate-400" />
                         <span className="font-extrabold text-xs text-slate-800 dark:text-slate-50 uppercase tracking-wide">
-                          সেল: {cell.name} ({cellRecs.length} জন কর্মকর্তা)
+                          {isEn ? `Cell: ${cell.name} (${formatNumber(cellRecs.length)} officers)` : `সেল: ${cell.name} (${cellRecs.length} জন কর্মকর্তা)`}
                         </span>
                       </div>
                       <div className="flex items-center gap-4 text-xs font-bold text-slate-500">
-                        <span>সেলের ক্লোজিং ভাতা সমষ্টি: ৳{toBanglaDigits(cellGrand)}</span>
+                        <span>{isEn ? `Cell Total Closing Bill: ৳${formatNumber(cellGrand)}` : `সেলের ক্লোজিং ভাতা সমষ্টি: ৳${toBanglaDigits(cellGrand)}`}</span>
                         {isCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
                       </div>
                     </div>
@@ -845,14 +849,14 @@ export default function ClosingBillPage() {
                         <table className="w-full text-sm text-center border-collapse">
                           <thead>
                             <tr className="bg-slate-50/50 dark:bg-slate-950/10 text-slate-500 dark:text-slate-400 font-bold text-xs border-b border-slate-100 dark:border-slate-800 uppercase tracking-wider">
-                              <th className="py-2.5 px-3 w-10">ক্রমিক</th>
-                              <th className="py-2.5 px-3 text-left">কর্মকর্তার নাম</th>
-                              <th className="py-2.5 px-3">পদবী</th>
-                              <th className="py-2.5 px-3">ব্যাংক আইডি</th>
-                              <th className="py-2.5 px-3">মোবাইল নম্বর</th>
-                              <th className="py-2.5 px-3">ভাতার পরিমাণ</th>
-                              <th className="py-2.5 px-3">রেভেনিউ স্ট্যাম্প</th>
-                              <th className="py-2.5 px-3">প্রাপ্তব্য</th>
+                              <th className="py-2.5 px-3 w-10">{isEn ? 'SL' : 'ক্রমিক'}</th>
+                              <th className="py-2.5 px-3 text-left">{isEn ? 'Officer Name' : 'কর্মকর্তার নাম'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Designation' : 'পদবী'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Bank ID' : 'ব্যাংক আইডি'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Mobile No.' : 'মোবাইল নম্বর'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Allowance' : 'ভাতার পরিমাণ'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Revenue Stamp' : 'রেভেনিউ স্ট্যাম্প'}</th>
+                              <th className="py-2.5 px-3">{isEn ? 'Net Payable' : 'প্রাপ্তব্য'}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -877,7 +881,7 @@ export default function ClosingBillPage() {
                             {/* Total Row */}
                             <tr className="bg-slate-100/80 dark:bg-slate-900/60 font-bold border-t border-slate-200 dark:border-slate-800">
                               <td colSpan={5} className="py-3 px-4 text-right pr-6 text-slate-800 dark:text-slate-200 text-xs">
-                                সর্বমোট (১ থেকে {toBanglaDigits(cellRecs.length)} নং কর্মকর্তা) =
+                                {isEn ? `Total (${formatNumber(cellRecs.length)} officers) =` : `সর্বমোট (১ থেকে ${toBanglaDigits(cellRecs.length)} নং কর্মকর্তা) =`}
                               </td>
                               <td className="py-3 px-4 font-sans font-bold text-slate-800 dark:text-slate-200">
                                 ৳{toBanglaDigits(cellClaim)}/-
@@ -900,15 +904,15 @@ export default function ClosingBillPage() {
               {/* Grand summary banner */}
               <div className="bg-indigo-50/30 dark:bg-indigo-950/10 border-2 border-indigo-500 dark:border-indigo-800/80 rounded-2xl p-6 shadow-sm text-center">
                 <p className="text-sm sm:text-base md:text-lg font-black text-slate-800 dark:text-slate-100 leading-relaxed font-sans">
-                  <strong>সেলের প্রাপ্তব্য টাকার পরিমাণ = ৳{toBanglaDigits(totalClaimAll)}/-</strong> &nbsp;&nbsp;&nbsp;&nbsp;
-                  <strong>রেভেনিউ স্ট্যাম্প = ৳{toBanglaDigits(totalStampAll)}/-</strong> &nbsp;&nbsp;&nbsp;&nbsp;
-                  <span className="text-emerald-600 dark:text-emerald-400 font-black">প্রাপ্তব্য = ৳{toBanglaDigits(grandTotalAll)}/-</span>
+                  <strong>{isEn ? `Total Claim = ৳${formatNumber(totalClaimAll)}/-` : `সেলের প্রাপ্তব্য টাকার পরিমাণ = ৳${toBanglaDigits(totalClaimAll)}/-`}</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+                  <strong>{isEn ? `Revenue Stamp = ৳${formatNumber(totalStampAll)}/-` : `রেভেনিউ স্ট্যাম্প = ৳${toBanglaDigits(totalStampAll)}/-`}</strong> &nbsp;&nbsp;&nbsp;&nbsp;
+                  <span className="text-emerald-600 dark:text-emerald-400 font-black">{isEn ? `Net Payable = ৳${formatNumber(grandTotalAll)}/-` : `প্রাপ্তব্য = ৳${toBanglaDigits(grandTotalAll)}/-`}</span>
                 </p>
               </div>
 
               {/* Words Summary */}
               <div className="p-5 bg-indigo-50/10 dark:bg-indigo-950/5 border border-indigo-150/20 dark:border-indigo-900/10 rounded-2xl">
-                <p className="text-xs font-bold text-slate-500">কথায় সর্বমোট প্রাপ্তব্য:</p>
+                <p className="text-xs font-bold text-slate-500">{isEn ? 'Total Payable in Words (BDT):' : 'কথায় সর্বমোট প্রাপ্তব্য:'}</p>
                 <p className="text-sm text-indigo-650 dark:text-indigo-400 font-extrabold mt-1">{getBanglaNumberWords(grandTotalAll)}</p>
               </div>
 
@@ -920,9 +924,9 @@ export default function ClosingBillPage() {
               <Lock size={28} />
             </div>
             <div className="space-y-2">
-              <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-lg">ক্লোজিং বিল প্রস্তুত করা হয়নি</h3>
+              <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-lg">{isEn ? 'Closing Bill Not Prepared' : 'ক্লোজিং বিল প্রস্তুত করা হয়নি'}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
-                এই সেলে এই মাসের কোনো কর্মকর্তা ডেটাবেজে তালিকাভুক্ত নেই।
+                {isEn ? 'No officers are listed in this cell for this month.' : 'এই সেলে এই মাসের কোনো কর্মকর্তা ডেটাবেজে তালিকাভুক্ত নেই।'}
               </p>
             </div>
           </div>
@@ -935,8 +939,8 @@ export default function ClosingBillPage() {
               
               <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                  <h4 className="font-extrabold text-slate-800 dark:text-slate-50 text-sm">ইন-পেজ ক্লোজিং বিল প্রিন্ট প্রিভিউ</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">নতুন ট্যাবে ওপেন না করে সরাসরি ড্যাশবোর্ড থেকে প্রিভিউ করুন।</p>
+                  <h4 className="font-extrabold text-slate-800 dark:text-slate-50 text-sm">{isEn ? 'In-Page Closing Bill Print Preview' : 'ইন-পেজ ক্লোজিং বিল প্রিন্ট প্রিভিউ'}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5">{isEn ? 'Preview directly here without opening a new tab.' : 'নতুন ট্যাবে ওপেন না করে সরাসরি ড্যাশবোর্ড থেকে প্রিভিউ করুন।'}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button 
@@ -950,7 +954,7 @@ export default function ClosingBillPage() {
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-md cursor-pointer"
                   >
                     <Printer size={13} />
-                    প্রিন্ট করুন
+                    {isEn ? 'Print' : 'প্রিন্ট করুন'}
                   </button>
                   <button 
                     onClick={() => setIsPreviewOpen(false)}

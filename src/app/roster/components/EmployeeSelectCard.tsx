@@ -4,7 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { Employee, Holiday, LeaveRecord } from '../types';
 import EmployeeCalendarPicker from './EmployeeCalendarPicker';
-import { toBanglaDigits } from '@/lib/bengali-converter';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface EmployeeSelectCardProps {
   employee: Employee;
@@ -39,6 +39,8 @@ export default function EmployeeSelectCard({
   onPrevMonth,
   onNextMonth
 }: EmployeeSelectCardProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const datesCount = selectedDates?.length || 0;
 
   const formattedName = employee.name.startsWith('জনাব') || employee.name.startsWith('জনাবা') || employee.name.startsWith('ডাঃ') || employee.name.startsWith('ড.')
@@ -94,13 +96,13 @@ export default function EmployeeSelectCard({
 
         <div className="flex items-center gap-2.5 shrink-0">
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/30 whitespace-nowrap">
-            {toBanglaDigits(datesCount)} দিন নির্বাচিত
+            {formatNumber(datesCount)} {isEn ? 'day(s) selected' : 'দিন নির্বাচিত'}
           </span>
           <button
             type="button"
             onClick={() => onToggle(employee.id)}
             className="p-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-            title="তালিকা থেকে বাদ দিন"
+            title={isEn ? 'Remove from list' : 'তালিকা থেকে বাদ দিন'}
           >
             <X size={16} />
           </button>

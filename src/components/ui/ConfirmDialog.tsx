@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -17,15 +18,20 @@ interface ConfirmDialogProps {
 
 export function ConfirmDialog({
   isOpen,
-  title = 'আপনি কি নিশ্চিত?',
+  title,
   description,
-  confirmText = 'হ্যাঁ, নিশ্চিত করুন',
-  cancelText = 'বাতিল',
+  confirmText,
+  cancelText,
   variant = 'danger',
   isLoading = false,
   onConfirm,
   onCancel
 }: ConfirmDialogProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
+  const resolvedTitle = title ?? (isEn ? 'Are you sure?' : 'আপনি কি নিশ্চিত?');
+  const resolvedConfirmText = confirmText ?? (isEn ? 'Yes, Confirm' : 'হ্যাঁ, নিশ্চিত করুন');
+  const resolvedCancelText = cancelText ?? (isEn ? 'Cancel' : 'বাতিল');
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -69,7 +75,7 @@ export function ConfirmDialog({
           </div>
           <div className="flex-1 min-w-0">
             <h3 id="confirm-dialog-title" className="font-bold text-base text-slate-900 dark:text-slate-100">
-              {title}
+              {resolvedTitle}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
               {description}
@@ -78,7 +84,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            aria-label="বন্ধ করুন"
+            aria-label={isEn ? 'Close' : 'বন্ধ করুন'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 rounded-lg cursor-pointer"
           >
             <X size={16} />
@@ -90,19 +96,19 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            aria-label={cancelText}
+            aria-label={resolvedCancelText}
             className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
           >
-            {cancelText}
+            {resolvedCancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            aria-label={confirmText}
+            aria-label={resolvedConfirmText}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50 ${style.confirmBtn}`}
           >
-            {isLoading ? 'প্রক্রিয়াধীন...' : confirmText}
+            {isLoading ? (isEn ? 'Processing...' : 'প্রক্রিয়াধীন...') : resolvedConfirmText}
           </button>
         </div>
       </div>

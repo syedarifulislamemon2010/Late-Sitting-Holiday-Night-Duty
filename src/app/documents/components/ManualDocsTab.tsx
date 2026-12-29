@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CardSkeleton } from '@/components/ui/Skeleton';
@@ -93,6 +94,8 @@ export default function ManualDocsTab({
   onOpenRenameModal,
   onToggleVisibility,
 }: ManualDocsTabProps) {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const getFileIcon = (fileType: string) => {
     const type = fileType.toLowerCase();
     if (type === 'pdf') {
@@ -124,7 +127,7 @@ export default function ManualDocsTab({
   const formatDateBengali = (dateStr: string) => {
     try {
       const date = new Date(dateStr);
-      return date.toLocaleDateString('bn-BD', {
+      return date.toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -155,13 +158,17 @@ export default function ManualDocsTab({
     const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
     
     if (!allowedExtensions.includes(fileExt)) {
-      alert('অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।');
+      alert(
+        isEn
+          ? 'Unsupported file format. Only PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP files are allowed.'
+          : 'অসমর্থিত ফাইল ফরম্যাট। শুধুমাত্র PDF, Word, Excel, JPG, PNG, GIF, TXT, CSV, ZIP ফাইল আপলোড করা যাবে।'
+      );
       setManualSelectedFile(null);
       return;
     }
     
     if (file.size > 10 * 1024 * 1024) {
-      alert('ফাইল সাইজ ১০ মেগাবাইটের বেশি হতে পারবে না।');
+      alert(isEn ? 'File size cannot exceed 10 MB.' : 'ফাইল সাইজ ১০ মেগাবাইটের বেশি হতে পারবে না।');
       setManualSelectedFile(null);
       return;
     }
@@ -243,7 +250,7 @@ export default function ManualDocsTab({
           title={
             <span className="flex items-center gap-2">
               <UploadCloud size={20} className="text-emerald-600 dark:text-emerald-400" />
-              নতুন ডকুমেন্ট আপলোড
+              {isEn ? 'Upload New Document' : 'নতুন ডকুমেন্ট আপলোড'}
             </span>
           }
           topBorderAccent="success"
@@ -295,11 +302,11 @@ export default function ManualDocsTab({
                       {manualSelectedFile.name}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-medium font-sans">
-                      সাইজ: {formatFileSize(manualSelectedFile.size)}
+                      {isEn ? 'Size:' : 'সাইজ:'} {formatFileSize(manualSelectedFile.size)}
                     </p>
                   </div>
                   <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                    সংযুক্ত করা হয়েছে
+                    {isEn ? 'Attached' : 'সংযুক্ত করা হয়েছে'}
                   </span>
                 </div>
               ) : (
@@ -309,14 +316,14 @@ export default function ManualDocsTab({
                   </div>
                   <div>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                      এখানে ড্রাগ করে ফাইলটি ফেলুন অথবা
+                      {isEn ? 'Drag and drop file here or' : 'এখানে ড্রাগ করে ফাইলটি ফেলুন অথবা'}
                     </p>
                     <p className="text-xs text-indigo-500 font-semibold mt-1">
-                      কম্পিউটার থেকে ব্রাউজ করুন
+                      {isEn ? 'Browse from computer' : 'কম্পিউটার থেকে ব্রাউজ করুন'}
                     </p>
                   </div>
                   <p className="text-xs text-slate-400 dark:text-slate-400 font-medium">
-                    PDF, Word, Excel, JPG, PNG, GIF, ZIP (সর্বোচ্চ ১০ এমবি)
+                    {isEn ? 'PDF, Word, Excel, JPG, PNG, GIF, ZIP (Max 10 MB)' : `PDF, Word, Excel, JPG, PNG, GIF, ZIP (সর্বোচ্চ ${formatNumber(10)} এমবি)`}
                   </p>
                 </div>
               )}
@@ -325,12 +332,12 @@ export default function ManualDocsTab({
             {manualSelectedFile && (
               <div className="space-y-1.5 animate-fadeIn">
                 <label htmlFor="manualCustomName" className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                  ফাইলের নাম (ঐচ্ছিক)
+                  {isEn ? 'File Name (Optional)' : 'ফাইলের নাম (ঐচ্ছিক)'}
                 </label>
                 <input
                   id="manualCustomName"
                   type="text"
-                  placeholder="নথির টাইটেল লিখুন"
+                  placeholder={isEn ? 'Enter document title' : 'নথির টাইটেল লিখুন'}
                   value={manualCustomName}
                   onChange={(e) => setManualCustomName(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-sm focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500 transition-all"
@@ -348,7 +355,7 @@ export default function ManualDocsTab({
                   className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer h-4 w-4"
                 />
                 <label htmlFor="manualIsVisibleToUsers" className="text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                  অন্যান্য ইউজারদের দেখার অনুমতি দিন
+                  {isEn ? 'Allow other users to view' : 'অন্যান্য ইউজারদের দেখার অনুমতি দিন'}
                 </label>
               </div>
             )}
@@ -363,12 +370,12 @@ export default function ManualDocsTab({
                   {manualUploading ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      <span>আপলোড হচ্ছে...</span>
+                      <span>{isEn ? 'Uploading...' : 'আপলোড হচ্ছে...'}</span>
                     </>
                   ) : (
                     <>
                       <UploadCloud size={14} />
-                      <span>আর্কাইভে যুক্ত করুন</span>
+                      <span>{isEn ? 'Add to Archive' : 'আর্কাইভে যুক্ত করুন'}</span>
                     </>
                   )}
                 </button>
@@ -381,7 +388,7 @@ export default function ManualDocsTab({
                   }}
                   className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold transition-all border border-slate-200 dark:border-slate-700"
                 >
-                  বাতিল
+                  {isEn ? 'Cancel' : 'বাতিল'}
                 </button>
               </div>
             )}
@@ -401,7 +408,7 @@ export default function ManualDocsTab({
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                   <input
                     type="text"
-                    placeholder="নথির নাম দিয়ে অনুসন্ধান করুন..."
+                    placeholder={isEn ? 'Search by document name...' : 'নথির নাম দিয়ে অনুসন্ধান করুন...'}
                     value={manualDocsSearchQuery}
                     onChange={(e) => setManualDocsSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-500"
@@ -419,7 +426,7 @@ export default function ManualDocsTab({
                     }`}
                   >
                     <Filter size={14} />
-                    <span>ফিল্টারসমূহ</span>
+                    <span>{isEn ? 'Filters' : 'ফিল্টারসমূহ'}</span>
                     {(filterFileType !== 'ALL' || filterDateRange !== 'ALL' || filterSize !== 'ALL') && (
                       <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse" />
                     )}
@@ -431,10 +438,10 @@ export default function ManualDocsTab({
                     onChange={(e) => setSortByManual(e.target.value as 'date-desc' | 'date-asc' | 'size-desc' | 'size-asc')}
                     className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/30 text-xs font-semibold text-slate-600 dark:text-slate-300 focus:outline-none focus:border-indigo-500 transition-all cursor-pointer"
                   >
-                    <option value="date-desc">আপলোড তারিখ (নতুন আগে)</option>
-                    <option value="date-asc">আপলোড তারিখ (পুরাতন আগে)</option>
-                    <option value="size-desc">সাইজ (বড় আগে)</option>
-                    <option value="size-asc">সাইজ (ছোট আগে)</option>
+                    <option value="date-desc">{isEn ? 'Upload Date (Newest)' : 'আপলোড তারিখ (নতুন আগে)'}</option>
+                    <option value="date-asc">{isEn ? 'Upload Date (Oldest)' : 'আপলোড তারিখ (পুরাতন আগে)'}</option>
+                    <option value="size-desc">{isEn ? 'Size (Largest)' : 'সাইজ (বড় আগে)'}</option>
+                    <option value="size-asc">{isEn ? 'Size (Smallest)' : 'সাইজ (ছোট আগে)'}</option>
                   </select>
                 </div>
               </div>
@@ -442,46 +449,46 @@ export default function ManualDocsTab({
               {showManualFilters && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 border border-slate-200/50 dark:border-slate-800/60 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20 animate-fadeIn">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ফাইলের ধরণ</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'File Format' : 'ফাইলের ধরণ'}</label>
                     <select
                       value={filterFileType}
                       onChange={(e) => setFilterFileType(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="ALL">সকল ফরম্যাট (All)</option>
+                      <option value="ALL">{isEn ? 'All Formats' : 'সকল ফরম্যাট (All)'}</option>
                       <option value="pdf">PDF (.pdf)</option>
                       <option value="word">Word Document (.docx, .doc)</option>
                       <option value="excel">Excel Spreadsheet (.xlsx, .xls, .csv)</option>
-                      <option value="image">ছবি / Images (.png, .jpg, .jpeg, .gif)</option>
-                      <option value="other">অন্যান্য / Others</option>
+                      <option value="image">{isEn ? 'Images (.png, .jpg, .jpeg, .gif)' : 'ছবি / Images (.png, .jpg, .jpeg, .gif)'}</option>
+                      <option value="other">{isEn ? 'Others' : 'অন্যান্য / Others'}</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">আপলোডের সময়</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'Upload Time' : 'আপলোডের সময়'}</label>
                     <select
                       value={filterDateRange}
                       onChange={(e) => setFilterDateRange(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="ALL">সকল সময় (All Time)</option>
-                      <option value="today">আজকে (Today)</option>
-                      <option value="week">গত ৭ দিন (Last 7 Days)</option>
-                      <option value="month">গত ৩০ দিন (Last 30 Days)</option>
+                      <option value="ALL">{isEn ? 'All Time' : 'সকল সময় (All Time)'}</option>
+                      <option value="today">{isEn ? 'Today' : 'আজকে (Today)'}</option>
+                      <option value="week">{isEn ? 'Last 7 Days' : 'গত ৭ দিন (Last 7 Days)'}</option>
+                      <option value="month">{isEn ? 'Last 30 Days' : 'গত ৩০ দিন (Last 30 Days)'}</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">ফাইলের সাইজ</label>
+                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'File Size' : 'ফাইলের সাইজ'}</label>
                     <select
                       value={filterSize}
                       onChange={(e) => setFilterSize(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="ALL">সকল সাইজ (All)</option>
-                      <option value="small">ছোট (&lt; ১ MB)</option>
-                      <option value="medium">মাঝারি (১ MB - ৫ MB)</option>
-                      <option value="large">বড় (&gt; ৫ MB)</option>
+                      <option value="ALL">{isEn ? 'All Sizes' : 'সকল সাইজ (All)'}</option>
+                      <option value="small">{isEn ? 'Small (< 1 MB)' : `ছোট (< ${formatNumber(1)} MB)`}</option>
+                      <option value="medium">{isEn ? 'Medium (1 MB - 5 MB)' : `মাঝারি (${formatNumber(1)} MB - ${formatNumber(5)} MB)`}</option>
+                      <option value="large">{isEn ? 'Large (> 5 MB)' : `বড় (> ${formatNumber(5)} MB)`}</option>
                     </select>
                   </div>
                 </div>
@@ -493,11 +500,11 @@ export default function ManualDocsTab({
             ) : filteredManualDocs.length === 0 ? (
               <EmptyState
                 icon={FileText}
-                title="কোনো ফাইল পাওয়া যায়নি"
+                title={isEn ? 'No files found' : 'কোনো ফাইল পাওয়া যায়নি'}
                 description={
                   manualDocsSearchQuery || filterFileType !== 'ALL' || filterDateRange !== 'ALL' || filterSize !== 'ALL' 
-                    ? 'আপনার ফিল্টার বা অনুসন্ধানকৃত নাম অনুযায়ী কোনো ফাইল খুঁজে পাওয়া যায়নি।' 
-                    : 'সংরক্ষণাগারটিতে এখনও কোনো ফাইল আপলোড করে যুক্ত করা হয়নি।'
+                    ? isEn ? 'No files matched your filters or search query.' : 'আপনার ফিল্টার বা অনুসন্ধানকৃত নাম অনুযায়ী কোনো ফাইল খুঁজে পাওয়া যায়নি।' 
+                    : isEn ? 'No files have been uploaded to the archive yet.' : 'সংরক্ষণাগারটিতে এখনও কোনো ফাইল আপলোড করে যুক্ত করা হয়নি।'
                 }
               />
             ) : (
@@ -527,7 +534,7 @@ export default function ManualDocsTab({
                           </span>
                           {doc.uploadedBy && (
                             <span className="flex items-center gap-1">
-                              <span className="font-bold">আপলোডকারী:</span>
+                              <span className="font-bold">{isEn ? 'Uploaded By:' : 'আপলোডকারী:'}</span>
                               <span className="bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded-md text-xs font-sans">
                                 @{doc.uploadedBy}
                               </span>
@@ -537,7 +544,7 @@ export default function ManualDocsTab({
                           {/* Visibility status */}
                           {currentUser?.role === 'ADMIN' && (
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-bold text-slate-400">দৃশ্যমানতা:</span>
+                              <span className="font-bold text-slate-400">{isEn ? 'Visibility:' : 'দৃশ্যমানতা:'}</span>
                               <button
                                 onClick={() => onToggleVisibility(doc.id, !doc.isVisibleToUsers)}
                                 className={`px-2 py-0.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
@@ -545,16 +552,16 @@ export default function ManualDocsTab({
                                     ? 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30'
                                     : 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800'
                                 }`}
-                                title="দৃশ্যমানতা পরিবর্তন করতে ক্লিক করুন"
+                                title={isEn ? 'Click to change visibility' : 'দৃশ্যমানতা পরিবর্তন করতে ক্লিক করুন'}
                               >
-                                {doc.isVisibleToUsers ? 'সকলের জন্য উন্মুক্ত' : 'ব্যক্তিগত'}
+                                {doc.isVisibleToUsers ? (isEn ? 'Public to All' : 'সকলের জন্য উন্মুক্ত') : (isEn ? 'Private' : 'ব্যক্তিগত')}
                               </button>
                             </div>
                           )}
                           {currentUser?.role !== 'ADMIN' && doc.isVisibleToUsers && (
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30 px-2 py-0.5 rounded-full text-xs font-bold">
-                                অ্যাডমিন কর্তৃক শেয়ারকৃত
+                                {isEn ? 'Shared by Admin' : 'অ্যাডমিন কর্তৃক শেয়ারকৃত'}
                               </span>
                             </div>
                           )}
@@ -569,10 +576,10 @@ export default function ManualDocsTab({
                             type="button"
                             onClick={() => handlePrintPreview(doc.id, doc.filePath, doc.name, doc.fileType)}
                             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition-all cursor-pointer border border-indigo-100/50 dark:border-indigo-950/30"
-                            title="প্রিন্ট প্রিভিউ"
+                            title={isEn ? 'Print Preview' : 'প্রিন্ট প্রিভিউ'}
                           >
                             <Printer size={12} />
-                            <span>প্রিন্ট প্রিভিউ</span>
+                            <span>{isEn ? 'Print Preview' : 'প্রিন্ট প্রিভিউ'}</span>
                           </button>
                         ) : (
                           <a 
@@ -580,10 +587,10 @@ export default function ManualDocsTab({
                             target="_blank" 
                             rel="noopener noreferrer"
                             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition-all border border-indigo-100/50"
-                            title="ভিউ করুন"
+                            title={isEn ? 'View' : 'ভিউ করুন'}
                           >
                             <Eye size={12} />
-                            <span>দেখুন</span>
+                            <span>{isEn ? 'View' : 'দেখুন'}</span>
                           </a>
                         )}
                         
@@ -591,20 +598,20 @@ export default function ManualDocsTab({
                           href={doc.filePath} 
                           download={`${doc.name}.${doc.fileType}`}
                           className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-bold transition-all border border-slate-200/50 dark:border-slate-700"
-                          title="ডাউনলোড করুন"
+                          title={isEn ? 'Download' : 'ডাউনলোড করুন'}
                         >
                           <FileDown size={12} />
-                          <span>ডাউনলোড</span>
+                          <span>{isEn ? 'Download' : 'ডাউনলোড'}</span>
                         </a>
 
                         {(currentUser?.role === 'ADMIN' || doc.uploadedBy === currentUser?.username) && (
                           <button 
                             onClick={() => onOpenRenameModal(doc)}
                             className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-bold transition-all border border-slate-200 dark:border-slate-700"
-                            title="রিনেইম করুন"
+                            title={isEn ? 'Rename' : 'রিনেইম করুন'}
                           >
                             <FileSignature size={12} />
-                            <span>রিনেইম</span>
+                            <span>{isEn ? 'Rename' : 'রিনেইম'}</span>
                           </button>
                         )}
                       </div>
@@ -613,7 +620,7 @@ export default function ManualDocsTab({
                         <button 
                           onClick={() => onDeleteManualDoc(doc.id)}
                           className="p-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-500 dark:text-red-400 rounded-lg transition-all"
-                          title="মুছে ফেলুন"
+                          title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -627,9 +634,9 @@ export default function ManualDocsTab({
 
           {!loadingManualDocs && filteredManualDocs.length > 0 && (
             <div className="border-t border-slate-100 dark:border-slate-800/60 pt-4 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-              <span className="font-semibold">ডিউটি বিল ও অফিস আদেশ নথি সংরক্ষণাগার</span>
+              <span className="font-semibold">{isEn ? 'Duty Bill & Office Order Document Archive' : 'ডিউটি বিল ও অফিস আদেশ নথি সংরক্ষণাগার'}</span>
               <span className="bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
-                নিরাপদ স্টোরেজ
+                {isEn ? 'Secure Storage' : 'নিরাপদ স্টোরেজ'}
               </span>
             </div>
           )}

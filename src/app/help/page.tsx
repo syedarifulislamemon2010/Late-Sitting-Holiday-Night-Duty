@@ -9,40 +9,27 @@ export default function HelpPage() {
   const isEn = lang === 'en';
   const [searchFaq, setSearchFaq] = useState('');
 
-  const faqs = [
-    {
-      q: 'কিভাবে নতুন ডিউটি যোগ করব?',
-      a: 'ডিউটি যোগ করতে হলে প্রথমে "কর্মকর্তাবৃন্দ" মেনু থেকে কর্মকর্তা নির্বাচন করুন, তারপর "নতুন ডিউটি যোগ করুন" বাটনে ক্লিক করে ডিউটির বিবরণ ও তারিখ দিন।'
-    },
-    {
-      q: 'কিভাবে অফিস অর্ডার তৈরি করব?',
-      a: '"লেট হলি নাইট অর্ডার" মেনুতে যান, সেখানে নতুন অর্ডার তৈরির অপশন পাবেন। প্রয়োজনীয় কর্মকর্তাদের সিলেক্ট করে অর্ডার জেনারেট করুন।'
-    },
-    {
-      q: 'কিভাবে বিল প্রিন্ট করব?',
-      a: '"বিল প্রস্তুতকরণ" বা "লাঞ্চ বিল শিট" মেনুতে গিয়ে নির্দিষ্ট মাসের বিল প্রিন্ট করতে পারবেন। প্রতিটি রেকর্ডের পাশে প্রিন্ট আইকন থাকে।'
-    },
-    {
-      q: 'কিভাবে ছুটির আবেদন করব?',
-      a: '"ছুটির আবেদন" মেনুতে গিয়ে "নতুন আবেদন" বাটনে ক্লিক করুন। ফর্মটি পূরণ করে সাবমিট করুন।'
-    },
-    {
-      q: 'কিভাবে রোস্টার আপলোড করব?',
-      a: '"লেট হলি নাইট অর্ডার" অংশে গিয়ে আপনি মাসের ডিউটি রোস্টার তৈরি করতে পারবেন।'
-    },
-    {
-      q: 'কিভাবে ডকুমেন্ট আর্কাইভ করব?',
-      a: '"নথিপত্র আর্কাইভ" মেনুতে গিয়ে প্রয়োজনীয় ডকুমেন্ট আপলোড করে রাখতে পারবেন।'
-    },
-    {
-      q: 'ডার্ক মোড কিভাবে চালু করব?',
-      a: 'আপনার ডিভাইসের থিম অনুযায়ী স্বয়ংক্রিয়ভাবে ডার্ক মোড কাজ করবে, তবে নেভিগেশন বারের সুইচ দিয়েও ডার্ক/লাইট মোড পরিবর্তন করা যায়।'
-    },
-    {
-      q: 'ভাষা পরিবর্তন কিভাবে করব?',
-      a: 'অ্যাপের নেভিগেশন বারে থাকা "BN | EN" বাটন থেকে বাংলা ও ইংরেজি পরিবর্তন করা যায়।'
-    }
-  ];
+  const faqs = isEn
+    ? [
+        { q: 'How do I add a new duty?', a: 'Go to Duty Orders & Roster or Dashboard calendar, select officers/dates and the duty category to assign duties.' },
+        { q: 'How do I generate an office order?', a: 'Open Duty Orders & Roster, review pending duties and click Generate / Print Preview to prepare the office order.' },
+        { q: 'How do I print bills?', a: 'Visit Bill Preparation or Lunch Bill Sheet to calculate, review, and print allowance bills.' },
+        { q: 'How do I apply for leave?', a: 'Go to Leave Applications, fill in your leave dates and details, and submit.' },
+        { q: 'How do I upload a duty roster?', a: 'In Duty Orders & Roster, use the Roster Image AI OCR import section at the bottom of the assignment panel.' },
+        { q: 'How do I archive documents?', a: 'Open Documents Archive to upload and organize PDFs, orders, and bills.' },
+        { q: 'How do I toggle Dark Mode?', a: 'Click the Moon/Sun icon in the top navigation bar to switch between Dark and Light modes.' },
+        { q: 'How do I switch language?', a: 'Click the BN / EN toggle button in the top navigation bar to switch between Bangla and English.' }
+      ]
+    : [
+        { q: 'কিভাবে নতুন ডিউটি যোগ করব?', a: 'ডিউটি যোগ করতে হলে প্রথমে "কর্মকর্তাবৃন্দ" মেনু থেকে কর্মকর্তা নির্বাচন করুন, তারপর "নতুন ডিউটি যোগ করুন" বাটনে ক্লিক করে ডিউটির বিবরণ ও তারিখ দিন।' },
+        { q: 'কিভাবে অফিস অর্ডার তৈরি করব?', a: '"লেট হলি নাইট অর্ডার" মেনুতে যান, সেখানে নতুন অর্ডার তৈরির অপশন পাবেন। প্রয়োজনীয় কর্মকর্তাদের সিলেক্ট করে অর্ডার জেনারেট করুন।' },
+        { q: 'কিভাবে বিল প্রিন্ট করব?', a: '"বিল প্রস্তুতকরণ" বা "লাঞ্চ বিল শিট" মেনুতে গিয়ে নির্দিষ্ট মাসের বিল প্রিন্ট করতে পারবেন। প্রতিটি রেকর্ডের পাশে প্রিন্ট আইকন থাকে।' },
+        { q: 'কিভাবে ছুটির আবেদন করব?', a: '"ছুটির আবেদন" মেনুতে গিয়ে "নতুন আবেদন" বাটনে ক্লিক করুন। ফর্মটি পূরণ করে সাবমিট করুন।' },
+        { q: 'কিভাবে রোস্টার আপলোড করব?', a: '"লেট হলি নাইট অর্ডার" অংশে গিয়ে আপনি মাসের ডিউটি রোস্টার তৈরি করতে পারবেন।' },
+        { q: 'কিভাবে ডকুমেন্ট আর্কাইভ করব?', a: '"নথিপত্র আর্কাইভ" মেনুতে গিয়ে প্রয়োজনীয় ডকুমেন্ট আপলোড করে রাখতে পারবেন।' },
+        { q: 'ডার্ক মোড কিভাবে চালু করব?', a: 'আপনার ডিভাইসের থিম অনুযায়ী স্বয়ংক্রিয়ভাবে ডার্ক মোড কাজ করবে, তবে নেভিগেশন বারের সুইচ দিয়েও ডার্ক/লাইট মোড পরিবর্তন করা যায়।' },
+        { q: 'ভাষা পরিবর্তন কিভাবে করব?', a: 'অ্যাপের নেভিগেশন বারে থাকা "BN | EN" বাটন থেকে বাংলা ও ইংরেজি পরিবর্তন করা যায়।' }
+      ];
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -84,8 +71,8 @@ export default function HelpPage() {
                   type="text"
                   value={searchFaq}
                   onChange={(e) => setSearchFaq(e.target.value)}
-                  placeholder="প্রশ্ন খুঁজুন..."
-                  aria-label="FAQ খুঁজুন"
+                  placeholder={isEn ? 'Search questions...' : 'প্রশ্ন খুঁজুন...'}
+                  aria-label={isEn ? 'Search FAQ' : 'FAQ খুঁজুন'}
                   className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>

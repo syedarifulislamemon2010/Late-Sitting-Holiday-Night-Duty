@@ -57,12 +57,12 @@ export default function CommandPalette() {
 
   // Navigation pages list
   const pages: SearchResultItem[] = [
-    { id: 'p-1', title: 'ডিউটি রোস্টার ও অফিস আদেশ', subtitle: 'Late Sitting, Holiday, Night Shift Duty Management', category: 'পেজ', href: '/roster', icon: Calendar },
-    { id: 'p-2', title: 'কর্মকর্তা তালিকা ও ডিরেক্টরি', subtitle: 'Employee Management & Seniority Hierarchy', category: 'পেজ', href: '/employees', icon: User },
-    { id: 'p-3', title: 'হার্ডওয়্যার রিকুইজিশন পোর্টাল', subtitle: 'Hardware & UPS Requisition Notes', category: 'পেজ', href: '/hardware-requisition', icon: HardDrive },
-    { id: 'p-4', title: 'ছুটির আবেদন ফরম প্রস্তুতকরণ', subtitle: 'Casual, Station Leave & Sandwich Rule', category: 'পেজ', href: '/leave', icon: FileText },
-    { id: 'p-5', title: 'ডকুমেন্ট আর্কাইভ ও বিল বিবরণী', subtitle: 'Lunch Bill Sheets & Document Management', category: 'পেজ', href: '/documents', icon: Layers },
-    { id: 'p-6', title: 'সেল ও ডিপার্টমেন্ট কন্ট্রোল', subtitle: 'Manage Cell Units & System Access', category: 'পেজ', href: '/users', icon: Building2 },
+    { id: 'p-1', title: isEn ? 'Duty Roster & Office Orders' : 'ডিউটি রোস্টার ও অফিস আদেশ', subtitle: 'Late Sitting, Holiday, Night Shift Duty Management', category: isEn ? 'Page' : 'পেজ', href: '/roster', icon: Calendar },
+    { id: 'p-2', title: isEn ? 'Employee Directory' : 'কর্মকর্তা তালিকা ও ডিরেক্টরি', subtitle: 'Employee Management & Seniority Hierarchy', category: isEn ? 'Page' : 'পেজ', href: '/employees', icon: User },
+    { id: 'p-3', title: isEn ? 'Hardware Requisition Portal' : 'হার্ডওয়্যার রিকুইজিশন পোর্টাল', subtitle: 'Hardware & UPS Requisition Notes', category: isEn ? 'Page' : 'পেজ', href: '/hardware-requisition', icon: HardDrive },
+    { id: 'p-4', title: isEn ? 'Leave Application Portal' : 'ছুটির আবেদন ফরম প্রস্তুতকরণ', subtitle: 'Casual, Station Leave & Sandwich Rule', category: isEn ? 'Page' : 'পেজ', href: '/leave', icon: FileText },
+    { id: 'p-5', title: isEn ? 'Documents Archive & Bills' : 'ডকুমেন্ট আর্কাইভ ও বিল বিবরণী', subtitle: 'Lunch Bill Sheets & Document Management', category: isEn ? 'Page' : 'পেজ', href: '/documents', icon: Layers },
+    { id: 'p-6', title: isEn ? 'Cells & Access Control' : 'সেল ও ডিপার্টমেন্ট কন্ট্রোল', subtitle: 'Manage Cell Units & System Access', category: isEn ? 'Page' : 'পেজ', href: '/users', icon: Building2 },
   ];
 
   // Listen for Ctrl+K or Cmd+K shortcut key
@@ -180,7 +180,7 @@ export default function CommandPalette() {
       className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-start justify-center pt-16 px-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label="দ্রুত অনুসন্ধান ও কমান্ড প্যালেট"
+      aria-label={isEn ? 'Quick Search & Command Palette' : 'দ্রুত অনুসন্ধান ও কমান্ড প্যালেট'}
     >
       <div 
         className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all font-sans"
@@ -194,12 +194,12 @@ export default function CommandPalette() {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন"
-            placeholder="কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন... (Ctrl + K)"
+            aria-label={isEn ? 'Search officer name, Bank ID, duty, or option' : 'কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন'}
+            placeholder={isEn ? 'Search officer name, Bank ID, duty or option... (Ctrl + K)' : 'কর্মকর্তার নাম, ব্যাংক আইডি, ডিউটি বা অপশন খুঁজুন... (Ctrl + K)'}
             className="w-full pl-3 pr-10 py-1 bg-transparent text-slate-800 dark:text-slate-100 text-sm font-semibold placeholder:text-slate-400 focus:outline-none"
           />
           {query ? (
-            <button type="button" onClick={() => setQuery('')} aria-label="সার্চ মুছুন" className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-400">
+            <button type="button" onClick={() => setQuery('')} aria-label={isEn ? 'Clear search' : 'সার্চ মুছুন'} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-400">
               <X size={16} />
             </button>
           ) : (
@@ -213,11 +213,11 @@ export default function CommandPalette() {
         <div className="max-h-[60vh] overflow-y-auto p-3 space-y-1">
           {loading ? (
             <div className="p-8 text-center text-xs font-bold text-slate-400 animate-pulse">
-              খোঁজা হচ্ছে...
+              {isEn ? 'Searching...' : 'খোঁজা হচ্ছে...'}
             </div>
           ) : results.length === 0 ? (
             <div className="p-8 text-center text-xs font-bold text-slate-400">
-              কোনো ফলাফল পাওয়া যায়নি।
+              {isEn ? 'No results found.' : 'কোনো ফলাফল পাওয়া যায়নি।'}
             </div>
           ) : (
             results.map((item, idx) => {
@@ -262,9 +262,9 @@ export default function CommandPalette() {
         {/* Footer shortcuts hint */}
         <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400 font-medium">
           <div className="flex items-center gap-3">
-            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↑↓</kbd> নেভিগেট</span>
-            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Enter</kbd> নির্বাচন</span>
-            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Esc</kbd> বন্ধ করুন</span>
+            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">↑↓</kbd> {isEn ? 'Navigate' : 'নেভিগেট'}</span>
+            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Enter</kbd> {isEn ? 'Select' : 'নির্বাচন'}</span>
+            <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Esc</kbd> {isEn ? 'Close' : 'বন্ধ করুন'}</span>
           </div>
           <span className="font-bold text-indigo-500">Janata Bank LHN Portal</span>
         </div>

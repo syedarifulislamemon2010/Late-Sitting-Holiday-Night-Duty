@@ -151,7 +151,7 @@ export function DutySelectionModal({
                     🌙
                   </div>
                   <div className="flex-1">
-                    <div className="text-xs font-black text-slate-805 dark:text-slate-250">রাত্রিকালীন ডিউটি (Night Duty)</div>
+                    <div className="text-xs font-black text-slate-805 dark:text-slate-250">{isEn ? 'Night Duty' : 'রাত্রিকালীন ডিউটি (Night Duty)'}</div>
                     <div className="text-xs text-slate-450 dark:text-slate-400 mt-0.5">Dinner + Travel allowance (BDT 1,000)</div>
                   </div>
                   {selectedOption === 'NIGHT_SHIFT' && <Check size={16} className="text-purple-600 shrink-0" />}

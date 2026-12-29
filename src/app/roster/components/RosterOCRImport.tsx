@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { Upload, ScanLine } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ExtractedEntry {
   bankId: string;
@@ -22,6 +23,8 @@ export default function RosterOCRImport({
   onImportConfirmed,
   disabled = false,
 }: RosterOCRImportProps) {
+  const { lang } = useLanguage();
+  const isEn = lang === 'en';
   const [isScanning, setIsScanning] = useState(false);
   const [extractedEntries, setExtractedEntries] = useState<ExtractedEntry[]>([]);
   const [scanMessage, setScanMessage] = useState("");
@@ -50,10 +53,10 @@ export default function RosterOCRImport({
         setExtractedEntries(data.extractedEntries);
         setScanMessage(data.message);
       } else {
-        setScanMessage(data.message || "স্ক্যান করতে সমস্যা হয়েছে।");
+        setScanMessage(data.message || (isEn ? "Failed to scan image." : "স্ক্যান করতে সমস্যা হয়েছে।"));
       }
     } catch {
-      setScanMessage("নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।");
+      setScanMessage(isEn ? "Network error. Please try again." : "নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।");
     } finally {
       setIsScanning(false);
     }
@@ -64,12 +67,12 @@ export default function RosterOCRImport({
       <div className="flex items-center gap-2 mb-2">
         <ScanLine className={disabled ? 'text-slate-400 dark:text-slate-650' : 'text-blue-600 dark:text-blue-400'} size={18} />
         <h3 className={`font-semibold ${disabled ? 'text-slate-500 dark:text-slate-455' : 'text-blue-800 dark:text-blue-200'}`} style={{ fontFamily: "'SolaimanLipi', sans-serif" }}>
-          রোস্টার ইমেজ থেকে স্বয়ংক্রিয় আমদানি (AI OCR)
+          {isEn ? 'Auto Import from Roster Image (AI OCR)' : 'রোস্টার ইমেজ থেকে স্বয়ংক্রিয় আমদানি (AI OCR)'}
         </h3>
       </div>
       {disabled && (
         <p className="text-xs text-amber-600 dark:text-amber-505 font-bold mb-3 flex items-center gap-1 font-sans">
-          <span>⚠️ ইমেজ থেকে ইম্পোর্ট করতে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন</span>
+          <span>{isEn ? '⚠️ Select a duty category above first to import from an image' : '⚠️ ইমেজ থেকে ইম্পোর্ট করতে প্রথমে উপরে ডিউটির ক্যাটাগরি সিলেক্ট করুন'}</span>
         </p>
       )}
 
@@ -84,15 +87,15 @@ export default function RosterOCRImport({
       >
         <Upload className={`mx-auto mb-2 ${disabled ? 'text-slate-350 dark:text-slate-650' : 'text-blue-400 dark:text-blue-500'}`} size={24} />
         <p className={`text-sm font-semibold ${disabled ? 'text-slate-400 dark:text-slate-500' : 'text-blue-600 dark:text-blue-400'}`} style={{ fontFamily: "'SolaimanLipi', sans-serif" }}>
-          কাগজের রোস্টারের ছবি এখানে আপলোড করুন
+          {isEn ? 'Upload paper roster image here' : 'কাগজের রোস্টারের ছবি এখানে আপলোড করুন'}
         </p>
-        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">JPG, PNG, WEBP সমর্থিত</p>
+        <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">{isEn ? 'JPG, PNG, WEBP supported' : 'JPG, PNG, WEBP সমর্থিত'}</p>
       </div>
 
       <input
         id="rosterOcrFileInput"
         name="rosterOcrFileInput"
-        aria-label="কাগজের রোস্টারের ছবি আপলোড করুন"
+        aria-label={isEn ? 'Upload roster image' : 'কাগজের রোস্টারের ছবি আপলোড করুন'}
         ref={fileInputRef}
         type="file"
         accept="image/*"
@@ -113,7 +116,7 @@ export default function RosterOCRImport({
         <div className="mt-3 flex items-center gap-2 text-blue-600 dark:text-blue-400">
           <div className="animate-spin w-4 h-4 border-2 border-blue-600 dark:border-blue-500 border-t-transparent rounded-full" />
           <span className="text-sm" style={{ fontFamily: "'SolaimanLipi', sans-serif" }}>
-            AI স্ক্যান করছে...
+            {isEn ? 'AI Scanning...' : 'AI স্ক্যান করছে...'}
           </span>
         </div>
       )}
@@ -139,7 +142,7 @@ export default function RosterOCRImport({
             className="mt-3 w-full bg-green-600 text-white py-2 rounded text-sm font-medium hover:bg-green-700 transition-colors"
             style={{ fontFamily: "'SolaimanLipi', sans-serif" }}
           >
-            ✅ নিশ্চিত করুন ও ডিউটি ইমপোর্ট করুন
+            {isEn ? '✅ Confirm & Import Duties' : '✅ নিশ্চিত করুন ও ডিউটি ইমপোর্ট করুন'}
           </button>
         </div>
       )}

@@ -129,10 +129,10 @@ export default function EmployeeProfileModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="প্রোফাইল মডাল বন্ধ করুন"
+              aria-label={isEn ? 'Close profile modal' : 'প্রোফাইল মডাল বন্ধ করুন'}
               className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition-colors"
             >
-              বন্ধ করুন
+              {isEn ? 'Close' : 'বন্ধ করুন'}
             </button>
             {canEdit && (
               <button
@@ -142,10 +142,10 @@ export default function EmployeeProfileModal({
                   onClose();
                   onEdit(emp);
                 }}
-                aria-label="কর্মকর্তার তথ্য সম্পাদনা করুন"
+                aria-label={isEn ? 'Edit officer info' : 'কর্মকর্তার তথ্য সম্পাদনা করুন'}
                 className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-all shadow-sm shadow-indigo-500/20"
               >
-                সম্পাদনা করুন
+                {isEn ? 'Edit' : 'সম্পাদনা করুন'}
               </button>
             )}
           </div>

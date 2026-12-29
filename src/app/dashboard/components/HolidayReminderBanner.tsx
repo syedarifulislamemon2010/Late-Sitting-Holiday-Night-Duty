@@ -50,7 +50,7 @@ export function HolidayReminderBanner({
         </button>
         <button 
           type="button"
-          aria-label="রিমাইন্ডার বন্ধ করুন"
+          aria-label={isEn ? 'Close reminder' : 'রিমাইন্ডার বন্ধ করুন'}
           onClick={() => setShowHolidayReminder(false)}
           className="text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200 p-1 cursor-pointer"
         >

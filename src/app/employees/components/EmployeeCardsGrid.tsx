@@ -155,12 +155,12 @@ export default function EmployeeCardsGrid({
                     </div>
 
                     <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                      <div className="flex items-center gap-1 min-w-0" title="ব্যাংক আইডি">
+                      <div className="flex items-center gap-1 min-w-0" title={isEn ? 'Bank ID' : 'ব্যাংক আইডি'}>
                         <Hash size={12} className="text-slate-400 shrink-0" />
                         <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'Bank ID:' : 'ব্যাংক আইডি:'}</span>
                         <strong className="tabular-nums truncate min-w-0">{exec.bankId || '-'}</strong>
                       </div>
-                      <div className="flex items-center gap-1 min-w-0" title="ব্যক্তিগত নথি নং">
+                      <div className="flex items-center gap-1 min-w-0" title={isEn ? 'Personal File No.' : 'ব্যক্তিগত নথি নং'}>
                         <CreditCard size={12} className="text-slate-400 shrink-0" />
                         <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'File No:' : 'ব্যক্তিগত নথি:'}</span>
                         <strong className="font-mono truncate min-w-0">{exec.fileNo || '-'}</strong>
@@ -311,13 +311,13 @@ export default function EmployeeCardsGrid({
 
                         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2 text-xs text-slate-600 dark:text-slate-400">
                           <div className="grid grid-cols-2 gap-2">
-                            <div className="flex items-center gap-1 min-w-0" title="ব্যাংক আইডি">
+                            <div className="flex items-center gap-1 min-w-0" title={isEn ? 'Bank ID' : 'ব্যাংক আইডি'}>
                               <Hash size={12} className="text-slate-400 shrink-0" />
                               <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'Bank ID:' : 'ব্যাংক আইডি:'}</span>
                               <div className="min-w-0 flex-1 truncate">
                                 <InlineEdit
                                   value={emp.bankId || ''}
-                                  placeholder="আইডি দিন"
+                                  placeholder={isEn ? 'Enter ID' : 'আইডি দিন'}
                                   onSave={(val) => handleInlineSave(emp.id, 'bankId', val)}
                                   canEdit={canInlineEdit}
                                   className="font-bold tabular-nums"
@@ -325,13 +325,13 @@ export default function EmployeeCardsGrid({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1 min-w-0" title="ব্যক্তিগত নথি নং">
+                            <div className="flex items-center gap-1 min-w-0" title={isEn ? 'Personal File No.' : 'ব্যক্তিগত নথি নং'}>
                               <CreditCard size={12} className="text-slate-400 shrink-0" />
                               <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'File No:' : 'নথি নং:'}</span>
                               <div className="min-w-0 flex-1 truncate">
                                 <InlineEdit
                                   value={emp.fileNo || ''}
-                                  placeholder="নথি দিন"
+                                  placeholder={isEn ? 'Enter File No' : 'নথি দিন'}
                                   onSave={(val) => handleInlineSave(emp.id, 'fileNo', val)}
                                   canEdit={canInlineEdit}
                                   className="font-mono font-bold"
@@ -340,13 +340,13 @@ export default function EmployeeCardsGrid({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 min-w-0 pt-1 border-t border-dashed border-slate-100 dark:border-slate-800/60 overflow-hidden" title="মোবাইল নম্বর">
+                          <div className="flex items-center gap-1 min-w-0 pt-1 border-t border-dashed border-slate-100 dark:border-slate-800/60 overflow-hidden" title={isEn ? 'Mobile No.' : 'মোবাইল নম্বর'}>
                             <Phone size={12} className="text-slate-400 shrink-0" />
                             <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'Mobile:' : 'মোবাইল নম্বর:'}</span>
                             <div className="min-w-0 flex-1 truncate">
                               <InlineEdit
                                 value={emp.mobile || ''}
-                                placeholder="মোবাইল নম্বর যোগ করুন"
+                                placeholder={isEn ? 'Add mobile number' : 'মোবাইল নম্বর যোগ করুন'}
                                 onSave={(val) => handleInlineSave(emp.id, 'mobile', val)}
                                 canEdit={canInlineEdit}
                                 className="font-sans font-bold tabular-nums truncate"
@@ -365,7 +365,7 @@ export default function EmployeeCardsGrid({
                               onEditEmp(emp);
                             }}
                             className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors cursor-pointer"
-                            title="সম্পাদনা"
+                            title={isEn ? 'Edit' : 'সম্পাদনা'}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -377,7 +377,7 @@ export default function EmployeeCardsGrid({
                                 onDeleteEmp(emp.id);
                               }}
                               className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                              title="মুছে ফেলুন"
+                              title={isEn ? 'Delete' : 'মুছে ফেলুন'}
                             >
                               <Trash2 size={13} />
                             </button>

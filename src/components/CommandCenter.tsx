@@ -13,6 +13,7 @@ import {
   Sparkles,
   ClipboardList
 } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface SearchResult {
   type: 'employee' | 'duty' | 'leave' | 'order';
@@ -23,6 +24,8 @@ interface SearchResult {
 }
 
 export default function CommandCenter() {
+  const { lang, formatNumber } = useLanguage();
+  const isEn = lang === 'en';
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -35,11 +38,11 @@ export default function CommandCenter() {
 
   // Static quick actions mapping
   const quickActions = [
-    { title: 'ডিউটি রোস্টার তৈরি করুন (Assign Duty)', url: '/roster', icon: Calendar, color: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' },
-    { title: 'ছুটির আবেদন করুন (Apply for Leave)', url: '/leave', icon: ClipboardList, color: 'text-teal-500 bg-teal-50 dark:bg-teal-950/40' },
-    { title: 'বিল বিবরণী দেখুন (Open Billing Ledger)', url: '/billing', icon: FileText, color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40' },
-    { title: 'কর্মকর্তা তালিকা খুলুন (Look up Employee)', url: '/employees', icon: User, color: 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' },
-    { title: 'ব্যবহারকারী সেটিংস (System Settings)', url: '/users', icon: Settings, color: 'text-slate-500 bg-slate-50 dark:bg-slate-900/40' },
+    { title: isEn ? 'Assign Duty Roster' : 'ডিউটি রোস্টার তৈরি করুন (Assign Duty)', url: '/roster', icon: Calendar, color: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' },
+    { title: isEn ? 'Apply for Leave' : 'ছুটির আবেদন করুন (Apply for Leave)', url: '/leave', icon: ClipboardList, color: 'text-teal-500 bg-teal-50 dark:bg-teal-950/40' },
+    { title: isEn ? 'Open Billing Ledger' : 'বিল বিবরণী দেখুন (Open Billing Ledger)', url: '/billing', icon: FileText, color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40' },
+    { title: isEn ? 'Look up Employee' : 'কর্মকর্তা তালিকা খুলুন (Look up Employee)', url: '/employees', icon: User, color: 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' },
+    { title: isEn ? 'System Settings' : 'ব্যবহারকারী সেটিংস (System Settings)', url: '/users', icon: Settings, color: 'text-slate-500 bg-slate-50 dark:bg-slate-900/40' },
   ];
 
   // 1. Listen for global Ctrl+K or Cmd+K
@@ -154,7 +157,7 @@ export default function CommandCenter() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="যেকোনো কিছু খুঁজুন (যেমন- কর্মকর্তা, বিল, ছুটি, স্মারক)..."
+            placeholder={isEn ? 'Search anything (e.g. officer, bill, leave, memo)...' : 'যেকোনো কিছু খুঁজুন (যেমন- কর্মকর্তা, বিল, ছুটি, স্মারক)...'}
             className="w-full text-slate-800 dark:text-slate-100 text-sm focus:outline-none placeholder-slate-400 dark:placeholder-slate-500 bg-transparent"
           />
           <button 
@@ -173,7 +176,7 @@ export default function CommandCenter() {
             <div className="space-y-1">
               <div className="px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles size={11} className="text-amber-500 animate-pulse" />
-                <span>দ্রুত অ্যাকশন ও নেভিগেশন (Quick Commands)</span>
+                <span>{isEn ? 'Quick Commands' : 'দ্রুত অ্যাকশন ও নেভিগেশন (Quick Commands)'}</span>
               </div>
               
               <div className="space-y-0.5">
@@ -200,7 +203,7 @@ export default function CommandCenter() {
                       
                       {isSelected && (
                         <span className="flex items-center gap-1 text-xs font-bold text-indigo-500 dark:text-indigo-400">
-                          <span>যাও</span>
+                          <span>{isEn ? 'Go' : 'যাও'}</span>
                           <CornerDownLeft size={10} />
                         </span>
                       )}
@@ -215,7 +218,7 @@ export default function CommandCenter() {
           {query.trim().length >= 2 && (
             <div className="space-y-1">
               <div className="px-3 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                {loading ? 'অনুসন্ধান করা হচ্ছে...' : `সার্চ ফলাফল (${results.length}টি পাওয়া গেছে)`}
+                {loading ? (isEn ? 'Searching...' : 'অনুসন্ধান করা হচ্ছে...') : (isEn ? `Search Results (${formatNumber(results.length)} found)` : `সার্চ ফলাফল (${results.length}টি পাওয়া গেছে)`)}
               </div>
 
               {loading && (
@@ -228,7 +231,7 @@ export default function CommandCenter() {
 
               {!loading && results.length === 0 && (
                 <div className="text-center py-8 text-slate-400 text-xs italic">
-                  কোনো ম্যাচিং রেকর্ড পাওয়া যায়নি।
+                  {isEn ? 'No matching records found.' : 'কোনো ম্যাচিং রেকর্ড পাওয়া যায়নি।'}
                 </div>
               )}
 
@@ -262,7 +265,7 @@ export default function CommandCenter() {
                         
                         {isSelected && (
                           <span className="flex items-center gap-1 text-xs font-bold text-indigo-500 dark:text-indigo-400">
-                            <span>খুলুন</span>
+                            <span>{isEn ? 'Open' : 'খুলুন'}</span>
                             <CornerDownLeft size={10} />
                           </span>
                         )}
@@ -281,14 +284,14 @@ export default function CommandCenter() {
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <span className="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">↑↓</span>
-              নেভিগেট
+              {isEn ? 'Navigate' : 'নেভিগেট'}
             </span>
             <span className="flex items-center gap-1">
               <span className="px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">Enter</span>
-              সিলেক্ট করুন
+              {isEn ? 'Select' : 'সিলেক্ট করুন'}
             </span>
           </div>
-          <span>গ্লোবাল কমান্ড সেন্টার</span>
+          <span>{isEn ? 'Global Command Center' : 'গ্লোবাল কমান্ড সেন্টার'}</span>
         </div>
       </div>
     </div>
