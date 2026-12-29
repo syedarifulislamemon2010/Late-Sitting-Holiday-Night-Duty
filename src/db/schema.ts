@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, doublePrecision, boolean, timestamp, uniqueIndex, index, primaryKey } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, numeric, boolean, timestamp, uniqueIndex, index, primaryKey } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // ==========================================
@@ -75,9 +75,9 @@ export const duties = pgTable('Duty', {
   type: text('type').notNull(), // LATE_SITTING, HOLIDAY, NIGHT_SHIFT
   date: text('date').notNull(), // YYYY-MM-DD
   description: text('description'),
-  allowance1: doublePrecision('allowance1').notNull(),
-  allowance2: doublePrecision('allowance2').notNull(),
-  totalBill: doublePrecision('totalBill').notNull(),
+  allowance1: numeric('allowance1', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  allowance2: numeric('allowance2', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  totalBill: numeric('totalBill', { precision: 12, scale: 2, mode: 'number' }).notNull(),
   orderRef: text('orderRef'),
   createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
 }, (table) => {
@@ -371,3 +371,21 @@ export const tazCommitteeForms = pgTable('TazCommitteeForm', {
 export const tazCommitteeFormsRelations = relations(tazCommitteeForms, ({ one }) => ({
   requester: one(users, { fields: [tazCommitteeForms.requesterUserId], references: [users.id] }),
 }));
+
+// ==========================================
+// 16. LOGIN ATTEMPT MODEL (Brute-Force Lockout)
+// ==========================================
+export const loginAttempts = pgTable('LoginAttempt', {
+  id: serial('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  username: text('username').notNull(),
+  ipAddress: text('ipAddress').notNull(),
+  count: integer('count').default(1).notNull(),
+  lockedUntil: timestamp('lockedUntil', { mode: 'date' }),
+  updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull(),
+}, (table) => {
+  return {
+    keyIdx: index('idx_login_attempt_key').on(table.key),
+    lockedIdx: index('idx_login_attempt_locked').on(table.lockedUntil),
+  };
+});

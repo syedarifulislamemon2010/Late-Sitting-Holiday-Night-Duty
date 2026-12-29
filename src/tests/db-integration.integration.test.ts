@@ -51,6 +51,7 @@ describe('PostgreSQL Real Database Integration Tests', () => {
       'HardwareRequisition',
       'TazCommitteeForm',
       'AuditLog',
+      'LoginAttempt',
     ]) {
       expect(names.has(required)).toBe(true);
     }

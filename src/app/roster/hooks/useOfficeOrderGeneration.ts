@@ -3,7 +3,15 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import logger from '@/lib/logger';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
-import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
+import { toBanglaDigits } from '@/lib/bengali-converter';
+import {
+  buildOfficeOrderPdfPayload,
+  buildSaveOrderPayload,
+  getCategoryAllowanceRates,
+  loadArchivedOrderEditBundle,
+  reconstructPreviewDutiesFromOrder,
+  syncAssociatedBillForOrder,
+} from '../utils/officeOrderArchiveHelpers';
 import { 
   Duty, 
   Employee, 
@@ -11,7 +19,6 @@ import {
   Executive, 
   Holiday, 
   OfficeOrder, 
-  OrderDuty, 
   getNormalizedRef, 
   isNameMatchingRef, 
   getDefaultDescription,
@@ -515,150 +522,20 @@ export function useOfficeOrderGeneration({
   };
 
   const updateAssociatedBill = async (baseOrderRef: string, oldOrderRef?: string) => {
-    try {
-      const billRef = baseOrderRef + '/বিল';
-      const oldBillRef = oldOrderRef ? (oldOrderRef + '/বিল') : billRef;
-      const ordersRes = await fetch('/api/office-orders');
-      if (!ordersRes.ok) return;
-      const orders = await ordersRes.json();
-      const existingBill = orders.find((o: OfficeOrder) => o.orderRef === billRef || (oldBillRef && o.orderRef === oldBillRef));
-      if (!existingBill) {
-        logger.info("No existing bill found for this office order. Skipping bill update.");
-        return;
-      }
-      
-      const apyaonRate = printCategory === 'HOLIDAY' ? 250 : printCategory === 'NIGHT_SHIFT' ? 600 : 100;
-      const transportRate = printCategory === 'HOLIDAY' ? 250 : printCategory === 'NIGHT_SHIFT' ? 400 : 200;
-      
-      const summaries: Record<number, { name: string; designation: string; bankId: string; days: number; dates: string[] }> = {};
-      const activeDuties = duties.filter(d => d.type === printCategory);
-      activeDuties.forEach(d => {
-        const empId = d.employeeId;
-        if (!summaries[empId]) {
-          summaries[empId] = {
-            name: d.employee.name,
-            designation: d.employee.designation,
-            bankId: d.employee.bankId || '',
-            days: 0,
-            dates: []
-          };
-        }
-        summaries[empId].days += 1;
-        if (!summaries[empId].dates.includes(d.date)) {
-          summaries[empId].dates.push(d.date);
-        }
-      });
-      
-      const summariesPayload = Object.values(summaries).map(s => {
-        const totalTransport = s.days * transportRate;
-        const totalApyaon = s.days * apyaonRate;
-        const empTotal = totalTransport + totalApyaon;
-        return {
-          name: s.name,
-          designation: s.designation,
-          bankId: s.bankId,
-          days: s.days,
-          apyaonRate: apyaonRate,
-          totalApyaon: totalApyaon,
-          totalTransport: totalTransport,
-          grandTotal: empTotal,
-          datesFormatted: s.dates.slice().sort((a, b) => a.localeCompare(b)).map(d => toBanglaDigits(d.split('-').reverse().join('-'))).join(', ')
-        };
-      });
-      
-      const totalDaysAll = summariesPayload.reduce((sum, s) => sum + s.days, 0);
-      const totalApyaonAll = summariesPayload.reduce((sum, s) => sum + s.totalApyaon, 0);
-      const totalTransportAll = summariesPayload.reduce((sum, s) => sum + s.totalTransport, 0);
-      const grandTotalPrintAll = totalApyaonAll + totalTransportAll;
-      
-      const emp = employees.find(e => e.id.toString() === payeeEmployeeId);
-      const payeeName = emp ? emp.name : 'Unknown';
-      
-      const matchedCellObj = cells.find(c => c.id.toString() === selectedCell);
-      const cellName = matchedCellObj ? matchedCellObj.name : (selectedCell === 'all' ? 'All Cells' : 'IT Department');
-      
-      const billPayload = {
-        orderRef: billRef,
-        originalOrderRef: oldBillRef !== billRef ? oldBillRef : undefined,
-        orderDate: orderDate,
-        category: "BILL_" + printCategory,
-        employeeName: payeeName,
-        cellName: cellName,
-        duties: summariesPayload.map(s => ({
-          employeeId: s.bankId,
-          employeeName: s.name,
-          designation: s.designation,
-          days: s.days,
-          apyaonRate: s.apyaonRate,
-          totalApyaon: s.totalApyaon,
-          totalTransport: s.totalTransport,
-          grandTotal: s.grandTotal,
-          datesFormatted: s.datesFormatted
-        })),
-        dutyIds: activeDuties.map(d => d.id).filter(Number.isInteger),
-        content: {
-          openingParagraph: `T24 Online Banking Software Customization এবং Development সংক্রান্ত কার্যাদি সুচারুরূপে সম্পাদনের নিমিত্তে অত্র ডিপার্টমেন্টের কর্মকর্তাদের নামের পাশে বর্ণিত তারিখে অতিরিক্ত কাজ সম্পন্ন করায় বিধি মোতাবেক আপ্যায়ন ও যাতায়াত ভাতা প্রদানের বিল মঞ্জুর করা হলো।`,
-          totalDays: totalDaysAll,
-          totalApyaon: totalApyaonAll,
-          totalTransport: totalTransportAll,
-          grandTotal: grandTotalPrintAll,
-          grandTotalInWords: getBanglaNumberWords(grandTotalPrintAll),
-          signingOfficer: signingOfficer,
-          signingDesignation: signingDesignation,
-          subjectText: `অতিরিক্ত কাজের আপ্যায়ন ও যাতায়াত ভাতার মঞ্জুরীপত্র ও বিল প্রস্তুত প্রসঙ্গে।`,
-          backingOrderRef: baseOrderRef
-        }
-      };
-      
-      await fetch('/api/office-orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(billPayload)
-      });
-      
-      const formatMonthName = (monthStr: string) => {
-        const [year, month] = monthStr.split('-');
-        const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-        const monthName = date.toLocaleString('en-US', { month: 'long' });
-        return `${monthName}-${year}`;
-      };
-      
-      const billingMonthString = selectedMonths.length > 0 
-        ? selectedMonths.map(formatMonthName).join(', ')
-        : formatMonthName(new Date().toISOString().substring(0, 7));
-      
-      const pdfPayload = {
-        billingMonth: billingMonthString,
-        openingParagraph: billPayload.content.openingParagraph,
-        summaries: summariesPayload,
-        totalDays: totalDaysAll,
-        totalApyaon: totalApyaonAll,
-        totalTransport: totalTransportAll,
-        grandTotal: grandTotalPrintAll,
-        grandTotalInWords: billPayload.content.grandTotalInWords,
-        signingOfficer: signingOfficer,
-        signingDesignation: signingDesignation,
-        representativeName: payeeName,
-        representativeDesignation: emp ? emp.designation : 'Unknown',
-        subjectText: billPayload.content.subjectText,
-        billDate: orderDate,
-        transportRate: transportRate,
-        apyaonRate: apyaonRate,
-        totalTransportInWords: getBanglaNumberWords(totalTransportAll),
-        totalApyaonInWords: getBanglaNumberWords(totalApyaonAll),
-        billRef: billRef
-      };
-      
-      await fetch('/api/documents/generate-bill-memo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pdfPayload)
-      });
-      
-      logger.info("Associated bill and PDF updated successfully!");
-    } catch (err) {
-      logger.error("Failed to update associated bill:", err);
-    }
+    await syncAssociatedBillForOrder({
+      baseOrderRef,
+      oldOrderRef,
+      printCategory,
+      duties,
+      employees,
+      payeeEmployeeId,
+      cells,
+      selectedCell,
+      orderDate,
+      signingOfficer,
+      signingDesignation,
+      selectedMonths,
+    });
   };
 
   const archiveOrder = async (action: 'generate' | 'print' | 'download') => {
@@ -668,25 +545,18 @@ export function useOfficeOrderGeneration({
       const printTableDuties = getGroupedDuties();
 
       if (action === 'generate') {
-        const pdfPayload = {
-          orderRef: orderRef,
-          orderDate: orderDate,
-          orderText: orderText,
-          duties: printTableDuties.map(group => ({
-            employee: {
-              name: group.employee.name,
-              designation: getShortDesignation(group.employee.designation),
-              bankId: group.employee.bankId || ''
-            },
-            datesFormatted: getFormattedDateList(group.dates),
-            description: group.description
-          })),
-          signingOfficer: signingOfficer,
-          signingDesignation: signingDesignation,
-          copies: copies,
-          headerMode: headerMode,
-          actionType: 'GENERATE_OFFICE_ORDER'
-        };
+        const pdfPayload = buildOfficeOrderPdfPayload({
+          orderRef,
+          orderDate,
+          orderText,
+          printTableDuties,
+          getFormattedDateList,
+          signingOfficer,
+          signingDesignation,
+          copies,
+          headerMode,
+          actionType: 'GENERATE_OFFICE_ORDER',
+        });
 
         const res = await fetch('/api/documents/generate-office-order', {
           method: 'POST',
@@ -705,25 +575,18 @@ export function useOfficeOrderGeneration({
         // Open blank popup synchronously to prevent browser popup blockers, then redirect or close
         const printWindow = typeof window !== 'undefined' ? window.open('', '_blank') : null;
 
-        const pdfPayload = {
-          orderRef: orderRef,
-          orderDate: orderDate,
-          orderText: orderText,
-          duties: printTableDuties.map(group => ({
-            employee: {
-              name: group.employee.name,
-              designation: getShortDesignation(group.employee.designation),
-              bankId: group.employee.bankId || ''
-            },
-            datesFormatted: getFormattedDateList(group.dates),
-            description: group.description
-          })),
-          signingOfficer: signingOfficer,
-          signingDesignation: signingDesignation,
-          copies: copies,
-          headerMode: headerMode,
-          actionType: 'DOWNLOAD_OFFICE_ORDER_PDF'
-        };
+        const pdfPayload = buildOfficeOrderPdfPayload({
+          orderRef,
+          orderDate,
+          orderText,
+          printTableDuties,
+          getFormattedDateList,
+          signingOfficer,
+          signingDesignation,
+          copies,
+          headerMode,
+          actionType: 'DOWNLOAD_OFFICE_ORDER_PDF',
+        });
 
         const pdfRes = await fetch('/api/documents/generate-office-order', {
           method: 'POST',
@@ -753,25 +616,18 @@ export function useOfficeOrderGeneration({
           alert('পিডিএফ ডাউনলোড করতে ব্যর্থ হয়েছে।');
         }
       } else if (action === 'print') {
-        const pdfPayload = {
-          orderRef: orderRef,
-          orderDate: orderDate,
-          orderText: orderText,
-          duties: printTableDuties.map(group => ({
-            employee: {
-              name: group.employee.name,
-              designation: getShortDesignation(group.employee.designation),
-              bankId: group.employee.bankId || ''
-            },
-            datesFormatted: getFormattedDateList(group.dates),
-            description: group.description
-          })),
-          signingOfficer: signingOfficer,
-          signingDesignation: signingDesignation,
-          copies: copies,
-          headerMode: headerMode,
-          actionType: 'PRINT_OFFICE_ORDER'
-        };
+        const pdfPayload = buildOfficeOrderPdfPayload({
+          orderRef,
+          orderDate,
+          orderText,
+          printTableDuties,
+          getFormattedDateList,
+          signingOfficer,
+          signingDesignation,
+          copies,
+          headerMode,
+          actionType: 'PRINT_OFFICE_ORDER',
+        });
 
         await fetch('/api/documents/generate-office-order', {
           method: 'POST',
@@ -799,45 +655,24 @@ export function useOfficeOrderGeneration({
     if (!payeeEmployeeId || !orderRef) return;
     
     try {
-      const emp = employees.find(e => e.id.toString() === payeeEmployeeId);
-      const payeeName = emp ? emp.name : 'Unknown';
-      
-      const matchedCellObj = cells.find(c => c.id.toString() === selectedCell);
-      const cellName = matchedCellObj ? matchedCellObj.name : (selectedCell === 'all' ? 'All Cells' : 'IT Department');
-      
       const printTableDuties = getGroupedDuties();
-
-      const payload = {
-        orderRef: orderRef,
-        originalOrderRef: isEditingArchive ? originalOrderRef : undefined,
-        orderDate: orderDate,
-        category: printCategory,
-        employeeName: payeeName,
-        cellName: cellName,
-        status: isEditingArchive ? 'Modified' : 'Generated',
-        duties: printTableDuties.map(group => ({
-          employeeId: group.employee.id,
-          employeeName: group.employee.name,
-          designation: group.employee.designation,
-          dates: group.dates,
-          description: group.description
-        })),
-        dutyIds: printTableDuties.flatMap(group => {
-          const ids: number[] = [];
-          group.dates.forEach(dStr => {
-            const matchedDuty = duties.find(d => d.employee.id === group.employee.id && d.date === dStr && d.type === printCategory);
-            if (matchedDuty && Number.isInteger(matchedDuty.id)) ids.push(matchedDuty.id);
-          });
-          return ids;
-        }),
-        content: {
-          orderText: orderText,
-          signingOfficer: signingOfficer,
-          signingDesignation: signingDesignation,
-          copies: copies,
-          cellName: cellName
-        }
-      };
+      const payload = buildSaveOrderPayload({
+        orderRef,
+        originalOrderRef,
+        isEditingArchive,
+        orderDate,
+        printCategory,
+        payeeEmployeeId,
+        employees,
+        cells,
+        selectedCell,
+        duties,
+        printTableDuties,
+        orderText,
+        signingOfficer,
+        signingDesignation,
+        copies,
+      });
 
       const res = await fetch('/api/office-orders', {
         method: 'POST',
@@ -927,51 +762,7 @@ export function useOfficeOrderGeneration({
     }
 
     if (list.length === 0 && order.duties && order.duties.length > 0) {
-      const category = order.category as 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
-      let allowance1 = 100;
-      let allowance2 = 200;
-      let totalBill = 300;
-      if (category === 'HOLIDAY') {
-        allowance1 = 250;
-        allowance2 = 250;
-        totalBill = 500;
-      } else if (category === 'NIGHT_SHIFT') {
-        allowance1 = 600;
-        allowance2 = 400;
-        totalBill = 1000;
-      }
-
-      const reconstructed: Duty[] = [];
-      order.duties.forEach((group: OrderDuty) => {
-        const finalEmpId = typeof group.employeeId === 'string' ? parseInt(group.employeeId, 10) : group.employeeId;
-        const matchedEmp = employees.find(e => e.id === finalEmpId);
-        const datesList = group.dates || [];
-        
-        datesList.forEach((date: string) => {
-          reconstructed.push({
-            id: Math.random(),
-            employeeId: finalEmpId || 0,
-            date: date,
-            type: category,
-            description: group.description || null,
-            allowance1,
-            allowance2,
-            totalBill,
-            orderRef: order.orderRef,
-            employee: matchedEmp || {
-              id: finalEmpId || 0,
-              name: group.employeeName || '',
-              designation: group.designation || '',
-              cellId: matchedRep ? matchedRep.cellId : 7,
-              bankId: null,
-              fileNo: null,
-              mobile: null,
-              cell: { id: matchedRep ? matchedRep.cellId : 7, name: group.cellName || 'General', description: null }
-            }
-          });
-        });
-      });
-      list = reconstructed;
+      list = reconstructPreviewDutiesFromOrder(order, employees, matchedRep?.cellId);
     }
 
     setDuties(list);
@@ -1042,85 +833,37 @@ export function useOfficeOrderGeneration({
         
         const loadArchivedDuties = async () => {
           try {
-            const [empRes, cellRes, orderRes, dutiesRes] = await Promise.all([
-              fetch('/api/employees'),
-              fetch('/api/cells'),
-              fetch('/api/office-orders'),
-              fetch(`/api/duties?orderRef=${encodeURIComponent(editRef)}&includeArchived=true`)
-            ]);
-            
-            const localEmps = await empRes.json();
-            const localCells = await cellRes.json();
-            const orders = await orderRes.json();
-            const dbDutiesList = dutiesRes.ok ? await dutiesRes.json() : [];
-            const dbDuties = Array.isArray(dbDutiesList) ? dbDutiesList : [];
-            
-            const sortedLocalEmps = Array.isArray(localEmps) ? sortEmployeesBySeniority(localEmps) : [];
-            
-            setEmployees(sortedLocalEmps);
-            setCells(localCells);
-            
-            const matchingOrder = orders.find((o: OfficeOrder) => o.orderRef === editRef);
-            if (matchingOrder) {
-              const orderDuties = matchingOrder.duties || [];
-              const cat = matchingOrder.category as 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
-              setUserSelectedPrintCategory(cat);
+            const bundle = await loadArchivedOrderEditBundle(editRef);
+            setEmployees(bundle.sortedLocalEmps);
+            setCells(bundle.localCells);
+
+            const matchingOrder = bundle.matchingOrder;
+            if (matchingOrder && bundle.cat) {
+              setUserSelectedPrintCategory(bundle.cat);
               if (setAssignmentForm) {
-                setAssignmentForm(prev => ({
-                  ...prev,
-                  type: cat
-                }));
+                setAssignmentForm(prev => ({ ...prev, type: bundle.cat! }));
               }
               if (setSelectedCategory) {
-                setSelectedCategory(cat);
+                setSelectedCategory(bundle.cat);
               }
-              
-              const cleanName = (n: string) => (n || '').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
-              
-              const matchedRep = localEmps.find((e: Employee) => 
-                cleanName(e.name) === cleanName(matchingOrder.employeeName) || 
-                (e.bankId && matchingOrder.employeeName.includes(e.bankId))
-              );
-              if (matchedRep) {
-                setUserSelectedPayeeId(matchedRep.id.toString());
+              if (bundle.matchedRep) {
+                setUserSelectedPayeeId(bundle.matchedRep.id.toString());
               }
-              
-              let matchedCell: Cell | undefined = undefined;
-              if (matchingOrder.cellName) {
-                matchedCell = localCells.find((c: Cell) => c.name === matchingOrder.cellName);
-                if (matchedCell) {
-                  setSelectedCell(matchedCell.id.toString());
-                  setOpt1CellId(matchedCell.id.toString());
-                } else {
-                  setSelectedCell('all');
-                  setOpt1CellId('all');
-                }
+              if (bundle.matchedCell) {
+                setSelectedCell(bundle.matchedCell.id.toString());
+                setOpt1CellId(bundle.matchedCell.id.toString());
               } else {
                 setSelectedCell('all');
                 setOpt1CellId('all');
               }
-              
-              const orderMonthsSet = new Set<string>();
-              orderDuties.forEach((group: OrderDuty) => {
-                if (Array.isArray(group.dates)) {
-                  group.dates.forEach((date: string) => {
-                    if (date && date.includes('-')) {
-                      const ym = date.substring(0, 7);
-                      orderMonthsSet.add(ym);
-                    }
-                  });
-                }
-              });
-              
-              if (orderMonthsSet.size > 0) {
-                setSelectedMonths(Array.from(orderMonthsSet).sort());
+              if (bundle.sortedMonths && bundle.sortedMonths.length > 0) {
+                setSelectedMonths(bundle.sortedMonths);
               }
-              
-              const nameMatches = matchedRep ? isNameMatchingRef(matchedRep.name, editRef) : false;
-              setUserCustomOrderRef(nameMatches ? editRef : null);
+
+              setUserCustomOrderRef(bundle.nameMatches ? editRef : null);
               setOriginalOrderRef(editRef);
               setUserCustomOrderDate(matchingOrder.orderDate);
-              
+
               if (matchingOrder.content) {
                 setUserCustomOrderText(matchingOrder.content.orderText || '');
                 setSigningOfficer(matchingOrder.content.signingOfficer || '');
@@ -1129,95 +872,32 @@ export function useOfficeOrderGeneration({
                   setCopies(matchingOrder.content.copies);
                 }
               }
-              
-              const assignments: Record<number, string[]> = {};
-              const initialViewedMonths: Record<number, string> = {};
-              const fallbackMonth = orderMonthsSet.size > 0 ? Array.from(orderMonthsSet).sort()[0] : new Date().toISOString().substring(0, 7);
 
-              orderDuties.forEach((group: OrderDuty) => {
-                const matchedEmp = localEmps.find((e: Employee) => 
-                  e.id.toString() === group.employeeId?.toString() || 
-                  (e.bankId && group.employeeId && e.bankId.toString() === group.employeeId.toString()) || 
-                  cleanName(e.name) === cleanName(group.employeeName || '')
-                );
-                if (matchedEmp) {
-                  const dList = group.dates || [];
-                  assignments[matchedEmp.id] = dList;
-                  if (dList.length > 0 && dList[0].includes('-')) {
-                    initialViewedMonths[matchedEmp.id] = dList[0].substring(0, 7);
-                  } else {
-                    initialViewedMonths[matchedEmp.id] = fallbackMonth;
-                  }
-                }
-              });
-              setOpt1Assignments(assignments);
-              if (setOpt1ViewedMonths) {
-                setOpt1ViewedMonths(initialViewedMonths);
+              setOpt1Assignments(bundle.assignments || {});
+              if (setOpt1ViewedMonths && bundle.initialViewedMonths) {
+                setOpt1ViewedMonths(bundle.initialViewedMonths);
               }
-              
-              const reconstructedDuties: Duty[] = [];
-              orderDuties.forEach((group: OrderDuty) => {
-                const matchedEmp = localEmps.find((e: Employee) => 
-                  e.id.toString() === group.employeeId?.toString() || 
-                  (e.bankId && group.employeeId && e.bankId.toString() === group.employeeId.toString()) || 
-                  cleanName(e.name) === cleanName(group.employeeName || '')
-                );
-                const finalEmpId = matchedEmp ? matchedEmp.id : Number(group.employeeId) || 0;
-                const finalDates = group.dates || [];
-                const category = matchingOrder.category as 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
-                
-                let allowance1 = 0;
-                let allowance2 = 0;
-                let totalBill = 0;
-                if (category === 'LATE_SITTING') {
-                  allowance1 = 100;
-                  allowance2 = 200;
-                  totalBill = 300;
-                } else if (category === 'HOLIDAY') {
-                  allowance1 = 250;
-                  allowance2 = 250;
-                  totalBill = 500;
-                } else if (category === 'NIGHT_SHIFT') {
-                  allowance1 = 600;
-                  allowance2 = 400;
-                  totalBill = 1000;
-                }
 
-                finalDates.forEach((date: string) => {
-                  const dbDuty = dbDuties.find((d: Duty) => d.employeeId === finalEmpId && d.date === date && d.type === category);
-                  reconstructedDuties.push({
-                    id: dbDuty ? dbDuty.id : Math.random(),
-                    employeeId: finalEmpId,
-                    date: date,
-                    type: category,
-                    description: group.description || null,
-                    allowance1,
-                    allowance2,
-                    totalBill,
-                    employee: matchedEmp || {
-                      id: finalEmpId,
-                      name: group.employeeName,
-                      designation: group.designation,
-                      cellId: matchedRep ? matchedRep.cellId : 7
-                    }
-                  });
-                });
-              });
-              setDuties(reconstructedDuties);
+              setDuties(bundle.reconstructedDuties || []);
               setInitialRosterValues({
-                printCategory: matchingOrder.category as 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT',
-                payeeEmployeeId: matchedRep ? matchedRep.id.toString() : '',
-                selectedCell: matchedCell ? matchedCell.id.toString() : 'all',
-                selectedMonths: Array.from(orderMonthsSet).sort(),
+                printCategory: bundle.cat,
+                payeeEmployeeId: bundle.matchedRep ? bundle.matchedRep.id.toString() : '',
+                selectedCell: bundle.matchedCell ? bundle.matchedCell.id.toString() : 'all',
+                selectedMonths: bundle.sortedMonths || [],
                 orderRef: editRef,
                 orderDate: matchingOrder.orderDate,
                 orderText: matchingOrder.content?.orderText || '',
                 signingOfficer: matchingOrder.content?.signingOfficer || '',
                 signingDesignation: matchingOrder.content?.signingDesignation || '',
                 copies: Array.isArray(matchingOrder.content?.copies) ? [...matchingOrder.content.copies] : [],
-                opt1Assignments: JSON.parse(JSON.stringify(assignments))
+                opt1Assignments: JSON.parse(JSON.stringify(bundle.assignments || {})),
               });
-              if (matchingOrder.status === 'Generated' || matchingOrder.status === 'Modified' || matchingOrder.status === 'Generated & Printed' || matchingOrder.status === 'Printed') {
+              if (
+                matchingOrder.status === 'Generated' ||
+                matchingOrder.status === 'Modified' ||
+                matchingOrder.status === 'Generated & Printed' ||
+                matchingOrder.status === 'Printed'
+              ) {
                 setOrderGenerated(true);
                 setIsArchived(true);
               } else {
@@ -1248,22 +928,7 @@ export function useOfficeOrderGeneration({
         const emp = employees.find(e => e.id === empId);
         if (!emp) return;
         
-        let allowance1 = 0;
-        let allowance2 = 0;
-        let totalBill = 0;
-        if (printCategory === 'LATE_SITTING') {
-          allowance1 = 100;
-          allowance2 = 200;
-          totalBill = 300;
-        } else if (printCategory === 'HOLIDAY') {
-          allowance1 = 250;
-          allowance2 = 250;
-          totalBill = 500;
-        } else if (printCategory === 'NIGHT_SHIFT') {
-          allowance1 = 600;
-          allowance2 = 400;
-          totalBill = 1000;
-        }
+        const { allowance1, allowance2, totalBill } = getCategoryAllowanceRates(printCategory);
 
         dates.forEach(date => {
           const existingRealDuty = duties.find(
