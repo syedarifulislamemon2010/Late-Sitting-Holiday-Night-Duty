@@ -504,11 +504,11 @@ npm run typecheck           # TypeScript কম্পাইলেশন যা�
 npm run lint                # ESLint কোড কোয়ালিটি চেক
 npm run test                # ৪২টি স্যুইটে ৫১২টি Vitest ইউনিট, নিরাপত্তা ও কন্ট্রাক্ট টেস্ট
 npm run test:contract       # src/**/*.contract.test.ts প্যাটার্ন (বর্তমানে আলাদা ফাইল নেই; কন্ট্রাক্ট চেকগুলো npm run test-এ চলে)
-npm run test:integration    # vitest.integration.config.ts (বর্তমানে *.integration.test.ts ফাইল নেই)
+npm run test:integration    # vitest.integration.config.ts (src/tests/db-integration.integration.test.ts — আসল PostgreSQL-এ চলে)
 npm run build               # প্রোডাকশন বিল্ড
 ```
 
-> **নোট**: `tests/e2e/` ডিরেক্টরিতে Playwright-এর ৫টি E2E ফ্লো স্পেক ফাইলে (`billing-pdf.spec.ts`, `duty-assignment.spec.ts`, `employee-management.spec.ts`, `leave-application.spec.ts`, `login-dashboard.spec.ts`) মোট ১১টি `test()` কেস নিবন্ধিত রয়েছে (`npx playwright test --list`); অথেনটিকেটেড ফ্লোগুলো চালাতে `E2E_USERNAME` ও `E2E_PASSWORD` এনভায়রনমেন্ট ভেরিয়েবল সেট করতে হয়।
+> **নোট**: `tests/e2e/` ডিরেক্টরিতে Playwright-এর ৫টি E2E ফ্লো স্পেক ফাইলে (`billing-pdf.spec.ts`, `duty-assignment.spec.ts`, `employee-management.spec.ts`, `leave-application.spec.ts`, `login-dashboard.spec.ts`) মোট ১১টি `test()` কেস নিবন্ধিত রয়েছে (`npx playwright test --list`)। GitHub Actions CI (`.github/workflows/ci.yml`) তে অস্থায়ী PostgreSQL কনটেইনারের বিপরীতে `npm run test:integration` এবং লাইভ সার্ভারের বিপরীতে `npx playwright test` স্বয়ংক্রিয়ভাবে চালানো হয়; অথেনটিকেটেড ফ্লোগুলো চালাতে `E2E_USERNAME` ও `E2E_PASSWORD` এনভায়রনমেন্ট ভেরিয়েবল সেট করতে হয়।
 
 ---
 

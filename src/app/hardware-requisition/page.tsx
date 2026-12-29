@@ -515,7 +515,7 @@ export default function HardwareRequisitionPage() {
     return { subjectLine, bodyParagraph, closingParagraph };
   };
 
-  const previewReq = (activeTab === 'ARCHIVE' && printRequisition) 
+  const basePreviewReq = (activeTab === 'ARCHIVE' && printRequisition) 
     ? printRequisition 
     : {
         id: 0,
@@ -536,11 +536,11 @@ export default function HardwareRequisitionPage() {
         }
       };
 
-  const { subjectLine, bodyParagraph } = getGeneratedTexts(previewReq);
+  const { subjectLine, bodyParagraph } = getGeneratedTexts(basePreviewReq);
 
-  if (activeTab === 'NEW' || !printRequisition) {
-    previewReq.subjectLine = subjectLine;
-  }
+  const previewReq = (activeTab === 'NEW' || !printRequisition)
+    ? { ...basePreviewReq, subjectLine }
+    : basePreviewReq;
 
   // Validate on change
   const isDateHoliday = isNonWorkingDay(selectedDate);

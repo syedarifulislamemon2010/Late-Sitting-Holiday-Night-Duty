@@ -39,7 +39,7 @@ export default function LunchBillTable({
     }));
   };
 
-  const officerRecords = records.filter(r => !r.isExecutive);
+  const officerRecords = React.useMemo(() => records.filter(r => !r.isExecutive), [records]);
 
   const totalStampAll = officerRecords.reduce((sum, r) => sum + (Number(r.stampDeduction) || 0), 0);
   const totalAdditionalAll = officerRecords.reduce((sum, r) => sum + (Number(r.additionalDeduction) || 0), 0);

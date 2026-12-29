@@ -32,3 +32,56 @@ jobs:
 
     - name: Enforce production security audit (zero high/critical)
       run: npm audit --omit=dev --audit-level=high
+
+  integration-and-e2e:
+    runs-on: ubuntu-latest
+    needs: verify
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lhn_portal_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: "postgres://postgres:postgres@localhost:5432/lhn_portal_ci"
+      NEXTAUTH_SECRET: "ci-build-temporary-nextauth-secret-key-2026"
+      NEXTAUTH_URL: "http://localhost:3000"
+      BACKUP_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 SHA pinned
+
+    - name: Use Node.js from .nvmrc
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 SHA pinned
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+
+    - name: Install dependencies strictly
+      run: npm ci --ignore-scripts
+
+    - name: Push Drizzle schema to ephemeral PostgreSQL
+      run: npx drizzle-kit push --force
+
+    - name: Run PostgreSQL integration tests
+      run: npm run test:integration
+
+    - name: Build Next.js app for E2E
+      run: npm run build
+
+    - name: Install Playwright Chromium
+      run: npx playwright install --with-deps chromium
+
+    - name: Run Playwright E2E tests against live server
+      run: npx playwright test
