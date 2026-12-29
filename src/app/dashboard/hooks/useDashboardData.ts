@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import logger from '@/lib/logger';
 import { useToast } from '@/context/ToastContext';
+import { mergePortalDutiesWithOrdersAndBills } from '@/lib/my-portal-duty-sync';
 import { Holiday, MONTH_NAMES, DashboardDuty, DashboardEmployee } from '../types';
 import {
   buildCalendarSlots,
@@ -149,8 +150,19 @@ export function useDashboardData() {
           if (portalData.employee) {
             setEmployee(portalData.employee);
             setIsEmployee(true);
-          }
-          if (Array.isArray(portalData.duties)) {
+            const rawDuties = Array.isArray(portalData.duties) ? portalData.duties : [];
+            const billsAndOrders = [
+              ...(Array.isArray(portalData.bills) ? portalData.bills : []),
+              ...(Array.isArray(portalData.officeOrders) ? portalData.officeOrders : []),
+            ];
+            const unified = mergePortalDutiesWithOrdersAndBills({
+              primaryEmployeeId: portalData.employee.id,
+              targets: [portalData.employee],
+              dbDuties: rawDuties,
+              officeOrders: billsAndOrders,
+            });
+            setMyDuties(unified as unknown as DashboardDuty[]);
+          } else if (Array.isArray(portalData.duties)) {
             setMyDuties(portalData.duties);
           }
         }
@@ -240,9 +252,14 @@ export function useDashboardData() {
     setEntryError(null);
     try {
       const existing = myDuties.filter(d => d.date === dateStr);
-      const dutiesToDelete = existing.map(d => d.id);
+      const dutiesToDelete = existing
+        .map(d => d.id)
+        .filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0);
 
       if (selectedOption === 'DELETE') {
+        if (dutiesToDelete.length === 0) {
+          throw new Error('এই ডিউটিটি ইতিমধ্যে সংরক্ষিত অফিস আদেশ বা বিল থেকে লোড হয়েছে; অনুগ্রহ করে অফিস আদেশ/বিল থেকে পরিবর্তন করুন।');
+        }
         for (const dId of dutiesToDelete) {
           const res = await fetch(`/api/duties/${dId}`, { method: 'DELETE' });
           if (!res.ok) {
@@ -288,7 +305,20 @@ export function useDashboardData() {
       const portalRes = await fetch('/api/my-portal', { cache: 'no-store' });
       if (portalRes.ok) {
         const portalData = await portalRes.json();
-        if (Array.isArray(portalData.duties)) {
+        if (portalData.employee) {
+          const rawDuties = Array.isArray(portalData.duties) ? portalData.duties : [];
+          const billsAndOrders = [
+            ...(Array.isArray(portalData.bills) ? portalData.bills : []),
+            ...(Array.isArray(portalData.officeOrders) ? portalData.officeOrders : []),
+          ];
+          const unified = mergePortalDutiesWithOrdersAndBills({
+            primaryEmployeeId: portalData.employee.id,
+            targets: [portalData.employee],
+            dbDuties: rawDuties,
+            officeOrders: billsAndOrders,
+          });
+          setMyDuties(unified as unknown as DashboardDuty[]);
+        } else if (Array.isArray(portalData.duties)) {
           setMyDuties(portalData.duties);
         }
       }

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '@/context/LanguageContext';
+import { mergePortalDutiesWithOrdersAndBills } from '@/lib/my-portal-duty-sync';
 
 interface Duty {
   id: number;
@@ -70,79 +71,18 @@ export default function MyDutySummaryCard() {
           const emp = data.employee;
           setEmployee(emp);
           
-          const rawDuties = data.duties || [];
-          const bills = data.bills || [];
-          
-          const mergedDuties: Duty[] = [];
+          const rawDuties = Array.isArray(data.duties) ? data.duties : [];
+          const billsAndOrders = [
+            ...(Array.isArray(data.bills) ? data.bills : []),
+            ...(Array.isArray(data.officeOrders) ? data.officeOrders : []),
+          ];
 
-          // Helper to parse DD-MM-YYYY to YYYY-MM-DD
-          const parseBanglaDateToEnglishStr = (dStr: string) => {
-            const banglaDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-            const engDigits = dStr.trim().replace(/[০-৯]/g, (w) => String(banglaDigits.indexOf(w)));
-            const parts = engDigits.split('-');
-            if (parts.length === 3) {
-              return `${parts[2]}-${parts[1]}-${parts[0]}`; // YYYY-MM-DD
-            }
-            return '';
-          };
-
-          // 1. Extract duties from bills
-          (bills as Array<{ category?: string; orderRef?: string; orderDate?: string; dutiesJson?: string }>).forEach((bill) => {
-            try {
-              const ds = JSON.parse(bill.dutiesJson || '[]');
-              const myEntry = (ds as Array<{ employeeId: string | number; datesFormatted?: string }>).find((d) => 
-                String(d.employeeId) === String(emp.bankId) || 
-                String(d.employeeId) === String(emp.id)
-              );
-              if (myEntry) {
-                const type = bill.category === 'BILL_LATE_SITTING'
-                  ? 'LATE_SITTING'
-                  : bill.category === 'BILL_HOLIDAY'
-                  ? 'HOLIDAY'
-                  : bill.category === 'BILL_NIGHT_SHIFT'
-                  ? 'NIGHT_SHIFT'
-                  : 'LATE_SITTING';
-                
-                const dailyRate = type === 'LATE_SITTING' ? 300 : type === 'HOLIDAY' ? 500 : 1000;
-                const datesStr = myEntry.datesFormatted || '';
-                const dates = datesStr.split(',').map((s: string) => s.trim()).filter(Boolean);
-                
-                dates.forEach((dStr: string) => {
-                  const formattedDate = parseBanglaDateToEnglishStr(dStr);
-                  if (formattedDate) {
-                    mergedDuties.push({
-                      id: Math.random(),
-                      type,
-                      date: formattedDate,
-                      totalBill: dailyRate,
-                      orderRef: bill.orderRef,
-                      orderDate: bill.orderDate
-                    });
-                  }
-                });
-              }
-            } catch (e) {
-              logger.error('Error parsing bill dutiesJson:', e);
-            }
+          const mergedDuties = mergePortalDutiesWithOrdersAndBills({
+            primaryEmployeeId: emp.id,
+            targets: [emp],
+            dbDuties: rawDuties,
+            officeOrders: billsAndOrders,
           });
-
-          // 2. Add unbilled duties from rawDuties (avoiding duplicates by date and type)
-          (rawDuties as Array<{ id: number; type: string; date: string; totalBill: number; orderRef?: string | null }>).forEach((d) => {
-            const isAlreadyBilled = mergedDuties.some(bd => bd.date === d.date && bd.type === d.type);
-            if (!isAlreadyBilled) {
-              mergedDuties.push({
-                id: d.id,
-                type: d.type,
-                date: d.date,
-                totalBill: d.totalBill,
-                orderRef: d.orderRef || null,
-                orderDate: null
-              });
-            }
-          });
-
-          // Sort descending by date
-          mergedDuties.sort((a, b) => b.date.localeCompare(a.date));
 
           setDuties(mergedDuties);
           setLeaveBalance(data.leaveBalance || null);

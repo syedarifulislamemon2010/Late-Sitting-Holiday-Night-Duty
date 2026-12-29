@@ -4,10 +4,17 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 import { db } from '@/lib/db';
 import { employees, duties, leaveApplications, cells, officeOrders } from '@/db/schema';
-import { eq, and, desc, sql, like, or } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, or } from 'drizzle-orm';
 import { LeaveBalanceService } from '@/services/leave-balance.service';
 import { logActivity } from '@/lib/audit';
 import { headers } from 'next/headers';
+import { getBankIdSearchCandidates } from '@/lib/bank-id-helper';
+import {
+  mergePortalDutiesWithOrdersAndBills,
+  computeMonthlyLedgerFromDuties,
+  parseOrderDutiesJson,
+  matchesPortalEmployeeEntry,
+} from '@/lib/my-portal-duty-sync';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -20,40 +27,41 @@ export async function GET() {
       return NextResponse.json({ error: 'unauthorized', message: 'ইউজার সেশন পাওয়া যায়নি।' }, { status: 401 });
     }
 
-    // 1. Resolve linked employee record
-    const employeeList = await db.select({
+    const usernameCandidates = getBankIdSearchCandidates(user.username);
+    const employeeSelect = {
       id: employees.id,
       name: employees.name,
+      nameEn: employees.nameEn,
       designation: employees.designation,
       bankId: employees.bankId,
       fileNo: employees.fileNo,
       mobile: employees.mobile,
       cellId: employees.cellId,
       cellName: cells.name,
-      userId: employees.userId
-    })
-    .from(employees)
-    .innerJoin(cells, eq(employees.cellId, cells.id))
-    .where(eq(employees.userId, user.id));
+      userId: employees.userId,
+    };
+
+    // 1. Resolve linked employee record(s)
+    const employeeList = await db
+      .select(employeeSelect)
+      .from(employees)
+      .innerJoin(cells, eq(employees.cellId, cells.id))
+      .where(eq(employees.userId, user.id));
 
     let employee = employeeList[0];
 
-    if (!employee) {
-      // Attempt case-sensitive exact match lookup of bankId === user.username
-      const exactMatchList = await db.select({
-        id: employees.id,
-        name: employees.name,
-        designation: employees.designation,
-        bankId: employees.bankId,
-        fileNo: employees.fileNo,
-        mobile: employees.mobile,
-        cellId: employees.cellId,
-        cellName: cells.name,
-        userId: employees.userId
-      })
-      .from(employees)
-      .innerJoin(cells, eq(employees.cellId, cells.id))
-      .where(eq(employees.bankId, user.username)); // Drizzle exact case-sensitive match
+    if (!employee && usernameCandidates.length > 0) {
+      const candidateLower = usernameCandidates.map((c) => c.toLowerCase());
+      const exactMatchList = await db
+        .select(employeeSelect)
+        .from(employees)
+        .innerJoin(cells, eq(employees.cellId, cells.id))
+        .where(
+          or(
+            inArray(employees.bankId, usernameCandidates),
+            inArray(sql`LOWER(TRIM(${employees.bankId}))`, candidateLower)
+          )
+        );
 
       const matchedEmp = exactMatchList[0];
       if (matchedEmp) {
@@ -73,30 +81,55 @@ export async function GET() {
           entityId: String(employee.id),
           ipAddress,
           userAgent,
-          details: `System auto-linked User account @${user.username} to Employee record: ${employee.name} (${employee.bankId}) (Exact case-sensitive match bankId).`
+          details: `System auto-linked User account @${user.username} to Employee record: ${employee.name} (${employee.bankId}) (bankId match).`,
         });
       }
     }
 
     if (!employee) {
-      return NextResponse.json({ 
-        error: 'employee_not_found', 
-        message: 'আপনার ব্যাংক আইডির সাথে সংশ্লিষ্ট কোনো কর্মকর্তা রেকর্ড খুঁজে পাওয়া যায়নি।' 
-      }, { status: 404 });
+      return NextResponse.json(
+        {
+          error: 'employee_not_found',
+          message: 'আপনার ব্যাংক আইডির সাথে সংশ্লিষ্ট কোনো কর্মকর্তা রেকর্ড খুঁজে পাওয়া যায়নি।',
+        },
+        { status: 404 }
+      );
     }
 
-    // 2. Fetch personal duties
-    const employeeDuties = await db.select()
+    // Collect all employee records belonging to this user (including secondary/additional-duty cells)
+    const bankCandidates = getBankIdSearchCandidates(employee.bankId || user.username);
+    const bankCandidateLower = bankCandidates.map((c) => c.toLowerCase());
+    const allMatchingEmployees = await db
+      .select(employeeSelect)
+      .from(employees)
+      .innerJoin(cells, eq(employees.cellId, cells.id))
+      .where(
+        bankCandidateLower.length > 0
+          ? or(
+              eq(employees.userId, user.id),
+              inArray(employees.bankId, bankCandidates),
+              inArray(sql`LOWER(TRIM(${employees.bankId}))`, bankCandidateLower)
+            )
+          : eq(employees.userId, user.id)
+      );
+
+    const targetEmployees = allMatchingEmployees.length > 0 ? allMatchingEmployees : [employee];
+    const matchingEmployeeIds = Array.from(new Set(targetEmployees.map((e) => e.id)));
+
+    // 2. Fetch personal duties across all linked/matching employee IDs
+    const rawEmployeeDuties = await db
+      .select()
       .from(duties)
-      .where(eq(duties.employeeId, employee.id))
+      .where(inArray(duties.employeeId, matchingEmployeeIds))
       .orderBy(desc(duties.date));
 
-    // 3. Fetch leave applications matching user ID OR employee bankId
-    const employeeLeaves = await db.select()
+    // 3. Fetch leave applications matching user ID OR employee bankId variants
+    const employeeLeaves = await db
+      .select()
       .from(leaveApplications)
       .where(
-        employee.bankId 
-          ? or(eq(leaveApplications.userId, user.id), eq(leaveApplications.bankId, employee.bankId))
+        bankCandidates.length > 0
+          ? or(eq(leaveApplications.userId, user.id), inArray(leaveApplications.bankId, bankCandidates))
           : eq(leaveApplications.userId, user.id)
       )
       .orderBy(desc(leaveApplications.startDate));
@@ -110,83 +143,76 @@ export async function GET() {
     const casualTotal = leaveBalances.casualTotal;
     const casualUsed = leaveBalances.casualUsed;
     const casualRemaining = leaveBalances.casualRemaining;
-    logger.info(`[MY-PORTAL-BALANCE] bankId: ${employee.bankId}, total: ${casualTotal}, used: ${casualUsed}, remaining: ${casualRemaining}`);
+    logger.info(
+      `[MY-PORTAL-BALANCE] bankId: ${employee.bankId}, total: ${casualTotal}, used: ${casualUsed}, remaining: ${casualRemaining}`
+    );
 
-    // 5. Aggregate monthly ledger
-    // We group employee's duties by month (YYYY-MM) and sum allowances
-    const monthlyLedgerRaw = await db.select({
-      month: sql<string>`substring(${duties.date}, 1, 7)`,
-      allowance1Sum: sql<number>`COALESCE(sum(${duties.allowance1}), 0)`,
-      allowance2Sum: sql<number>`COALESCE(sum(${duties.allowance2}), 0)`,
-      totalBillSum: sql<number>`COALESCE(sum(${duties.totalBill}), 0)`
-    })
-    .from(duties)
-    .where(eq(duties.employeeId, employee.id))
-    .groupBy(sql`substring(${duties.date}, 1, 7)`)
-    .orderBy(desc(sql`substring(${duties.date}, 1, 7)`));
+    // 5. Fetch ALL office orders & bills and merge into authoritative portal duties
+    const allOrdersAndBills = await db
+      .select({
+        id: officeOrders.id,
+        orderRef: officeOrders.orderRef,
+        orderDate: officeOrders.orderDate,
+        category: officeOrders.category,
+        dutiesJson: officeOrders.dutiesJson,
+      })
+      .from(officeOrders);
 
-    const monthlyLedger = monthlyLedgerRaw.map(row => ({
-      month: row.month,
-      allowance1: Number(row.allowance1Sum),
-      allowance2: Number(row.allowance2Sum),
-      totalBill: Number(row.totalBillSum)
-    }));
+    const matchingOrdersAndBills = allOrdersAndBills.filter((o) =>
+      parseOrderDutiesJson(o).some((d) => matchesPortalEmployeeEntry(d, targetEmployees))
+    );
 
-    // 6. Fetch eligible covering officers from same cell
-    const coveringOfficers = await db.select({
-      id: employees.id,
-      name: employees.name,
-      designation: employees.designation,
-      bankId: employees.bankId
-    })
-    .from(employees)
-    .where(and(
-      eq(employees.cellId, employee.cellId),
-      sql`${employees.id} != ${employee.id}`
-    ));
-
-    // 7. Fetch approved bill office orders for this employee
-    const allBillOrders = await db.select({
-      id: officeOrders.id,
-      orderRef: officeOrders.orderRef,
-      orderDate: officeOrders.orderDate,
-      category: officeOrders.category,
-      dutiesJson: officeOrders.dutiesJson
-    })
-    .from(officeOrders)
-    .where(like(officeOrders.category, 'BILL_%'));
-
-    const userBills = allBillOrders.filter(o => {
-      try {
-        const ds = JSON.parse(o.dutiesJson || '[]');
-        return (ds as Array<{ employeeId?: string | number }>).some((d) => 
-          String(d.employeeId) === String(employee.bankId) || 
-          String(d.employeeId) === String(employee.id)
-        );
-      } catch {
-        return false;
-      }
+    const employeeDuties = mergePortalDutiesWithOrdersAndBills({
+      primaryEmployeeId: employee.id,
+      targets: targetEmployees,
+      dbDuties: rawEmployeeDuties,
+      officeOrders: matchingOrdersAndBills,
     });
 
-    return NextResponse.json({
-      employee,
-      duties: employeeDuties,
-      leaves: employeeLeaves,
-      leaveBalance: {
-        total: casualTotal,
-        used: casualUsed,
-        remaining: casualRemaining
+    // 6. Aggregate monthly ledger from unified duties (DB + Office Orders + Bills)
+    const monthlyLedger = computeMonthlyLedgerFromDuties(employeeDuties);
+
+    // 7. Fetch eligible covering officers from same cell
+    const coveringOfficers = await db
+      .select({
+        id: employees.id,
+        name: employees.name,
+        designation: employees.designation,
+        bankId: employees.bankId,
+      })
+      .from(employees)
+      .where(and(eq(employees.cellId, employee.cellId), sql`${employees.id} != ${employee.id}`));
+
+    const userBills = matchingOrdersAndBills.filter((o) =>
+      String(o.category || '').toUpperCase().startsWith('BILL_')
+    );
+    const userOfficeOrders = matchingOrdersAndBills.filter(
+      (o) => !String(o.category || '').toUpperCase().startsWith('BILL_')
+    );
+
+    return NextResponse.json(
+      {
+        employee,
+        duties: employeeDuties,
+        leaves: employeeLeaves,
+        leaveBalance: {
+          total: casualTotal,
+          used: casualUsed,
+          remaining: casualRemaining,
+        },
+        monthlyLedger,
+        coveringOfficers,
+        bills: userBills,
+        officeOrders: userOfficeOrders,
       },
-      monthlyLedger,
-      coveringOfficers,
-      bills: userBills
-    }, {
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0',
+        },
       }
-    });
+    );
   } catch (error) {
     logger.error('My Portal GET Error:', error);
     return NextResponse.json({ error: 'database_error', message: 'ডাটাবেজ সার্ভার ত্রুটি!' }, { status: 500 });

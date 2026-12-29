@@ -169,7 +169,8 @@ export function CalendarGridCard({
             }
 
             const isToday = slot.dateStr === todayStr;
-            const existingDuty = myDuties.find(d => d.date === slot.dateStr);
+            const dayDuties = slot.dateStr ? myDuties.filter(d => d.date === slot.dateStr) : [];
+            const existingDuty = dayDuties[0];
             const isSelected = slot.dateStr ? selectedDates.includes(slot.dateStr) : false;
 
             let cellClass = 'bg-white dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:shadow-none hover:bg-slate-50/90 dark:hover:bg-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md hover:scale-105 hover:z-20 cursor-pointer relative transition-all duration-150 ease-premium';
@@ -208,9 +209,17 @@ export function CalendarGridCard({
                 <span className="font-sans font-bold text-sm">
                   {slot.day}
                 </span>
-                {existingDuty && (
-                  <span className="text-xs font-bold mt-0.5 px-1 py-0.2 rounded bg-white/60 dark:bg-slate-950/40">
-                    {existingDuty.type === 'LATE_SITTING' ? (isEn ? 'Late' : 'লেট') : existingDuty.type === 'HOLIDAY' ? (isEn ? 'Hol.' : 'হলিডে') : (isEn ? 'Night' : 'নাইট')}
+                {dayDuties.length > 0 && (
+                  <span className="text-xs font-bold mt-0.5 px-1 py-0.2 rounded bg-white/60 dark:bg-slate-950/40 truncate max-w-full">
+                    {dayDuties
+                      .map((d) =>
+                        d.type === 'LATE_SITTING'
+                          ? (isEn ? 'Late' : 'লেট')
+                          : d.type === 'HOLIDAY'
+                          ? (isEn ? 'Hol.' : 'হলিডে')
+                          : (isEn ? 'Night' : 'নাইট')
+                      )
+                      .join('+')}
                   </span>
                 )}
                 {isToday && !existingDuty && (

@@ -592,7 +592,8 @@ export function useOfficeOrderGeneration({
           apyaonRate: s.apyaonRate,
           totalApyaon: s.totalApyaon,
           totalTransport: s.totalTransport,
-          grandTotal: s.grandTotal
+          grandTotal: s.grandTotal,
+          datesFormatted: s.datesFormatted
         })),
         dutyIds: activeDuties.map(d => d.id).filter(Number.isInteger),
         content: {
@@ -604,7 +605,8 @@ export function useOfficeOrderGeneration({
           grandTotalInWords: getBanglaNumberWords(grandTotalPrintAll),
           signingOfficer: signingOfficer,
           signingDesignation: signingDesignation,
-          subjectText: `অতিরিক্ত কাজের আপ্যায়ন ও যাতায়াত ভাতার মঞ্জুরীপত্র ও বিল প্রস্তুত প্রসঙ্গে।`
+          subjectText: `অতিরিক্ত কাজের আপ্যায়ন ও যাতায়াত ভাতার মঞ্জুরীপত্র ও বিল প্রস্তুত প্রসঙ্গে।`,
+          backingOrderRef: baseOrderRef
         }
       };
       
@@ -1264,15 +1266,19 @@ export function useOfficeOrderGeneration({
         }
 
         dates.forEach(date => {
+          const existingRealDuty = duties.find(
+            d => d.employeeId === empId && d.date === date && d.type === printCategory && Number.isInteger(d.id) && d.id > 0
+          );
           newDuties.push({
-            id: Math.random(),
+            id: existingRealDuty ? existingRealDuty.id : Math.random(),
             employeeId: empId,
             date: date,
             type: printCategory,
-            description: getDefaultDescription(emp.name, printCategory, emp.cell?.name),
+            description: existingRealDuty?.description || getDefaultDescription(emp.name, printCategory, emp.cell?.name),
             allowance1,
             allowance2,
             totalBill,
+            orderRef: existingRealDuty?.orderRef,
             employee: emp
           });
         });
