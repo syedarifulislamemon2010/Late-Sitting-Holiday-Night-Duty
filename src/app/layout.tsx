@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/context/ThemeProvider";
 import { ToastProvider } from "@/context/ToastContext";
 import PageTransition from "@/components/PageTransition";
 import SessionExpiryWarning from "@/components/SessionExpiryWarning";
+import MultiTabNotice from "@/components/MultiTabNotice";
 import { PortalFooterText } from "@/components/PortalFooterText";
 
 const notoSansBengali = localFont({
@@ -357,6 +358,7 @@ export default function RootLayout({
               <ToastProvider>
                 <AuthGuard>
                   <SessionExpiryWarning />
+                  <MultiTabNotice />
                   <div className="flex-1 flex flex-col lg:flex-row min-h-0" suppressHydrationWarning={true}>
                   <Sidebar />
                   <main id="main-content" className="flex-1 flex flex-col min-w-0 max-w-full overflow-x-hidden" suppressHydrationWarning={true}>
