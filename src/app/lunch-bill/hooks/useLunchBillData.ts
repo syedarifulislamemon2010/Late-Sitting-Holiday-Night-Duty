@@ -645,6 +645,7 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
       const totalDeductionAll = effectiveRecords.reduce((sum, r) => sum + ((Number(r.stampDeduction) || 0) + (Number(r.additionalDeduction) || 0)), 0);
 
       const payload = {
+        month: selectedMonth,
         monthName,
         groupedData: cellGroups,
         executivesData: undefined,

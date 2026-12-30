@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import { lunchBillGenerateSchema } from '@/validations/documentGeneration.schema';
 import { handleApiError } from '@/lib/errors';
 import { getBanglaNumberWords } from '@/lib/bengali-converter';
+import { getLunchBillPrintNote } from '@/lib/lunch-bill-dates';
 import { getCurrentUser } from '@/lib/auth-wrapper';
 import { escapeHtml } from '@/lib/html-escape';
 
@@ -148,6 +149,7 @@ export async function POST(request: Request) {
       'বর্তমান মাস';
 
     const workingDays: number = Number(payload.workingDays) || 17;
+    const cutoffNote = getLunchBillPrintNote(typeof payload.month === 'string' ? payload.month : undefined, monthName);
     const reportDate: string = payload.reportDate || new Date().toISOString().split('T')[0];
 
     // Normalize groupedData / cells
@@ -488,6 +490,18 @@ export async function POST(request: Request) {
     line-height: 1.4;
     font-size: 12px;
   }
+  .cutoff-note {
+    margin-top: 8px;
+    border: 1px dashed #334155;
+    padding: 6px 10px;
+    background-color: #f8fafc;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 1.45;
+    color: #0f172a;
+    page-break-inside: avoid;
+  }
   @media screen {
     html.dark body {
       background-color: #0b0f19 !important;
@@ -515,6 +529,12 @@ export async function POST(request: Request) {
     html.dark .total-row {
       background-color: #1e293b !important;
       color: #f8fafc !important;
+    }
+    html.dark .deductions-breakdown,
+    html.dark .cutoff-note {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
     }
     /* Override inline style colors in dark mode for readable contrast */
     html.dark [style*="color: #000000"],
@@ -573,6 +593,7 @@ export async function POST(request: Request) {
   <div class="bill-summary-text">
     <p>কথায়: <strong>${grandTotalInWords}</strong>।</p>
   </div>
+  ${cutoffNote ? `<div class="cutoff-note">${escapeHtml(cutoffNote)}</div>` : ''}
   
   <script>
     if (document.fonts) {

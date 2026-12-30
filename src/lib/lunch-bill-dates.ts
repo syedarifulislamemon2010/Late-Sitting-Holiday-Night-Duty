@@ -150,3 +150,67 @@ export function calculateCalendarMonthWorkingDays(
   const mm = String(month).padStart(2, '0');
   return countWorkingDaysInRange(`${year}-${mm}-01`, `${year}-${mm}-${String(totalDays).padStart(2, '0')}`, holidaysList);
 }
+
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+function toBnDigitsLocal(val: string | number): string {
+  return String(val).replace(/[0-9]/g, (d) => BN_DIGITS[parseInt(d, 10)] ?? d);
+}
+
+function fromBnDigitsLocal(val: string): string {
+  return val.replace(/[০-৯]/g, (ch) => {
+    const idx = BN_DIGITS.indexOf(ch);
+    return idx >= 0 ? String(idx) : ch;
+  });
+}
+
+/**
+ * Official Bengali note printed on December and January Lunch Bills explaining the
+ * Dec 31 exclusion from December and carryover adjustment into January.
+ */
+export function getLunchBillPrintNote(month?: string, monthName?: string): string | null {
+  let yearNum: number | null = null;
+  let monthNum: number | null = null;
+
+  if (month && /^\d{4}-\d{2}$/.test(month.trim())) {
+    const [y, m] = month.trim().split('-').map(Number);
+    yearNum = y;
+    monthNum = m;
+  } else if (monthName) {
+    const normalized = fromBnDigitsLocal(monthName);
+    const yearMatch = normalized.match(/(20\d{2})/);
+    if (yearMatch) {
+      yearNum = parseInt(yearMatch[1], 10);
+    }
+    if (monthName.includes('ডিসেম্বর') || /december/i.test(monthName)) {
+      monthNum = 12;
+    } else if (
+      monthName.includes('জানুয়ারি') ||
+      monthName.includes('জানুয়ারী') ||
+      monthName.includes('জানুয়ারী') ||
+      /january/i.test(monthName)
+    ) {
+      monthNum = 1;
+    }
+  }
+
+  if (monthNum === 12) {
+    const curYearBn = yearNum ? toBnDigitsLocal(yearNum) : '';
+    const nextYearBn = yearNum ? toBnDigitsLocal(yearNum + 1) : '';
+    const dec31 = curYearBn ? `৩১ ডিসেম্বর, ${curYearBn}` : '৩১ ডিসেম্বর';
+    const janNext = nextYearBn ? `জানুয়ারি ${nextYearBn}` : 'জানুয়ারি';
+    const decRange = curYearBn ? `১–৩০ ডিসেম্বর, ${curYearBn}` : '১–৩০ ডিসেম্বর';
+    return `বিঃদ্রঃ: বছর সমাপনী হিসাবের কারণে ${dec31} তারিখ ডিসেম্বরের লাঞ্চ বিলে অন্তর্ভুক্ত করা হয়নি (${decRange} পর্যন্ত হিসাবকৃত)। ${dec31} তারিখের লাঞ্চ বিল পরবর্তী ${janNext} মাসের লাঞ্চ বিলের সাথে সমন্বয় (Adjust) করে প্রদান করা হবে।`;
+  }
+
+  if (monthNum === 1) {
+    const curYearBn = yearNum ? toBnDigitsLocal(yearNum) : '';
+    const prevYearBn = yearNum ? toBnDigitsLocal(yearNum - 1) : '';
+    const dec31Prev = prevYearBn ? `৩১ ডিসেম্বর, ${prevYearBn}` : 'পূর্ববর্তী ৩১ ডিসেম্বর';
+    const janCur = curYearBn ? `জানুয়ারি ${curYearBn}` : 'জানুয়ারি';
+    const rangeEnd = curYearBn ? `৩১ জানুয়ারি, ${curYearBn}` : '৩১ জানুয়ারি';
+    return `বিঃদ্রঃ: বছর সমাপনী কারণে পূর্ববর্তী ডিসেম্বরে বাদ থাকা ${dec31Prev} তারিখের লাঞ্চ বিল ${janCur} মাসের এই বিলের সাথে সমন্বয়পূর্বক অন্তর্ভুক্ত করা হয়েছে (${dec31Prev} হতে ${rangeEnd} পর্যন্ত হিসাবকৃত)।`;
+  }
+
+  return null;
+}

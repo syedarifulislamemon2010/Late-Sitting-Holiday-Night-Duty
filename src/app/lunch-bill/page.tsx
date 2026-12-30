@@ -4,7 +4,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useProfile } from '@/context/ProfileContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { TableSkeleton } from '@/components/ui/Skeleton';
-import { AlertTriangle, CheckCircle, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Info, X } from 'lucide-react';
+import { getLunchBillPrintNote } from '@/lib/lunch-bill-dates';
 import AuthGuard from '@/components/AuthGuard';
 import { Modal } from '@/components/ui/Modal';
 
@@ -167,6 +168,21 @@ export default function LunchBillPage() {
           onSyncLeaves={data.handleSyncLeaves}
           syncingLeaves={data.syncingLeaves}
         />
+
+        {(() => {
+          const cutoffNote = getLunchBillPrintNote(data.selectedMonth);
+          if (!cutoffNote) return null;
+          return (
+            <div className={`px-4 py-3 rounded-2xl border flex items-start gap-2.5 text-xs sm:text-sm font-semibold shadow-xs ${
+              data.selectedMonth.endsWith('-12')
+                ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200'
+                : 'bg-sky-50/90 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/70 text-sky-900 dark:text-sky-200'
+            }`}>
+              <Info size={16} className="shrink-0 mt-0.5" />
+              <span>{cutoffNote}</span>
+            </div>
+          );
+        })()}
 
         {/* 2. Filters & Deduction Settings */}
         <LunchBillFilters

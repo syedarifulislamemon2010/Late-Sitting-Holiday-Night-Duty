@@ -157,4 +157,61 @@ describe('POST /api/documents/generate-lunch-bill', () => {
       try { fs.unlinkSync(diskPath); } catch {}
     }
   });
+
+  it('includes Dec 31 exclusion and Jan adjustment note for December and carryover note for January', async () => {
+    const decReq = new Request('http://localhost:3000/api/documents/generate-lunch-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        month: '2026-12',
+        monthName: 'ডিসেম্বর ২০২৬',
+        workingDays: 21,
+        groupedData: [
+          {
+            cellName: 'R09 Development',
+            records: [
+              { employeeName: 'মোঃ শাহিনুর রহমান', designation: 'এসপিও', bankId: '018273', presentDays: 21, absenceDays: 0, totalBill: 8400, netPayable: 8385 }
+            ]
+          }
+        ]
+      })
+    });
+    const decRes = await POST(decReq);
+    expect(decRes.status).toBe(200);
+    const decData = await decRes.json();
+    const decDiskPath = `${process.cwd()}/public${decData.filePath}`;
+    if (fs.existsSync(decDiskPath)) {
+      const decHtml = fs.readFileSync(decDiskPath, 'utf-8');
+      expect(decHtml).toContain('৩১ ডিসেম্বর, ২০২৬ তারিখ ডিসেম্বরের লাঞ্চ বিলে অন্তর্ভুক্ত করা হয়নি');
+      expect(decHtml).toContain('জানুয়ারি ২০২৭ মাসের লাঞ্চ বিলের সাথে সমন্বয়');
+      try { fs.unlinkSync(decDiskPath); } catch {}
+    }
+
+    const janReq = new Request('http://localhost:3000/api/documents/generate-lunch-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        month: '2027-01',
+        monthName: 'জানুয়ারি ২০২৭',
+        workingDays: 21,
+        groupedData: [
+          {
+            cellName: 'R09 Development',
+            records: [
+              { employeeName: 'মোঃ শাহিনুর রহমান', designation: 'এসপিও', bankId: '018273', presentDays: 21, absenceDays: 0, totalBill: 8400, netPayable: 8385 }
+            ]
+          }
+        ]
+      })
+    });
+    const janRes = await POST(janReq);
+    expect(janRes.status).toBe(200);
+    const janData = await janRes.json();
+    const janDiskPath = `${process.cwd()}/public${janData.filePath}`;
+    if (fs.existsSync(janDiskPath)) {
+      const janHtml = fs.readFileSync(janDiskPath, 'utf-8');
+      expect(janHtml).toContain('৩১ ডিসেম্বর, ২০২৬ তারিখের লাঞ্চ বিল জানুয়ারি ২০২৭ মাসের এই বিলের সাথে সমন্বয়পূর্বক অন্তর্ভুক্ত করা হয়েছে');
+      try { fs.unlinkSync(janDiskPath); } catch {}
+    }
+  });
 });
