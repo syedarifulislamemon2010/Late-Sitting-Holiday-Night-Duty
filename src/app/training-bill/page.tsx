@@ -25,18 +25,21 @@ import {
   formatTrainingSlashDateBn,
 } from '@/lib/training-bill';
 import { generateTrainingBillDocxBlob } from '@/lib/training-bill-docx';
+import { formatFileNoToBangla, resolveEmployeeFileNoBn } from '@/lib/file-no-helper';
 import logger from '@/lib/logger';
 import {
   AlertCircle,
   CalendarCheck,
   CheckCircle,
   Download,
+  Eye,
   FileText,
   GraduationCap,
   Printer,
   Save,
   Trash2,
   User,
+  X,
 } from 'lucide-react';
 import TrainingBillCalendarPicker from './components/TrainingBillCalendarPicker';
 import TrainingBillPrintView from './components/TrainingBillPrintView';
@@ -47,6 +50,7 @@ interface EmployeeOption {
   designation: string;
   bankId: string | null;
   fileNo: string | null;
+  fileNoBn?: string | null;
   cellId: number;
 }
 
@@ -99,6 +103,7 @@ export default function TrainingBillPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [downloadingDocx, setDownloadingDocx] = useState(false);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
   // Form states
@@ -185,7 +190,9 @@ export default function TrainingBillPage() {
     matchedApplicantEmp?.designation || 'কর্মকর্তা'
   );
   const resolvedApplicantBankId = matchedApplicantEmp?.bankId || currentUser?.username || '';
-  const resolvedApplicantFileNo = matchedApplicantEmp?.fileNo || manualFileNoOverride || '';
+  const resolvedApplicantFileNo = matchedApplicantEmp
+    ? resolveEmployeeFileNoBn(matchedApplicantEmp) || formatFileNoToBangla(manualFileNoOverride)
+    : formatFileNoToBangla(manualFileNoOverride);
 
   const isSignatureOnHoliday = isNonWorkingDay(signatureDate);
 
@@ -327,6 +334,15 @@ export default function TrainingBillPage() {
     }
   };
 
+  const handlePrintPreview = () => {
+    const err = validateBeforeOutput();
+    if (err) {
+      showToast(err, 'warning');
+      return;
+    }
+    setShowPrintPreview(true);
+  };
+
   const handlePrint = () => {
     const err = validateBeforeOutput();
     if (err) {
@@ -406,6 +422,11 @@ export default function TrainingBillPage() {
     setActiveTab('NEW');
   };
 
+  const handlePreviewSaved = (item: SavedTrainingBill) => {
+    handleLoadSaved(item);
+    setShowPrintPreview(true);
+  };
+
   const handleDeleteSaved = async () => {
     if (!deleteTargetId) return;
     try {
@@ -475,7 +496,7 @@ export default function TrainingBillPage() {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             {/* Left Form Controls */}
             <div className="no-print xl:col-span-4 space-y-4">
-              <Card className="p-5 space-y-5">
+              <Card className="p-5 space-y-5 overflow-visible">
                 {/* 1. Training Mode & Scope */}
                 <div className="space-y-3">
                   <label className="block text-xs font-extrabold text-slate-700 dark:text-slate-200">
@@ -822,20 +843,20 @@ export default function TrainingBillPage() {
                       {resolvedApplicantDesignation} • ব্যাংক আইডি: {toBanglaDigits(resolvedApplicantBankId)}
                     </div>
                     <div className="text-slate-600 dark:text-slate-400">
-                      ব্যক্তিগত নথি নং: {resolvedApplicantFileNo ? toBanglaDigits(resolvedApplicantFileNo) : 'নির্ধারিত নেই'}
+                      ব্যক্তিগত নথি নং: {resolvedApplicantFileNo || 'নির্ধারিত নেই'}
                     </div>
                   </div>
 
-                  {!matchedApplicantEmp?.fileNo && (
+                  {!matchedApplicantEmp?.fileNo && !matchedApplicantEmp?.fileNoBn && (
                     <div className="space-y-1">
                       <label className="block text-xs font-bold text-slate-600 dark:text-slate-400">
-                        ব্যক্তিগত নথি নং (ঐচ্ছিক/ম্যানুয়াল)
+                        ব্যক্তিগত নথি নং (ঐচ্ছিক/ম্যানুয়াল বাংলা)
                       </label>
                       <input
                         type="text"
                         value={manualFileNoOverride}
                         onChange={(e) => setManualFileNoOverride(e.target.value)}
-                        placeholder="যেমন: এসও (কম)-১৪৫১৯"
+                        placeholder="যেমন: এসও(কম)-১৪৫১৯"
                         className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500"
                       />
                     </div>
@@ -876,28 +897,38 @@ export default function TrainingBillPage() {
                     </button>
                     <button
                       type="button"
+                      onClick={handlePrintPreview}
+                      className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+                    >
+                      <Eye size={14} />
+                      <span>প্রিন্ট প্রিভিউ</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
                       onClick={handlePrint}
                       className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
                       <Printer size={14} />
-                      <span>প্রিন্ট / PDF</span>
+                      <span>সরাসরি প্রিন্ট</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadDocx}
+                      disabled={downloadingDocx}
+                      className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                    >
+                      <Download size={14} />
+                      <span>{downloadingDocx ? 'তৈরি হচ্ছে...' : 'Word (.docx)'}</span>
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleDownloadDocx}
-                    disabled={downloadingDocx}
-                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
-                  >
-                    <Download size={14} />
-                    <span>{downloadingDocx ? 'ডাউনলোড হচ্ছে...' : 'Word (.docx) ডাউনলোড করুন'}</span>
-                  </button>
                 </div>
               </Card>
             </div>
 
             {/* Right Live Printable A4 Sheet Preview */}
-            <div className="xl:col-span-8 w-full">
+            <div className={showPrintPreview ? 'xl:col-span-8 w-full no-print' : 'xl:col-span-8 w-full'}>
               <TrainingBillPrintView
                 data={{
                   trainingMode,
@@ -970,13 +1001,23 @@ export default function TrainingBillPage() {
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <button
-                        type="button"
-                        onClick={() => handleLoadSaved(item)}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold cursor-pointer"
-                      >
-                        লোড ও প্রিন্ট করুন
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleLoadSaved(item)}
+                          className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold cursor-pointer"
+                        >
+                          ফরম লোড করুন
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePreviewSaved(item)}
+                          className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 dark:hover:bg-sky-950/70 text-sky-700 dark:text-sky-300 text-xs font-bold cursor-pointer flex items-center gap-1"
+                        >
+                          <Eye size={13} />
+                          <span>প্রিন্ট প্রিভিউ</span>
+                        </button>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setDeleteTargetId(item.id)}
@@ -991,6 +1032,80 @@ export default function TrainingBillPage() {
               </div>
             )}
           </Card>
+        )}
+
+        {/* Dedicated A4 Print Preview Modal */}
+        {showPrintPreview && (
+          <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 print:static print:p-0 print:bg-transparent">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col print:border-none print:shadow-none print:max-h-none print:rounded-none">
+              <div className="no-print flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <Eye className="text-sky-600 dark:text-sky-400" size={20} />
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                      ট্রেইনিং বিল প্রিন্ট প্রিভিউ (A4 Size)
+                    </h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      প্রিন্ট করার আগে পুরো ডকুমেন্টের বিন্যাস যাচাই করুন (চাইলে লেখায় ক্লিক করে এডিট করা যাবে)।
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadDocx}
+                    disabled={downloadingDocx}
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    <Download size={14} />
+                    <span>Word (.docx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer shadow-sm"
+                  >
+                    <Printer size={14} />
+                    <span>প্রিন্ট / PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPrintPreview(false)}
+                    className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 cursor-pointer"
+                    aria-label="Close print preview"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 overflow-auto p-6 bg-slate-100/70 dark:bg-slate-950/40 print:p-0 print:bg-white print:overflow-visible">
+                <TrainingBillPrintView
+                  data={{
+                    trainingMode,
+                    trainingScope,
+                    departmentName,
+                    locationType,
+                    customLocation,
+                    trainingTopic,
+                    refNo,
+                    refDate,
+                    durationMode,
+                    startDate,
+                    endDate: durationMode === 'SINGLE' ? startDate : endDate,
+                    workingDays: effectiveDays,
+                    expenseType,
+                    customExpenseLabel,
+                    dailyRate,
+                    signatureDate,
+                    applicantName: resolvedApplicantName,
+                    applicantDesignation: resolvedApplicantDesignation,
+                    applicantBankId: resolvedApplicantBankId,
+                    applicantFileNo: resolvedApplicantFileNo || null,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
         )}
 
         <ConfirmDialog

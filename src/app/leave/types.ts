@@ -10,6 +10,7 @@ export interface Employee {
   designationEn?: string | null;
   bankId: string | null;
   fileNo: string | null;
+  fileNoBn?: string | null;
   mobile: string | null;
   cellId: number;
   cell?: {

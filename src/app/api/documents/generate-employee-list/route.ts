@@ -198,6 +198,7 @@ export async function POST(request: Request) {
       designation: string;
       bankId?: string | null;
       fileNo?: string | null;
+      fileNoBn?: string | null;
       mobile?: string | null;
       dutyType: string;
     }
@@ -426,7 +427,7 @@ export async function POST(request: Request) {
             <td class="text-left font-bold" style="color: ${textColor};">${escapeHtml(emp.name)}${badgeHtml}</td>
             <td style="font-weight: ${isCellIncharge ? 'bold' : 'normal'};">${escapeHtml(emp.designation)}</td>
             <td class="font-mono" style="color: ${textColor};">${escapeHtml(emp.bankId || '-')}</td>
-            <td class="font-mono" style="color: ${textColor};">${escapeHtml(emp.fileNo || '-')}</td>
+            <td class="font-mono" style="color: ${textColor};">${escapeHtml(emp.fileNoBn || emp.fileNo || '-')}</td>
             <td class="font-mono" style="color: ${textColor};">${emp.mobile ? toBnDigits(emp.mobile) : '-'}</td>
           </tr>
         `;

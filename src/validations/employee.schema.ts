@@ -9,6 +9,7 @@ export const employeeCreateSchema = z.object({
   designationShort: z.string().trim().nullable().optional(),
   bankId: z.string().trim().nullable().optional().transform(val => val ? (normalizeBankId(val) || val) : val),
   fileNo: z.string().trim().nullable().optional(),
+  fileNoBn: z.string().trim().nullable().optional(),
   mobile: z.string().trim().optional().default('').transform(val => val ? (normalizeMobile(val) || val) : ''),
   cellId: z.union([z.number(), z.string()]).transform((val) => {
     if (typeof val === 'number') return val;
@@ -26,6 +27,7 @@ export const employeeUpdateSchema = z.object({
   designationShort: z.string().trim().nullable().optional(),
   bankId: z.string().trim().nullable().optional().transform(val => val ? (normalizeBankId(val) || val) : val),
   fileNo: z.string().trim().nullable().optional(),
+  fileNoBn: z.string().trim().nullable().optional(),
   mobile: z.string().trim().optional().transform(val => val ? (normalizeMobile(val) || val) : val),
   cellId: z.union([z.number(), z.string()]).transform((val) => {
     if (typeof val === 'number') return val;

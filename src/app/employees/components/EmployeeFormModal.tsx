@@ -4,6 +4,7 @@ import React from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { Cell, Employee } from '../types';
 import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
+import { formatFileNoToBangla } from '@/lib/file-no-helper';
 import { useLanguage } from '@/context/LanguageContext';
 
 interface EmployeeFormState {
@@ -14,6 +15,7 @@ interface EmployeeFormState {
   designationShort: string;
   bankId: string;
   fileNo: string;
+  fileNoBn: string;
   mobile: string;
   cellId: string;
 }
@@ -177,17 +179,43 @@ export default function EmployeeFormModal({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{isEn ? 'File No (Optional)' : 'নথি নম্বর (File No)'}</label>
-            <input
-              id="emp_fileNo"
-              type="text"
-              disabled={isSelfEditingOnly}
-              placeholder={isEn ? 'e.g., SO(Com)-026799 (Optional)' : 'যেমন: SO(Com)-026799 (ঐচ্ছিক)'}
-              value={empForm.fileNo}
-              onChange={(e) => setEmpForm({ ...empForm, fileNo: e.target.value })}
-              className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-mono ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor="emp_fileNo" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {isEn ? 'File No (English)' : 'নথি নম্বর (ইংরেজি)'}
+              </label>
+              <input
+                id="emp_fileNo"
+                type="text"
+                disabled={isSelfEditingOnly}
+                placeholder={isEn ? 'e.g., SO(Com)-026799 (Optional)' : 'যেমন: SO(Com)-026799 (ঐচ্ছিক)'}
+                value={empForm.fileNo}
+                onChange={(e) => {
+                  const nextFileNo = e.target.value;
+                  setEmpForm({
+                    ...empForm,
+                    fileNo: nextFileNo,
+                    fileNoBn: formatFileNoToBangla(nextFileNo),
+                  });
+                }}
+                className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-mono ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="emp_fileNoBn" className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {isEn ? 'File No (Bangla)' : 'নথি নম্বর (বাংলা)'}
+              </label>
+              <input
+                id="emp_fileNoBn"
+                type="text"
+                disabled={isSelfEditingOnly}
+                placeholder="যেমন: এসও(কম)-১৪৫১৯"
+                value={empForm.fileNoBn}
+                onChange={(e) => setEmpForm({ ...empForm, fileNoBn: e.target.value })}
+                className={`w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950/30 border border-slate-200 dark:border-slate-800/80 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 font-sans ${isSelfEditingOnly ? 'opacity-60 cursor-not-allowed bg-slate-100 dark:bg-slate-900/60' : ''}`}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">

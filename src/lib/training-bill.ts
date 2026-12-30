@@ -13,8 +13,6 @@ export const DEFAULT_TRAINING_DEPARTMENT =
 export const DEPARTMENTAL_TRAINING_PRESETS = [
   'আইটি প্রোকিউরমেন্ট, সিকিউরিটি, কমপ্লায়েন্স ও মেইনটেন্যান্স ডিপার্টমেন্ট',
   'অনলাইন ব্যাংকিং ডিপার্টমেন্ট',
-  'আইসিটি (সিস্টেমস) ডিপার্টমেন্ট',
-  'আইসিটি (অপারেশনস) ডিপার্টমেন্ট',
 ];
 
 export const HEAD_OFFICE_LOCATION_LABEL = 'জনতা ব্যাংক পিএলসি., প্রধান কার্যালয়, ঢাকা';

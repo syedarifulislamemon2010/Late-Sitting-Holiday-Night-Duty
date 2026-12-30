@@ -1,6 +1,7 @@
 'use client';
 
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { formatFileNoToBangla } from '@/lib/file-no-helper';
 import {
   TrainingDurationMode,
   TrainingExpenseType,
@@ -81,7 +82,7 @@ export default function TrainingBillPrintView({ data }: TrainingBillPrintViewPro
   const displayName = formatApplicantDisplayName(data.applicantName);
   const displayDesig = formatApplicantCleanDesignation(data.applicantDesignation);
   const bankIdBn = toBanglaDigits(data.applicantBankId || '-');
-  const fileNoBn = data.applicantFileNo ? toBanglaDigits(data.applicantFileNo) : '-';
+  const fileNoBn = data.applicantFileNo ? formatFileNoToBangla(data.applicantFileNo) : '-';
   const sigDateBn = formatTrainingSlashDateBn(data.signatureDate);
 
   return (
@@ -89,7 +90,7 @@ export default function TrainingBillPrintView({ data }: TrainingBillPrintViewPro
       <div className="w-full flex justify-center pb-4">
         <div
           id="printable-training-bill-sheet"
-          className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black border border-slate-300 dark:border-slate-700 print:border-none shadow-[0_15px_50px_rgba(0,0,0,0.08)] print:shadow-none flex flex-col justify-between"
+          className="w-full max-w-[210mm] min-h-[297mm] bg-white text-black border border-slate-300 dark:border-slate-700 print:border-none shadow-[0_15px_50px_rgba(0,0,0,0.08)] print:shadow-none flex flex-col justify-start"
           style={{
             paddingTop: '0.75in',
             paddingBottom: '0.75in',
@@ -98,7 +99,7 @@ export default function TrainingBillPrintView({ data }: TrainingBillPrintViewPro
             boxSizing: 'border-box',
           }}
         >
-          <div contentEditable={true} suppressContentEditableWarning={true} className="flex-1 flex flex-col justify-between">
+          <div contentEditable={true} suppressContentEditableWarning={true} className="flex flex-col justify-start">
             <div>
               {/* Fixed Department Header */}
               <div className="text-center space-y-0.5 mb-6">
@@ -186,8 +187,8 @@ export default function TrainingBillPrintView({ data }: TrainingBillPrintViewPro
               </div>
             </div>
 
-            {/* Bottom Recommendation Footer */}
-            <div className="mt-14 pt-4 text-left text-black" style={{ fontSize: '13.5px', lineHeight: '1.5' }}>
+            {/* Bottom Recommendation Footer (natural ~0.55in gap below signature block) */}
+            <div className="text-left text-black" style={{ marginTop: '0.55in', fontSize: '13.5px', lineHeight: '1.5' }}>
               <p className="m-0">
                 {expenseLabel} মোট {calc.totalBn}/- ({calc.totalWordsBn}) টাকা পরিশোধের জন্য সুপারিশ করা হলো।
               </p>

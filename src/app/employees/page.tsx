@@ -210,6 +210,7 @@ function EmployeesPageContent() {
             designationShort: defaultDesig.short,
             bankId: '',
             fileNo: '',
+            fileNoBn: '',
             mobile: '',
             cellId: resolveDefaultNewEmpCellId()
           });

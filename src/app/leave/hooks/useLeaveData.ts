@@ -266,7 +266,7 @@ export function useLeaveData(currentUser: UserSession | null) {
         setApplicantName((firstNonAdminEmp.name || '').replace(/^জনাব\s+/, ''));
         setDesignation(cleanDesignationForLeave(firstNonAdminEmp.designation));
         setBankId(firstNonAdminEmp.bankId || '');
-        setFileNo(firstNonAdminEmp.fileNo || '');
+        setFileNo(firstNonAdminEmp.fileNoBn || firstNonAdminEmp.fileNo || '');
         setMobileNo(firstNonAdminEmp.mobile || '');
         if (firstNonAdminEmp.cell && firstNonAdminEmp.cell.name) {
           setCellName(firstNonAdminEmp.cell.name);
@@ -288,8 +288,8 @@ export function useLeaveData(currentUser: UserSession | null) {
         setSelectedCellId(foundEmp.cellId);
         setApplicantName((foundEmp.name || '').replace(/^জনাব\s+/, ''));
         setDesignation(cleanDesignationForLeave(foundEmp.designation));
-        if (foundEmp.fileNo) {
-          setFileNo(foundEmp.fileNo);
+        if (foundEmp.fileNoBn || foundEmp.fileNo) {
+          setFileNo(foundEmp.fileNoBn || foundEmp.fileNo || '');
         }
         setMobileNo(foundEmp.mobile || '');
         if (foundEmp.cell && foundEmp.cell.name) {

@@ -15,6 +15,7 @@ import InlineEdit from '@/components/InlineEdit';
 import logger from '@/lib/logger';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { formatFileNoToBangla, resolveEmployeeFileNoBn } from '@/lib/file-no-helper';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
 import { Cell, Employee, Executive } from '../types';
 import { UserProfile } from '@/context/ProfileContext';
@@ -163,7 +164,9 @@ export default function EmployeeCardsGrid({
                       <div className="flex items-center gap-1 min-w-0" title={isEn ? 'Personal File No.' : 'ব্যক্তিগত নথি নং'}>
                         <CreditCard size={12} className="text-slate-400 shrink-0" />
                         <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'File No:' : 'ব্যক্তিগত নথি:'}</span>
-                        <strong className="font-mono truncate min-w-0">{exec.fileNo || '-'}</strong>
+                        <strong className="font-mono truncate min-w-0">
+                          {exec.fileNo ? (isEn ? exec.fileNo : formatFileNoToBangla(exec.fileNo)) : '-'}
+                        </strong>
                       </div>
                     </div>
 
@@ -330,11 +333,11 @@ export default function EmployeeCardsGrid({
                               <span className="text-xs font-bold text-slate-400 shrink-0">{isEn ? 'File No:' : 'নথি নং:'}</span>
                               <div className="min-w-0 flex-1 truncate">
                                 <InlineEdit
-                                  value={emp.fileNo || ''}
+                                  value={isEn ? (emp.fileNo || '') : (resolveEmployeeFileNoBn(emp) || '')}
                                   placeholder={isEn ? 'Enter File No' : 'নথি দিন'}
-                                  onSave={(val) => handleInlineSave(emp.id, 'fileNo', val)}
+                                  onSave={(val) => handleInlineSave(emp.id, isEn ? 'fileNo' : 'fileNoBn', val)}
                                   canEdit={canInlineEdit}
-                                  className="font-mono font-bold"
+                                  className={isEn ? 'font-mono font-bold' : 'font-sans font-bold'}
                                 />
                               </div>
                             </div>

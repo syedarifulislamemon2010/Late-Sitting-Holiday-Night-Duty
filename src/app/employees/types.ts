@@ -29,6 +29,7 @@ export interface BulkEmployeeInput {
   designation: string;
   bankId: string | null;
   fileNo: string | null;
+  fileNoBn?: string | null;
   mobile: string | null;
   cellName: string;
 }
@@ -42,6 +43,7 @@ export interface Employee {
   designationShort?: string | null;
   bankId: string | null;
   fileNo: string | null;
+  fileNoBn?: string | null;
   mobile: string | null;
   cellId: number;
   cell: Cell;

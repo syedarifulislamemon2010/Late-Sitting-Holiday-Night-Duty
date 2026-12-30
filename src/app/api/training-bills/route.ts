@@ -14,6 +14,7 @@ import {
   formatApplicantCleanDesignation,
   formatApplicantDisplayName,
 } from '@/lib/training-bill';
+import { resolveEmployeeFileNoBn } from '@/lib/file-no-helper';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,6 +103,7 @@ export async function POST(request: Request) {
         designation: employees.designation,
         bankId: employees.bankId,
         fileNo: employees.fileNo,
+        fileNoBn: employees.fileNoBn,
       })
       .from(employees);
 
@@ -116,7 +118,11 @@ export async function POST(request: Request) {
       matchedEmp?.designation || data.applicantDesignation || 'কর্মকর্তা'
     );
     const applicantBankId = (matchedEmp?.bankId || targetBankId || user.username).trim();
-    const applicantFileNo = (matchedEmp?.fileNo || data.applicantFileNo || '').trim() || null;
+    const applicantFileNo =
+      resolveEmployeeFileNoBn({
+        fileNo: matchedEmp?.fileNo || data.applicantFileNo,
+        fileNoBn: matchedEmp?.fileNoBn,
+      }) || null;
 
     const effectiveWorkingDays = data.durationMode === 'SINGLE' ? 1 : data.workingDays;
     const effectiveEndDate = data.durationMode === 'SINGLE' ? data.startDate : data.endDate;

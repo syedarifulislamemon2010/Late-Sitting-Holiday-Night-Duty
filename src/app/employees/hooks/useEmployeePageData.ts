@@ -5,6 +5,7 @@ import logger from '@/lib/logger';
 import { UserProfile } from '@/context/ProfileContext';
 import { Cell, Employee, Executive } from '../types';
 import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
+import { formatFileNoToBangla } from '@/lib/file-no-helper';
 import { parseBulkEmployeesText, downloadEmployeesCSV, downloadCellsCSV } from '../utils/employeeBulkAndExport';
 
 export { STRICT_DESIGNATIONS };
@@ -55,6 +56,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
     designationShort: defaultDesigDetails.short,
     bankId: '',
     fileNo: '',
+    fileNoBn: '',
     mobile: '',
     cellId: ''
   });
@@ -383,6 +385,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
         designationShort: resetMeta.short,
         bankId: '',
         fileNo: '',
+        fileNoBn: '',
         mobile: '',
         cellId: ''
       });
@@ -692,6 +695,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
       designationShort: emp.designationShort || details.short,
       bankId: emp.bankId || '',
       fileNo: emp.fileNo || '',
+      fileNoBn: emp.fileNoBn || formatFileNoToBangla(emp.fileNo),
       mobile: emp.mobile || '',
       cellId: emp.cellId.toString()
     });
@@ -728,7 +732,8 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
       const matchesSearch = emp.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             emp.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             (emp.bankId || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            (emp.fileNo || '').toLowerCase().includes(searchQuery.toLowerCase());
+                            (emp.fileNo || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            (emp.fileNoBn || '').toLowerCase().includes(searchQuery.toLowerCase());
       let matchesCell = false;
       if (cellFilter === 'select') {
         matchesCell = false;

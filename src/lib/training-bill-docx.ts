@@ -14,6 +14,7 @@ import {
   convertInchesToTwip,
 } from 'docx';
 import { toBanglaDigits } from './bengali-converter';
+import { formatFileNoToBangla } from './file-no-helper';
 import {
   TrainingDurationMode,
   TrainingExpenseType,
@@ -96,7 +97,7 @@ export async function generateTrainingBillDocxBlob(data: TrainingBillDocxData): 
   const displayName = formatApplicantDisplayName(data.applicantName);
   const displayDesig = formatApplicantCleanDesignation(data.applicantDesignation);
   const bankIdBn = toBanglaDigits(data.applicantBankId || '-');
-  const fileNoBn = data.applicantFileNo ? toBanglaDigits(data.applicantFileNo) : '-';
+  const fileNoBn = data.applicantFileNo ? formatFileNoToBangla(data.applicantFileNo) : '-';
   const sigDateBn = formatTrainingSlashDateBn(data.signatureDate);
 
   const tableBorders = cellBorderConfig();
@@ -284,7 +285,7 @@ export async function generateTrainingBillDocxBlob(data: TrainingBillDocxData): 
           new Paragraph({ alignment: AlignmentType.RIGHT, children: [headerRun('জনতা ব্যাংক পিএলসি.', false, 21)] }),
           new Paragraph({
             alignment: AlignmentType.RIGHT,
-            spacing: { after: 560 },
+            spacing: { after: 360 },
             children: [headerRun(`তারিখঃ ${sigDateBn} ইং`, false, 21)],
           }),
           new Paragraph({

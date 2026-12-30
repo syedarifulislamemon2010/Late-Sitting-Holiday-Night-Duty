@@ -9,6 +9,7 @@ import { sortEmployeesBySeniority } from '@/lib/seniority';
 import { AppError, AuthError } from '@/lib/errors';
 import { employeeCreateSchema, employeeUpdateSchema } from '@/validations/employee.schema';
 import { getDesignationDetails } from '@/constants/designations';
+import { formatFileNoToBangla } from '@/lib/file-no-helper';
 
 let employeeSchemaEnsured = false;
 async function ensureEmployeeDesignationShortColumn(): Promise<void> {
@@ -20,9 +21,10 @@ async function ensureEmployeeDesignationShortColumn(): Promise<void> {
   }
   try {
     await exec.call(db, sql`ALTER TABLE "Employee" ADD COLUMN IF NOT EXISTS "designationShort" text`);
+    await exec.call(db, sql`ALTER TABLE "Employee" ADD COLUMN IF NOT EXISTS "fileNoBn" text`);
     employeeSchemaEnsured = true;
   } catch (err) {
-    logger.warn('[Schema Guard] Failed to ensure Employee.designationShort column:', err);
+    logger.warn('[Schema Guard] Failed to ensure Employee extra columns:', err);
   }
 }
 
@@ -61,6 +63,7 @@ interface EmployeeInput {
   designationShort?: string | null;
   bankId?: string | null;
   fileNo?: string | null;
+  fileNoBn?: string | null;
   mobile: string;
   cellId: number;
 }
@@ -73,6 +76,7 @@ interface EmployeeUpdateInput {
   designationShort?: string | null;
   bankId?: string | null;
   fileNo?: string | null;
+  fileNoBn?: string | null;
   mobile?: string;
   cellId?: number;
 }
@@ -297,6 +301,13 @@ export class EmployeeService {
       throw new AppError(`এই নামের কর্মকর্তা (${existingDuplicate.name}) ইতিমধ্যে সিস্টেমে বিদ্যমান। একই নামে ডুপ্লিকেট এন্ট্রি গ্রহণযোগ্য নয়।`, 409, 'duplicate_employee');
     }
 
+    const cleanFileNo = validated.fileNo?.trim() || null;
+    const cleanFileNoBn = validated.fileNoBn?.trim()
+      ? formatFileNoToBangla(validated.fileNoBn)
+      : cleanFileNo
+        ? formatFileNoToBangla(cleanFileNo)
+        : null;
+
     const newEmp = await EmployeeRepository.create({
       name: validated.name,
       nameEn: validated.nameEn?.trim() || null,
@@ -304,7 +315,8 @@ export class EmployeeService {
       designationEn: validated.designationEn?.trim() || desigDetails.en || null,
       designationShort: validated.designationShort?.trim() || desigDetails.short || null,
       bankId: validated.bankId,
-      fileNo: validated.fileNo?.trim() || null,
+      fileNo: cleanFileNo,
+      fileNoBn: cleanFileNoBn,
       mobile: validated.mobile,
       cellId: validated.cellId
     });
@@ -387,6 +399,7 @@ export class EmployeeService {
       designationShort?: string | null;
       bankId?: string | null;
       fileNo?: string | null;
+      fileNoBn?: string | null;
       mobile?: string | null;
       cellId?: number;
     } = {
@@ -399,7 +412,15 @@ export class EmployeeService {
     if (validated.designationEn !== undefined) updatedData.designationEn = validated.designationEn?.trim() || null;
     if (validated.designationShort !== undefined) updatedData.designationShort = validated.designationShort?.trim() || null;
     if (validated.bankId !== undefined) updatedData.bankId = validated.bankId?.trim() || null;
-    if (validated.fileNo !== undefined) updatedData.fileNo = validated.fileNo?.trim() || null;
+    if (validated.fileNo !== undefined) {
+      updatedData.fileNo = validated.fileNo?.trim() || null;
+      if (validated.fileNoBn === undefined) {
+        updatedData.fileNoBn = updatedData.fileNo ? formatFileNoToBangla(updatedData.fileNo) : null;
+      }
+    }
+    if (validated.fileNoBn !== undefined) {
+      updatedData.fileNoBn = validated.fileNoBn?.trim() ? formatFileNoToBangla(validated.fileNoBn) : null;
+    }
     if (validated.cellId !== undefined) updatedData.cellId = validated.cellId;
 
     // Check duplicate name or bankId against other employees

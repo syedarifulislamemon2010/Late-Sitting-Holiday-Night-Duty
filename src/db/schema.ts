@@ -54,6 +54,7 @@ export const employees = pgTable('Employee', {
   designationShort: text('designationShort'),
   bankId: text('bankId'),
   fileNo: text('fileNo'),
+  fileNoBn: text('fileNoBn'),
   mobile: text('mobile'),
   cellId: integer('cellId').notNull().references(() => cells.id, { onDelete: 'restrict' }),
   userId: integer('userId').references(() => users.id, { onDelete: 'set null' }),

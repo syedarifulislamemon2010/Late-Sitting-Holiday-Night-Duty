@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { resolveEmployeeFileNoBn } from '@/lib/file-no-helper';
 import { useLanguage } from '@/context/LanguageContext';
 import { Employee } from '../types';
 
@@ -113,8 +114,8 @@ export default function EmployeeProfileModal({
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2 sm:col-span-1">
               <span className="text-xs font-bold text-slate-400 uppercase">{isEn ? 'File No' : 'ব্যক্তিগত নথি নং'}</span>
-              <p className={`text-xs font-mono ${employee.fileNo ? 'font-bold text-slate-850 dark:text-slate-150' : 'italic text-slate-400 dark:text-slate-600'}`}>
-                {employee.fileNo || (isEn ? 'Not set' : 'প্রদান করা হয়নি')}
+              <p className={`text-xs ${isEn ? 'font-mono' : 'font-sans'} ${employee.fileNo || employee.fileNoBn ? 'font-bold text-slate-850 dark:text-slate-150' : 'italic text-slate-400 dark:text-slate-600'}`}>
+                {(isEn ? employee.fileNo : resolveEmployeeFileNoBn(employee)) || (isEn ? 'Not set' : 'প্রদান করা হয়নি')}
               </p>
             </div>
             <div className="p-3 bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl space-y-1.5 col-span-2">

@@ -3,6 +3,7 @@
 import React from 'react';
 import { FileEdit, AlertCircle } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { formatFileNoToBangla } from '@/lib/file-no-helper';
 import { cleanDesignationForLeave } from '../hooks/useLeaveData';
 import { Employee, LeaveCategory, LeaveTypeValue } from '../types';
 import {
@@ -376,7 +377,7 @@ export default function LeavePrintView({
               <p className="pt-1">নামঃ <strong className="italic" style={{ fontStyle: 'italic' }}>{applicantName || 'সৈয়দ আরিফুল ইসলাম ইমন'}</strong></p>
               <p>পদবীঃ {cleanDesignationForLeave(designation) || 'সিনিয়র অফিসার-আইটি'}</p>
               <p className="font-mono">ব্যাংক আইডিঃ {toBanglaDigits(bankId || '০২৬৭৯৫')}</p>
-              {fileNo && <p>ব্যক্তিগত নথি নংঃ {fileNo}</p>}
+              {fileNo && <p>ব্যক্তিগত নথি নংঃ {formatFileNoToBangla(fileNo)}</p>}
               <p>{cellName}</p>
               <p>জনতা ব্যাংক পিএলসি,</p>
               <p>প্রধান কার্যালয়, ঢাকা।</p>
