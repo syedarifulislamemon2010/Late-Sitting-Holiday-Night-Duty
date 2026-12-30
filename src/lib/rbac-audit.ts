@@ -102,6 +102,11 @@ export const ROUTE_PERMISSION_MAP: Record<string, PermissionAction> = {
   'PUT /api/taz-committee-forms': 'MANAGE_TAZ_COMMITTEE_FORMS',
   'DELETE /api/taz-committee-forms': 'MANAGE_TAZ_COMMITTEE_FORMS',
 
+  // Training bills
+  'GET /api/training-bills': 'VIEW_TRAINING_BILLS',
+  'POST /api/training-bills': 'MANAGE_TRAINING_BILLS',
+  'DELETE /api/training-bills': 'MANAGE_TRAINING_BILLS',
+
   // Recycle bin / Trash
   'GET /api/trash': 'VIEW_TRASH',
   'POST /api/trash': 'MANAGE_TRASH',

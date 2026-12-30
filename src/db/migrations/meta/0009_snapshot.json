@@ -1,0 +1,2172 @@
+{
+  "id": "6b4e4eaa-5891-4b0e-8c9e-ba6fe70f6d1c",
+  "prevId": "e8e11c52-d044-4704-a5f9-58ae24c5b603",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.AuditLog": {
+      "name": "AuditLog",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityType": {
+          "name": "entityType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "entityId": {
+          "name": "entityId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ipAddress": {
+          "name": "ipAddress",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "userAgent": {
+          "name": "userAgent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "details": {
+          "name": "details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "AuditLog_username_idx": {
+          "name": "AuditLog_username_idx",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_createdAt_idx": {
+          "name": "AuditLog_createdAt_idx",
+          "columns": [
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Cell": {
+      "name": "Cell",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "Cell_name_unique": {
+          "name": "Cell_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Document": {
+      "name": "Document",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "filePath": {
+          "name": "filePath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fileSize": {
+          "name": "fileSize",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uploadedAt": {
+          "name": "uploadedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Duty": {
+      "name": "Duty",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "employeeId": {
+          "name": "employeeId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "allowance1": {
+          "name": "allowance1",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "allowance2": {
+          "name": "allowance2",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "totalBill": {
+          "name": "totalBill",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orderRef": {
+          "name": "orderRef",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "Duty_orderRef_idx": {
+          "name": "Duty_orderRef_idx",
+          "columns": [
+            {
+              "expression": "orderRef",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Duty_employeeId_idx": {
+          "name": "Duty_employeeId_idx",
+          "columns": [
+            {
+              "expression": "employeeId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Duty_date_idx": {
+          "name": "Duty_date_idx",
+          "columns": [
+            {
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Duty_type_idx": {
+          "name": "Duty_type_idx",
+          "columns": [
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_duties_emp_date": {
+          "name": "idx_duties_emp_date",
+          "columns": [
+            {
+              "expression": "employeeId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_duties_date_type": {
+          "name": "idx_duties_date_type",
+          "columns": [
+            {
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_duties_emp_type_date": {
+          "name": "idx_duties_emp_type_date",
+          "columns": [
+            {
+              "expression": "employeeId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "Duty_employeeId_Employee_id_fk": {
+          "name": "Duty_employeeId_Employee_id_fk",
+          "tableFrom": "Duty",
+          "tableTo": "Employee",
+          "columnsFrom": [
+            "employeeId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Employee": {
+      "name": "Employee",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nameEn": {
+          "name": "nameEn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "designation": {
+          "name": "designation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "designationEn": {
+          "name": "designationEn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "designationShort": {
+          "name": "designationShort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bankId": {
+          "name": "bankId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fileNo": {
+          "name": "fileNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mobile": {
+          "name": "mobile",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cellId": {
+          "name": "cellId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "Employee_cellId_idx": {
+          "name": "Employee_cellId_idx",
+          "columns": [
+            {
+              "expression": "cellId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Employee_bankId_idx": {
+          "name": "Employee_bankId_idx",
+          "columns": [
+            {
+              "expression": "bankId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Employee_userId_idx": {
+          "name": "Employee_userId_idx",
+          "columns": [
+            {
+              "expression": "userId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "Employee_cellId_Cell_id_fk": {
+          "name": "Employee_cellId_Cell_id_fk",
+          "tableFrom": "Employee",
+          "tableTo": "Cell",
+          "columnsFrom": [
+            "cellId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "Employee_userId_User_id_fk": {
+          "name": "Employee_userId_User_id_fk",
+          "tableFrom": "Employee",
+          "tableTo": "User",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Executive": {
+      "name": "Executive",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "designation": {
+          "name": "designation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bankId": {
+          "name": "bankId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fileNo": {
+          "name": "fileNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.HardwareRequisitionItem": {
+      "name": "HardwareRequisitionItem",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "requisitionId": {
+          "name": "requisitionId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "serialNo": {
+          "name": "serialNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "officerUserId": {
+          "name": "officerUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "officerNameSnapshot": {
+          "name": "officerNameSnapshot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "officerDesignationSnapshot": {
+          "name": "officerDesignationSnapshot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hardwareLabel": {
+          "name": "hardwareLabel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "HardwareRequisitionItem_requisitionId_HardwareRequisition_id_fk": {
+          "name": "HardwareRequisitionItem_requisitionId_HardwareRequisition_id_fk",
+          "tableFrom": "HardwareRequisitionItem",
+          "tableTo": "HardwareRequisition",
+          "columnsFrom": [
+            "requisitionId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "HardwareRequisitionItem_officerUserId_User_id_fk": {
+          "name": "HardwareRequisitionItem_officerUserId_User_id_fk",
+          "tableFrom": "HardwareRequisitionItem",
+          "tableTo": "User",
+          "columnsFrom": [
+            "officerUserId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.HardwareRequisition": {
+      "name": "HardwareRequisition",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "requesterUserId": {
+          "name": "requesterUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cellName": {
+          "name": "cellName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hardwareType": {
+          "name": "hardwareType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "upsAction": {
+          "name": "upsAction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subjectLine": {
+          "name": "subjectLine",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requisitionDate": {
+          "name": "requisitionDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode": {
+          "name": "mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Submitted'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "HardwareRequisition_requesterUserId_User_id_fk": {
+          "name": "HardwareRequisition_requesterUserId_User_id_fk",
+          "tableFrom": "HardwareRequisition",
+          "tableTo": "User",
+          "columnsFrom": [
+            "requesterUserId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Holiday": {
+      "name": "Holiday",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isWorkingDay": {
+          "name": "isWorkingDay",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "Holiday_date_unique": {
+          "name": "Holiday_date_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "date"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.LeaveApplication": {
+      "name": "LeaveApplication",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "leaveType": {
+          "name": "leaveType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "startDate": {
+          "name": "startDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "endDate": {
+          "name": "endDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicationDate": {
+          "name": "applicationDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicantName": {
+          "name": "applicantName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "designation": {
+          "name": "designation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bankId": {
+          "name": "bankId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fileNo": {
+          "name": "fileNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cellName": {
+          "name": "cellName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leaveLocation": {
+          "name": "leaveLocation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mobileNo": {
+          "name": "mobileNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selectedDistrict": {
+          "name": "selectedDistrict",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delegateId": {
+          "name": "delegateId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "casualTotal": {
+          "name": "casualTotal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "casualUsed": {
+          "name": "casualUsed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordinaryTotal": {
+          "name": "ordinaryTotal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordinaryUsed": {
+          "name": "ordinaryUsed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "specialTotal": {
+          "name": "specialTotal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "specialUsed": {
+          "name": "specialUsed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "LeaveApplication_userId_idx": {
+          "name": "LeaveApplication_userId_idx",
+          "columns": [
+            {
+              "expression": "userId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "LeaveApplication_startDate_idx": {
+          "name": "LeaveApplication_startDate_idx",
+          "columns": [
+            {
+              "expression": "startDate",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "LeaveApplication_endDate_idx": {
+          "name": "LeaveApplication_endDate_idx",
+          "columns": [
+            {
+              "expression": "endDate",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "LeaveApplication_bankId_idx": {
+          "name": "LeaveApplication_bankId_idx",
+          "columns": [
+            {
+              "expression": "bankId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "LeaveApplication_userId_User_id_fk": {
+          "name": "LeaveApplication_userId_User_id_fk",
+          "tableFrom": "LeaveApplication",
+          "tableTo": "User",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.LoginAttempt": {
+      "name": "LoginAttempt",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ipAddress": {
+          "name": "ipAddress",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "lockedUntil": {
+          "name": "lockedUntil",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_login_attempt_key": {
+          "name": "idx_login_attempt_key",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_login_attempt_locked": {
+          "name": "idx_login_attempt_locked",
+          "columns": [
+            {
+              "expression": "lockedUntil",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "LoginAttempt_key_unique": {
+          "name": "LoginAttempt_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.LunchBill": {
+      "name": "LunchBill",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "month": {
+          "name": "month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cellId": {
+          "name": "cellId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workingDays": {
+          "name": "workingDays",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recordsJson": {
+          "name": "recordsJson",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "generatedBy": {
+          "name": "generatedBy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "LunchBill_month_cellId_key": {
+          "name": "LunchBill_month_cellId_key",
+          "columns": [
+            {
+              "expression": "month",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cellId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_lunch_bills_cell_month": {
+          "name": "idx_lunch_bills_cell_month",
+          "columns": [
+            {
+              "expression": "cellId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "month",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "LunchBill_cellId_Cell_id_fk": {
+          "name": "LunchBill_cellId_Cell_id_fk",
+          "tableFrom": "LunchBill",
+          "tableTo": "Cell",
+          "columnsFrom": [
+            "cellId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ManualDocument": {
+      "name": "ManualDocument",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "filePath": {
+          "name": "filePath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fileSize": {
+          "name": "fileSize",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fileType": {
+          "name": "fileType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uploadedBy": {
+          "name": "uploadedBy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isVisibleToUsers": {
+          "name": "isVisibleToUsers",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "uploadedAt": {
+          "name": "uploadedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.OfficeOrder": {
+      "name": "OfficeOrder",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "orderRef": {
+          "name": "orderRef",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orderDate": {
+          "name": "orderDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "employeeName": {
+          "name": "employeeName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cellName": {
+          "name": "cellName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dutiesJson": {
+          "name": "dutiesJson",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contentJson": {
+          "name": "contentJson",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Printed'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "OfficeOrder_orderRef_idx": {
+          "name": "OfficeOrder_orderRef_idx",
+          "columns": [
+            {
+              "expression": "orderRef",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "OfficeOrder_orderRef_unique": {
+          "name": "OfficeOrder_orderRef_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "orderRef"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.TazCommitteeForm": {
+      "name": "TazCommitteeForm",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "requesterUserId": {
+          "name": "requesterUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formDate": {
+          "name": "formDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ref": {
+          "name": "ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pacsId": {
+          "name": "pacsId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "applicationName": {
+          "name": "applicationName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "routineDetails": {
+          "name": "routineDetails",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subroutineDetails": {
+          "name": "subroutineDetails",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "versionInfo": {
+          "name": "versionInfo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "needBackendAccess": {
+          "name": "needBackendAccess",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'No'"
+        },
+        "needCoreFtpAccess": {
+          "name": "needCoreFtpAccess",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'No'"
+        },
+        "needBrowserAccess": {
+          "name": "needBrowserAccess",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'No'"
+        },
+        "browserPortChange": {
+          "name": "browserPortChange",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'No'"
+        },
+        "duringTxHour": {
+          "name": "duringTxHour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'No'"
+        },
+        "numTeamMembers": {
+          "name": "numTeamMembers",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "approxScheduleStart": {
+          "name": "approxScheduleStart",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approxScheduleEnd": {
+          "name": "approxScheduleEnd",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "execScheduleStart": {
+          "name": "execScheduleStart",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "execScheduleEnd": {
+          "name": "execScheduleEnd",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "impact": {
+          "name": "impact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requesterName": {
+          "name": "requesterName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requesterDesignation": {
+          "name": "requesterDesignation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requesterOrganization": {
+          "name": "requesterOrganization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "implementersJson": {
+          "name": "implementersJson",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "TazCommitteeForm_requesterUserId_idx": {
+          "name": "TazCommitteeForm_requesterUserId_idx",
+          "columns": [
+            {
+              "expression": "requesterUserId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "TazCommitteeForm_formDate_idx": {
+          "name": "TazCommitteeForm_formDate_idx",
+          "columns": [
+            {
+              "expression": "formDate",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "TazCommitteeForm_requesterUserId_User_id_fk": {
+          "name": "TazCommitteeForm_requesterUserId_User_id_fk",
+          "tableFrom": "TazCommitteeForm",
+          "tableTo": "User",
+          "columnsFrom": [
+            "requesterUserId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.TrainingBill": {
+      "name": "TrainingBill",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "requesterUserId": {
+          "name": "requesterUserId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trainingMode": {
+          "name": "trainingMode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'OFFLINE'"
+        },
+        "trainingScope": {
+          "name": "trainingScope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DEPARTMENTAL'"
+        },
+        "departmentName": {
+          "name": "departmentName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locationType": {
+          "name": "locationType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'HEAD_OFFICE'"
+        },
+        "customLocation": {
+          "name": "customLocation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trainingTopic": {
+          "name": "trainingTopic",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "refNo": {
+          "name": "refNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "refDate": {
+          "name": "refDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "durationMode": {
+          "name": "durationMode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'SINGLE'"
+        },
+        "startDate": {
+          "name": "startDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "endDate": {
+          "name": "endDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workingDays": {
+          "name": "workingDays",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "expenseType": {
+          "name": "expenseType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CONVEYANCE'"
+        },
+        "customExpenseLabel": {
+          "name": "customExpenseLabel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dailyRate": {
+          "name": "dailyRate",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 400
+        },
+        "totalAmount": {
+          "name": "totalAmount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 400
+        },
+        "signatureDate": {
+          "name": "signatureDate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicantName": {
+          "name": "applicantName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicantDesignation": {
+          "name": "applicantDesignation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicantBankId": {
+          "name": "applicantBankId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applicantFileNo": {
+          "name": "applicantFileNo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subjectLine": {
+          "name": "subjectLine",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Submitted'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "TrainingBill_requesterUserId_idx": {
+          "name": "TrainingBill_requesterUserId_idx",
+          "columns": [
+            {
+              "expression": "requesterUserId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "TrainingBill_signatureDate_idx": {
+          "name": "TrainingBill_signatureDate_idx",
+          "columns": [
+            {
+              "expression": "signatureDate",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "TrainingBill_requesterUserId_User_id_fk": {
+          "name": "TrainingBill_requesterUserId_User_id_fk",
+          "tableFrom": "TrainingBill",
+          "tableTo": "User",
+          "columnsFrom": [
+            "requesterUserId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Trash": {
+      "name": "Trash",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "entityType": {
+          "name": "entityType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityId": {
+          "name": "entityId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._UserCells": {
+      "name": "_UserCells",
+      "schema": "",
+      "columns": {
+        "A": {
+          "name": "A",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "B": {
+          "name": "B",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "_UserCells_AB_unique": {
+          "name": "_UserCells_AB_unique",
+          "columns": [
+            {
+              "expression": "A",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "B",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_UserCells_B_index": {
+          "name": "_UserCells_B_index",
+          "columns": [
+            {
+              "expression": "B",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_UserCells_A_Cell_id_fk": {
+          "name": "_UserCells_A_Cell_id_fk",
+          "tableFrom": "_UserCells",
+          "tableTo": "Cell",
+          "columnsFrom": [
+            "A"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_UserCells_B_User_id_fk": {
+          "name": "_UserCells_B_User_id_fk",
+          "tableFrom": "_UserCells",
+          "tableTo": "User",
+          "columnsFrom": [
+            "B"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "_UserCells_A_B_pk": {
+          "name": "_UserCells_A_B_pk",
+          "columns": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.User": {
+      "name": "User",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nameEn": {
+          "name": "nameEn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'USER'"
+        },
+        "mobile": {
+          "name": "mobile",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cellDuties": {
+          "name": "cellDuties",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "User_username_unique": {
+          "name": "User_username_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "username"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

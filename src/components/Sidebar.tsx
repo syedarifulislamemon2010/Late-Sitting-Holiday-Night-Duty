@@ -21,6 +21,7 @@ import {
   TrendingUp,
   HardDrive,
   FileCheck,
+  GraduationCap,
   Database,
   Building2,
   HelpCircle
@@ -177,7 +178,8 @@ export default function Sidebar() {
       label: isEn ? 'Forms & Requisition' : 'ফরম ও রিকুইজিশন',
       items: [
         { name: isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন', href: '/hardware-requisition', icon: HardDrive },
-        { name: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', href: '/taz-committee-form', icon: FileCheck }
+        { name: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', href: '/taz-committee-form', icon: FileCheck },
+        { name: isEn ? 'Training Bill Form' : 'ট্রেইনিং বিল ফরম', href: '/training-bill', icon: GraduationCap }
       ]
     },
     // গ্রুপ ৬: নথিপত্র আর্কাইভ, রিসাইকেল বিন, সাহায্য ও নির্দেশিকা

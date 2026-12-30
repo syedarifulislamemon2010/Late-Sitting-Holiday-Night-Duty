@@ -389,3 +389,45 @@ export const loginAttempts = pgTable('LoginAttempt', {
     lockedIdx: index('idx_login_attempt_locked').on(table.lockedUntil),
   };
 });
+
+// ==========================================
+// 17. TRAINING BILL MODEL
+// ==========================================
+export const trainingBills = pgTable('TrainingBill', {
+  id: serial('id').primaryKey(),
+  requesterUserId: integer('requesterUserId').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  trainingMode: text('trainingMode').default('OFFLINE').notNull(), // 'OFFLINE' | 'ONLINE'
+  trainingScope: text('trainingScope').default('DEPARTMENTAL').notNull(), // 'DEPARTMENTAL' | 'NON_DEPARTMENTAL'
+  departmentName: text('departmentName').notNull(),
+  locationType: text('locationType').default('HEAD_OFFICE').notNull(), // 'HEAD_OFFICE' | 'OTHER'
+  customLocation: text('customLocation'),
+  trainingTopic: text('trainingTopic').notNull(),
+  refNo: text('refNo').notNull(),
+  refDate: text('refDate').notNull(), // YYYY-MM-DD
+  durationMode: text('durationMode').default('SINGLE').notNull(), // 'SINGLE' | 'MULTIPLE'
+  startDate: text('startDate').notNull(), // YYYY-MM-DD
+  endDate: text('endDate').notNull(), // YYYY-MM-DD
+  workingDays: integer('workingDays').default(1).notNull(),
+  expenseType: text('expenseType').default('CONVEYANCE').notNull(), // 'CONVEYANCE' | 'OTHER'
+  customExpenseLabel: text('customExpenseLabel'),
+  dailyRate: integer('dailyRate').default(400).notNull(),
+  totalAmount: integer('totalAmount').default(400).notNull(),
+  signatureDate: text('signatureDate').notNull(), // YYYY-MM-DD
+  applicantName: text('applicantName').notNull(),
+  applicantDesignation: text('applicantDesignation').notNull(),
+  applicantBankId: text('applicantBankId').notNull(),
+  applicantFileNo: text('applicantFileNo'),
+  subjectLine: text('subjectLine').notNull(),
+  status: text('status').default('Submitted').notNull(),
+  createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt', { mode: 'date' }).defaultNow().notNull(),
+}, (table) => {
+  return {
+    requesterUserIdIdx: index('TrainingBill_requesterUserId_idx').on(table.requesterUserId),
+    signatureDateIdx: index('TrainingBill_signatureDate_idx').on(table.signatureDate),
+  };
+});
+
+export const trainingBillsRelations = relations(trainingBills, ({ one }) => ({
+  requester: one(users, { fields: [trainingBills.requesterUserId], references: [users.id] }),
+}));

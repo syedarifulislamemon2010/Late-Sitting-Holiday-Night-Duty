@@ -10,7 +10,7 @@ interface RouteExpectation {
   allowedRoles: UserRole[];
 }
 
-// Complete table of all 71 canonical endpoints from docs/rbac-observed-behavior.md
+// Complete table of all 74 canonical endpoints
 const OBSERVED_ROUTE_MATRIX: RouteExpectation[] = [
   // 15 Base Routes
   { method: 'POST', route: '/api/employees', action: 'CREATE_EMPLOYEE', allowedRoles: ['ADMIN'] },
@@ -83,6 +83,9 @@ const OBSERVED_ROUTE_MATRIX: RouteExpectation[] = [
   { method: 'POST', route: '/api/taz-committee-forms', action: 'MANAGE_TAZ_COMMITTEE_FORMS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
   { method: 'PUT', route: '/api/taz-committee-forms', action: 'MANAGE_TAZ_COMMITTEE_FORMS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
   { method: 'DELETE', route: '/api/taz-committee-forms', action: 'MANAGE_TAZ_COMMITTEE_FORMS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
+  { method: 'GET', route: '/api/training-bills', action: 'VIEW_TRAINING_BILLS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
+  { method: 'POST', route: '/api/training-bills', action: 'MANAGE_TRAINING_BILLS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
+  { method: 'DELETE', route: '/api/training-bills', action: 'MANAGE_TRAINING_BILLS', allowedRoles: ['ADMIN', 'USER', 'EMPLOYEE'] },
   { method: 'GET', route: '/api/trash', action: 'VIEW_TRASH', allowedRoles: ['ADMIN', 'USER'] },
   { method: 'POST', route: '/api/trash', action: 'MANAGE_TRASH', allowedRoles: ['ADMIN', 'USER'] },
   { method: 'GET', route: '/api/users', action: 'VIEW_USERS', allowedRoles: ['ADMIN'] },
@@ -95,9 +98,9 @@ describe('RBAC Observed Behavior Verification Suite', () => {
     delete process.env.RBAC_MODE;
   });
 
-  it('verifies ROUTE_PERMISSION_MAP covers all 71 canonical route combinations', () => {
-    expect(OBSERVED_ROUTE_MATRIX.length).toBe(71);
-    expect(Object.keys(ROUTE_PERMISSION_MAP).length).toBe(71);
+  it('verifies ROUTE_PERMISSION_MAP covers all 74 canonical route combinations', () => {
+    expect(OBSERVED_ROUTE_MATRIX.length).toBe(74);
+    expect(Object.keys(ROUTE_PERMISSION_MAP).length).toBe(74);
 
     for (const item of OBSERVED_ROUTE_MATRIX) {
       const key = `${item.method} ${item.route}`;
@@ -147,9 +150,9 @@ describe('RBAC Observed Behavior Verification Suite', () => {
   });
 
   it('asserts role permission set definitions in rbac.ts match observed permissions', () => {
-    expect(ROLE_PERMISSIONS.ADMIN.size).toBe(44);
-    expect(ROLE_PERMISSIONS.USER.size).toBe(30);
-    expect(ROLE_PERMISSIONS.EMPLOYEE.size).toBe(16);
+    expect(ROLE_PERMISSIONS.ADMIN.size).toBe(46);
+    expect(ROLE_PERMISSIONS.USER.size).toBe(32);
+    expect(ROLE_PERMISSIONS.EMPLOYEE.size).toBe(18);
 
     // ADMIN has all
     expect(hasPermission('ADMIN', 'MANAGE_BACKUP')).toBe(true);

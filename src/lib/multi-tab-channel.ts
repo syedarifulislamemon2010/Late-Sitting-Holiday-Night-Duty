@@ -38,6 +38,7 @@ const ROUTE_LABELS: Record<string, MultiTabRouteLabel> = {
   '/leave': { bn: 'ছুটির আবেদন', en: 'Leave Applications' },
   '/hardware-requisition': { bn: 'হার্ডওয়্যার রিকুইজিশন', en: 'Hardware Requisitions' },
   '/taz-committee-form': { bn: 'TAZ কমিটি ফরম', en: 'TAZ Committee Form' },
+  '/training-bill': { bn: 'ট্রেইনিং বিল ফরম', en: 'Training Bill Form' },
   '/documents': { bn: 'আর্কাইভ ও বিল বিবরণী', en: 'Documents & Archive' },
   '/employees': { bn: 'কর্মকর্তাবৃন্দ', en: 'Employees Directory' },
   '/cells': { bn: 'সেল ইউনিটসমূহ', en: 'Cell Units' },
