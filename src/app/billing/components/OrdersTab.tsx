@@ -16,19 +16,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { useLanguage } from '@/context/LanguageContext';
 
 
-import { OrderDuty } from '../types';
-
-interface OfficeOrder {
-  id: number;
-  orderRef: string;
-  orderDate: string;
-  category: string;
-  employeeName: string;
-  cellName: string | null;
-  status: string;
-  dutiesJson?: string | null;
-  duties?: OrderDuty[];
-}
+import type { OfficeOrder } from '../types';
 
 interface OrdersTabProps {
   loading: boolean;

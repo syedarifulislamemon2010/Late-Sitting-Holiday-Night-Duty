@@ -1,56 +1,10 @@
 import logger from '@/lib/logger';
 import React from 'react';
-import Image from 'next/image';
 import { FileText, Printer, X } from 'lucide-react';
 import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { getShortDesignation, renderDatesInPairs, cleanBracketName } from '@/lib/print-helpers';
-
-
-
-interface OfficeOrder {
-  id: number;
-  orderRef: string;
-  orderDate: string;
-  category: string;
-  employeeName: string;
-  cellName: string | null;
-  status: string;
-  dutiesJson?: string | null;
-  duties?: OrderDuty[];
-  content?: {
-    subjectText?: string;
-    openingParagraph?: string;
-    totalDays?: number;
-    totalTransport?: number;
-    totalApyaon?: number;
-    grandTotal?: number;
-    grandTotalInWords?: string;
-    representativeDesignation?: string;
-    signingOfficer?: string;
-    signingDesignation?: string;
-  } | null;
-}
-
-interface OrderDuty {
-  employeeName: string;
-  designation: string;
-  datesFormatted?: string;
-  dates?: string | string[];
-  days?: number;
-  totalTransport?: number;
-  totalApyaon?: number;
-  grandTotal?: number;
-}
-
-interface DutyListEntry {
-  employeeName?: string;
-  name?: string;
-  designation: string;
-  bankId: string;
-  datesFormatted?: string;
-  date?: string;
-  description?: string;
-}
+import OfficeOrderSheet from '@/components/print/OfficeOrderSheet';
+import type { OfficeOrder, OrderDuty } from '../types';
 
 interface BillPrintLayoutProps {
   viewingOrder: OfficeOrder;
@@ -135,17 +89,17 @@ export default function BillPrintLayout({
                 width: ${isBill ? '8.5in' : '210mm'} !important;
                 height: auto !important;
                 min-height: ${isBill ? '14.0in' : '297mm'} !important;
-                padding-top: ${isBill ? '0.5in' : '0.6in'} !important;
-                padding-bottom: ${isBill ? '0.5in' : '0.6in'} !important;
-                padding-left: ${isBill ? '1.4in' : '0.8in'} !important;
-                padding-right: ${isBill ? '0.5in' : '0.8in'} !important;
+                padding-top: ${isBill ? '0.5in' : '1.0in'} !important;
+                padding-bottom: ${isBill ? '0.5in' : '1.0in'} !important;
+                padding-left: ${isBill ? '1.4in' : '1.0in'} !important;
+                padding-right: ${isBill ? '0.5in' : '1.0in'} !important;
                 box-sizing: border-box !important;
                 display: block !important;
                 font-family: 'SolaimanLipi', 'Noto Sans Bengali', sans-serif !important;
                 font-size: 12px !important;
                 color: #000 !important;
                 background-color: #fff !important;
-                line-height: 1.05 !important;
+                line-height: ${isBill ? '1.05' : '1.6'} !important;
                 letter-spacing: normal !important;
                 word-spacing: normal !important;
               }
@@ -161,10 +115,10 @@ export default function BillPrintLayout({
                   height: auto !important;
                   min-height: auto !important;
                   margin: 0 !important;
-                  padding-top: ${isBill ? '0.5in' : '0.6in'} !important;
-                  padding-bottom: ${isBill ? '0.5in' : '0.6in'} !important;
-                  padding-left: ${isBill ? '1.4in' : '0.8in'} !important;
-                  padding-right: ${isBill ? '0.5in' : '0.8in'} !important;
+                  padding-top: ${isBill ? '0.5in' : '1.0in'} !important;
+                  padding-bottom: ${isBill ? '0.5in' : '1.0in'} !important;
+                  padding-left: ${isBill ? '1.4in' : '1.0in'} !important;
+                  padding-right: ${isBill ? '0.5in' : '1.0in'} !important;
                   box-sizing: border-box !important;
                 }
               }
@@ -243,20 +197,12 @@ export default function BillPrintLayout({
               .space-y-1 > * + * { margin-top: 4px; }
               .space-y-0.5 > * + * { margin-top: 2px; }
               table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-              th, td { border: 1px solid #000; padding: 3px !important; font-size: 11px !important; line-height: 1.15; }
+              th, td { border: 1px solid #000; padding: 3px !important; font-size: ${isBill ? '11px !important' : '9pt'}; line-height: 1.15; }
               th { font-weight: bold; background-color: #f8fafc; }
-              ${!isBill ? `
-                #printable-order-sheet .bank-title { font-size: 18pt !important; font-weight: bold !important; color: #0b5e9e !important; }
-                #printable-order-sheet .dept-title { font-size: 12pt !important; font-weight: bold !important; color: #000000 !important; }
-                #printable-order-sheet .memo-line, #printable-order-sheet .memo-line * { font-size: 12pt !important; font-weight: bold !important; }
-                #printable-order-sheet .office-order-title { font-size: 18pt !important; font-weight: bold !important; text-decoration: underline !important; }
-                #printable-order-sheet .body-paragraph, #printable-order-sheet .body-paragraph * { font-size: 12pt !important; line-height: 1.15 !important; }
-                #printable-order-sheet table th { font-size: 14px !important; font-weight: bold !important; }
-                #printable-order-sheet table td, #printable-order-sheet table td p, #printable-order-sheet table td span { font-size: 14px !important; }
-                #printable-order-sheet .signature-name { font-size: 12pt !important; font-weight: bold !important; }
-                #printable-order-sheet .signature-designation { font-size: 12pt !important; }
-                #printable-order-sheet .footer-copy, #printable-order-sheet .footer-copy * { font-size: 12pt !important; }
-              ` : ''}
+              .items-center { align-items: center; }
+              .invisible { visibility: hidden; }
+              .space-y-2 > * + * { margin-top: 8px; }
+              .underline-offset-4 { text-underline-offset: 4px; }
             </style>
           </head>
           <body>
@@ -494,127 +440,7 @@ export default function BillPrintLayout({
               </div>
             </div>
           ) : (
-            /* simulated A4 office order sheet */
-            <div 
-              id="printable-order-sheet"
-              className="w-[210mm] min-h-[297mm] bg-white border border-slate-200 text-black shadow-lg flex flex-col justify-between relative text-left font-sans leading-relaxed text-[11px] shrink-0"
-              style={{ color: '#000000', backgroundColor: '#ffffff', fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '12px', boxSizing: 'border-box', paddingTop: '0.8in', paddingBottom: '0.8in', paddingLeft: '0.8in', paddingRight: '0.8in' }}
-            >
-              <div className="print-block flex flex-col h-full justify-between">
-                <div>
-                  {/* Header */}
-                  <div className="w-full flex justify-between items-start border-b-2 border-[#0b5e9e] pb-1.5">
-                    <Image 
-                      src="https://upload.wikimedia.org/wikipedia/commons/e/e0/Janata_Bank_PLC_Logo.svg"
-                      alt="Janata Bank Logo" 
-                      width={120}
-                      height={32}
-                      className="h-8 shrink-0" 
-                      unoptimized
-                    />
-                    <div className="text-right leading-tight">
-                      <h2 className="text-[20px] font-extrabold text-[#0b5e9e] bank-title" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '20px', lineHeight: '1.15' }}>জনতা ব্যাংক পিএলসি.</h2>
-                      <p className="text-[20px] font-bold text-slate-500 uppercase mt-0.5 dept-title" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '20px', lineHeight: '1.0', letterSpacing: 'normal' }}>অনলাইন ব্যাংকিং ডিপার্টমেন্ট</p>
-                      <p className="text-[11px] font-medium text-slate-400 leading-none mt-1" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '11px', lineHeight: '1.0' }}>প্রধান কার্যালয়, ঢাকা</p>
-                    </div>
-                  </div>
-
-                  {/* Title and Memo details */}
-                  <div className="w-full flex justify-between items-start mt-4 text-[11px] memo-line" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '11px', lineHeight: '1.0' }}>
-                    <p className="font-bold">স্মারক নং: {viewingOrder.orderRef}</p>
-                    <p className="font-bold">তারিখ: {toBanglaDigits(new Date(viewingOrder.orderDate).toLocaleDateString('bn-BD', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-'))} ইং</p>
-                  </div>
-
-                  <div className="text-center font-bold text-[14px] underline decoration-black underline-offset-4 mt-6 leading-none office-order-title" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '14px', lineHeight: '1.0' }}>
-                    অফিস নির্দেশ
-                  </div>
-
-                  <div className="mt-6">
-                    <p className="text-justify leading-relaxed text-black text-[11px] text-indent-8 body-paragraph" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '11px', lineHeight: '1.5', textIndent: '0.5in', textAlign: 'justify' }}>
-                      {viewingOrder.content?.openingParagraph || 'অনলাইন ব্যাংকিং ডিপার্টমেন্টের স্বাভাবিক কার্যক্রম পরিচালনার জন্য নিম্নলিখিত কর্মকর্তাদের দায়িত্ব অর্পণ করা হইলঃ'}
-                    </p>
-                  </div>
-
-                  {/* Table */}
-                  {(() => {
-                    let dutiesList: DutyListEntry[] = (viewingOrder.duties as unknown as DutyListEntry[]) || [];
-                    if (dutiesList.length === 0 && viewingOrder.dutiesJson) {
-                      try {
-                        dutiesList = JSON.parse(viewingOrder.dutiesJson);
-                      } catch (e) {
-                        logger.error(e);
-                      }
-                    }
-                    return dutiesList.length > 0 ? (
-                      <table className="w-full border-collapse border border-black text-center mt-4 text-[12px]" style={{ fontFamily: 'SolaimanLipi', fontSize: '11px', lineHeight: '1.15', borderCollapse: 'collapse', border: '1px solid #000', width: '100%' }}>
-                        <thead>
-                          <tr className="bg-slate-50 font-bold border-b border-black text-[11px]" style={{ fontFamily: 'SolaimanLipi', fontSize: '11px', lineHeight: '1.15' }}>
-                            <th className="border border-black p-1 w-[8%] text-center" style={{ border: '1px solid #000', padding: '3px' }}>ক্রমিক</th>
-                            <th className="border border-black p-1 text-left pl-2 w-[28%]" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px' }}>নাম ও পদবী</th>
-                            <th className="border border-black p-1 text-left pl-2 w-[12%]" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px' }}>কার্ড নং</th>
-                            <th className="border border-black p-1 text-center w-[27%]" style={{ border: '1px solid #000', padding: '3px' }}>তারিখ</th>
-                            <th className="border border-black p-1 text-left pl-2 w-[25%]" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px' }}>মন্তব্য</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {dutiesList.map((d: DutyListEntry, idx: number) => (
-                            <tr key={idx} className="text-black text-[11px]" style={{ fontFamily: 'SolaimanLipi', fontSize: '11px', lineHeight: '1.15' }}>
-                              <td className="border border-black p-1 text-center" style={{ border: '1px solid #000', padding: '3px' }}>{toBanglaDigits(idx + 1)}</td>
-                              <td className="border border-black p-1 text-left pl-2 font-normal" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px', lineHeight: '1.1' }}>
-                                {(() => {
-                                  const fullNm = d.employeeName || d.name || '';
-                                  const displayName = fullNm.replace(/\s*\([^)]*\)\s*$/, '').trim();
-                                  const nameWithPrefix = displayName.startsWith('জনাব') ? displayName : `জনাব ${displayName}`;
-                                  return (
-                                    <>
-                                      <span className="font-normal block whitespace-nowrap" style={{ display: 'block', whiteSpace: 'nowrap' }}>
-                                        {nameWithPrefix}
-                                      </span>
-                                      <span className="font-normal block text-slate-800 text-[11px] mt-0.5" style={{ display: 'block', fontSize: '11px', marginTop: '2px' }}>
-                                        ({getShortDesignation(d.designation)})
-                                      </span>
-                                    </>
-                                  );
-                                })()}
-                              </td>
-                              <td className="border border-black p-1 text-left pl-2 font-normal" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px' }}>
-                                <p className="font-sans font-normal">{d.bankId}</p>
-                              </td>
-                              <td className="border border-black p-1 text-center leading-snug font-normal" style={{ border: '1px solid #000', padding: '3px', fontSize: '11px' }}>
-                                {renderDatesInPairs(d.datesFormatted || d.date || '').map((pair, pIdx) => (
-                                  <span key={pIdx} className="block leading-snug" style={{ display: 'block', whiteSpace: 'nowrap' }}>
-                                    {pair}
-                                  </span>
-                                ))}
-                              </td>
-                              <td className="border border-black p-1 text-left pl-2 font-normal" style={{ border: '1px solid #000', padding: '3px', textAlign: 'left', paddingLeft: '6px' }}>
-                                {d.description || ''}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    ) : null;
-                  })()}
-
-                  {/* Signatures block */}
-                  <div className="w-full flex justify-between items-start mt-8 pt-4 leading-normal text-[11px]" style={{ fontFamily: '"SolaimanLipi", "Nikosh", "Noto Sans Bengali", sans-serif', fontSize: '11px', lineHeight: '1.6' }}>
-                    <div className="w-[50%] footer-copy">
-                      <p className="underline underline-offset-2">অনুলিপি জ্ঞাতার্থে ও কার্যার্থে প্রেরিত হইলোঃ</p>
-                      <ol className="list-decimal pl-5 mt-2 space-y-1">
-                        <li>উপ-মহাব্যবস্থাপক মহোদয়ের ব্যক্তিগত নথি, অনলাইন ব্যাংকিং ডিপার্টমেন্ট;</li>
-                        <li>সংশ্লিষ্ট কর্মকর্তা; এবং</li>
-                        <li>নথি/অফিস কপি।</li>
-                      </ol>
-                    </div>
-                    <div className="w-[50%] text-right pr-2">
-                      <p className="font-extrabold signature-name">({cleanBracketName(viewingOrder.content?.signingOfficer || 'স্বাক্ষরিত')})</p>
-                      <p className="text-slate-800 mt-1 signature-designation">{viewingOrder.content?.signingDesignation || 'উপ-মহাব্যবস্থাপক'}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <OfficeOrderSheet order={viewingOrder} sheetId="printable-order-sheet" />
           )}
         </div>
       </div>

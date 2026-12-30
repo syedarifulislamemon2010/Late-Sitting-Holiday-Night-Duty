@@ -14,21 +14,9 @@ import {
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { getCategoryConfig } from '@/lib/category-colors';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { OrderDuty } from '../types';
+import type { OfficeOrder, OrderDuty } from '../types';
 import { useLanguage } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
-
-interface OfficeOrder {
-  id: number;
-  orderRef: string;
-  orderDate: string;
-  category: string;
-  employeeName: string;
-  cellName: string | null;
-  status: string;
-  dutiesJson?: string | null;
-  duties?: OrderDuty[];
-}
 
 const getSlotName = (dateStr: string) => {
   if (!dateStr) return '';
