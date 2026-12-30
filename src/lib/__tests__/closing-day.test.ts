@@ -72,8 +72,20 @@ describe('Bank Closing Day Rules (৩০ জুন ও ৩০ ডিসেম্
     expect(june29.isClosingDay).toBe(false);
     expect(isDateDisabledForType(june29.isWorkingDay, 'LATE_SITTING', june29.isClosingDay)).toBe(false);
 
-    expect(getClosingDayLateSittingMessage('2026-12-30')).toContain('পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে');
-    expect(getClosingDayLateSittingMessage('2028-12-28')).toContain('ছুটির দিন হওয়ায়');
+    const decMsg = getClosingDayLateSittingMessage('2026-12-30');
+    expect(decMsg).toContain('৩০ ডিসেম্বর, ২০২৬');
+    expect(decMsg).toContain('পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে');
+    expect(decMsg).not.toContain('৩০ জুন');
+
+    const juneMsg = getClosingDayLateSittingMessage('2026-06-30');
+    expect(juneMsg).toContain('৩০ জুন, ২০২৬');
+    expect(juneMsg).toContain('পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে');
+    expect(juneMsg).not.toContain('৩০ ডিসেম্বর');
+
+    const shiftedMsg = getClosingDayLateSittingMessage('2028-12-28');
+    expect(shiftedMsg).toContain('৩০ ডিসেম্বর, ২০২৮ ছুটির দিন হওয়ায়');
+    expect(shiftedMsg).toContain('২৮ ডিসেম্বর, ২০২৮');
+    expect(shiftedMsg).not.toContain('৩০ জুন');
   });
 });
 

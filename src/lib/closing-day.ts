@@ -98,14 +98,41 @@ export async function isBankClosingDayAsync(
   return false;
 }
 
+const BANGLA_DIGIT_MAP: Record<string, string> = {
+  '0': '০',
+  '1': '১',
+  '2': '২',
+  '3': '৩',
+  '4': '৪',
+  '5': '৫',
+  '6': '৬',
+  '7': '৭',
+  '8': '৮',
+  '9': '৯',
+};
+
+function toBanglaDigitsLocal(val: string | number): string {
+  return String(val).replace(/[0-9]/g, (d) => BANGLA_DIGIT_MAP[d] ?? d);
+}
+
 /**
- * Clear, unambiguous Bengali message explaining why Late Sitting is blocked on Closing Day.
- * Distinguishes an actual working June 30 / Dec 30 from a date shifted earlier due to a holiday.
+ * Clear, unambiguous Bengali message explaining why Late Sitting is blocked on Closing Day,
+ * tailored to the exact selected date (never mixing June and December in the same notice).
  */
 export function getClosingDayLateSittingMessage(dateStr?: string): string {
-  const isExact30 = typeof dateStr === 'string' && /^(\d{4})-(06|12)-30$/.test(dateStr.trim());
-  if (isExact30) {
-    return 'উক্ত তারিখটি ব্যাংক ক্লোজিং দিবস (৩০ জুন / ৩০ ডিসেম্বর অফিসিয়াল কর্মদিবস) হওয়ায় এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না; তবে এর পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে।';
+  const match = typeof dateStr === 'string' ? dateStr.trim().match(/^(\d{4})-(06|12)-(\d{2})$/) : null;
+  if (match) {
+    const yearBn = toBanglaDigitsLocal(match[1]);
+    const monthName = match[2] === '06' ? 'জুন' : 'ডিসেম্বর';
+    const dayNum = parseInt(match[3], 10);
+    const dayBn = toBanglaDigitsLocal(dayNum);
+
+    if (dayNum === 30) {
+      return `৩০ ${monthName}, ${yearBn} তারিখটি ব্যাংক ক্লোজিং দিবস (৩০ ${monthName} অফিসিয়াল কর্মদিবস) হওয়ায় এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না; তবে এর পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে।`;
+    }
+
+    return `৩০ ${monthName}, ${yearBn} ছুটির দিন হওয়ায় এর ঠিক পূর্ববর্তী শেষ কর্মদিবস (${dayBn} ${monthName}, ${yearBn}) ব্যাংক ক্লোজিং দিবস হিসেবে নির্ধারিত হয়েছে — তাই এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।`;
   }
-  return '৩০ জুন / ৩০ ডিসেম্বর ছুটির দিন হওয়ায় এর ঠিক পূর্ববর্তী কর্মদিবসটি ব্যাংক ক্লোজিং দিবস হিসেবে নির্ধারিত হয়েছে — তাই এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।';
+
+  return 'ব্যাংক ক্লোজিং দিবস হওয়ায় এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।';
 }
