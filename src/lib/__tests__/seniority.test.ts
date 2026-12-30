@@ -55,4 +55,29 @@ describe('Seniority Utility Engine', () => {
     expect(sorted[1].name).toBe('Officer X'); // FileNo 200 < 500
     expect(sorted[2].name).toBe('Officer Y'); // FileNo 500
   });
+
+  it('normalizes Bengali Unicode spelling variants (য় vs য়) and keeps senior Shahinur before Riazul', () => {
+    expect(getDesignationRank('সিনিয়র প্রিন্সিপাল অফিসার')).toBe(1);
+    expect(getDesignationRank('সিনিয়র প্রিন্সিপাল অফিসার')).toBe(1);
+    expect(getDesignationRank('সিনিয়র অফিসার-আইটি')).toBe(3);
+
+    const cellOfficers = [
+      {
+        name: 'জনাব মোঃ রিয়াজুল হাসান',
+        designation: 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)',
+        bankId: '021728',
+        fileNo: 'SPO(Com)-5012',
+      },
+      {
+        name: 'জনাব মোঃ শাহিনুর রহমান',
+        designation: 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)',
+        bankId: '018273',
+        fileNo: 'SPO(Com)-3901',
+      },
+    ];
+
+    const sorted = sortEmployeesBySeniority(cellOfficers);
+    expect(sorted[0].name).toBe('জনাব মোঃ শাহিনুর রহমান');
+    expect(sorted[1].name).toBe('জনাব মোঃ রিয়াজুল হাসান');
+  });
 });

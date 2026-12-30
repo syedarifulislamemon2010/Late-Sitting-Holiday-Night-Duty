@@ -21,59 +21,105 @@ export const parseNumberStr = (str: string | null | undefined): number => {
   return isNaN(num) ? NaN : num;
 };
 
+/**
+ * Normalizes Bengali Unicode lookalikes (`য়` U+09DF vs `য়` U+09AF+U+09BC, etc.)
+ * so designation string checks treat both spellings identically.
+ */
+function normalizeDesignationForRank(designation: string | null | undefined): string {
+  return (designation || '')
+    .normalize('NFC')
+    .replace(/\u09AF\u09BC/g, '\u09DF')
+    .replace(/\u09A1\u09BC/g, '\u09DC')
+    .replace(/\u09A2\u09BC/g, '\u09DD')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+function includesNormalized(normalizedTarget: string, ...terms: string[]): boolean {
+  return terms.some((term) => normalizedTarget.includes(normalizeDesignationForRank(term)));
+}
+
 export const getDesignationRank = (designation: string | null | undefined): number => {
-  const d = (designation || '').toUpperCase();
-  if (d.includes('এসপিও') || d.includes('SPO') || d.includes('SENIOR PRINCIPAL') || d.includes('সিনিয়র প্রিন্সিপাল')) return 1;
-  if (d.includes('পিও') || d.includes('PO') || d.includes('PRINCIPAL') || d.includes('প্রিন্সিপাল')) return 2;
-  if (d.includes('এসো') || d.includes('এসো') || d.includes('এসো') || d.includes('এসও') || d.includes('SO') || d.includes('SENIOR OFFICER') || d.includes('সিনিয়র অফিসার')) return 3;
-  if (d.includes('ও') || d.includes('অফিসার') || d.includes('OFFICER') || d.includes('O-IT')) return 4;
+  const d = normalizeDesignationForRank(designation);
+  if (!d) return 99;
+
+  // Rank 0: Executives (DGM / AGM)
+  if (includesNormalized(d, 'ডিজিএম', 'DGM', 'উপ-মহাব্যবস্থাপক', 'এজিএম', 'AGM', 'সহকারী মহাব্যবস্থাপক')) {
+    return 0;
+  }
+
+  // Rank 1: Senior Principal Officer (SPO / SSPO)
+  if (includesNormalized(d, 'এসএসপিও', 'SSPO', 'এসপিও', 'SPO', 'SENIOR PRINCIPAL', 'সিনিয়র প্রিন্সিপাল')) {
+    return 1;
+  }
+
+  // Rank 2: Principal Officer (PO / SNPO)
+  if (includesNormalized(d, 'এসএনপিও', 'SNPO', 'পিও', 'PO', 'PRINCIPAL', 'প্রিন্সিপাল')) {
+    return 2;
+  }
+
+  // Rank 3: Senior Officer / Senior Officer-IT (SO / SO-IT / SP)
+  if (includesNormalized(d, 'এসো', 'এসও', 'SO', 'SENIOR OFFICER', 'সিনিয়র অফিসার', 'সিনিয়র প্রোগ্রামার', 'SENIOR PROGRAMMER')) {
+    return 3;
+  }
+
+  // Rank 4: Officer / Officer-IT / Programmer
+  if (
+    includesNormalized(d, 'ও-আইটি', 'O-IT', 'অফিসার', 'OFFICER', 'প্রোগ্রামার', 'PROGRAMMER') ||
+    /\bও\b/.test(d)
+  ) {
+    return 4;
+  }
+
   return 99; // Fallback for other roles/designations
 };
 
 /**
- * Custom seniority sorting logic for employees:
- * 1. Primarily sort by Designation Rank (SPO > PO > SO-IT > O-IT).
- * 2. Within the same designation rank, sort primarily by Bank ID (ascending).
- * 3. If Bank ID is missing or equal, sort secondarily by File No (ascending).
- * This ensures Syed Rashedul Islam (PO, Bank ID: 021743, File No: 723) is sorted correctly by his Bank ID relative to other POs.
+ * Canonical comparator for employee seniority:
+ * 1. Designation Rank (SPO > PO > SO-IT > O-IT).
+ * 2. Within same rank: Bank ID (numeric ascending).
+ * 3. Missing/equal Bank ID: File No (numeric ascending).
+ * 4. Fallback: Name (localeCompare).
+ */
+export function compareEmployeesBySeniority(a: EmployeeSortable, b: EmployeeSortable): number {
+  const rankA = getDesignationRank(a.designation);
+  const rankB = getDesignationRank(b.designation);
+  if (rankA !== rankB) return rankA - rankB;
+
+  const bankA = parseNumberStr(a.bankId);
+  const bankB = parseNumberStr(b.bankId);
+  const hasBankA = !isNaN(bankA);
+  const hasBankB = !isNaN(bankB);
+
+  if (hasBankA && hasBankB) {
+    if (bankA !== bankB) return bankA - bankB;
+  } else if (hasBankA) {
+    return -1;
+  } else if (hasBankB) {
+    return 1;
+  }
+
+  const fileA = parseNumberStr(a.fileNo);
+  const fileB = parseNumberStr(b.fileNo);
+  const hasFileA = !isNaN(fileA);
+  const hasFileB = !isNaN(fileB);
+
+  if (hasFileA && hasFileB) {
+    if (fileA !== fileB) return fileA - fileB;
+  } else if (hasFileA) {
+    return -1;
+  } else if (hasFileB) {
+    return 1;
+  }
+
+  return (a.name || '').localeCompare(b.name || '');
+}
+
+/**
+ * Custom seniority sorting logic for employees.
  */
 export function sortEmployeesBySeniority<T extends EmployeeSortable>(list: T[]): T[] {
   if (!Array.isArray(list) || list.length <= 1) return list;
-
-  return [...list].sort((a, b) => {
-    // 1. Compare Designation Rank primarily
-    const rankA = getDesignationRank(a.designation);
-    const rankB = getDesignationRank(b.designation);
-    if (rankA !== rankB) return rankA - rankB;
-
-    // 2. Compare Bank ID primarily (within the same rank)
-    const bankA = parseNumberStr(a.bankId);
-    const bankB = parseNumberStr(b.bankId);
-    const hasBankA = !isNaN(bankA);
-    const hasBankB = !isNaN(bankB);
-
-    if (hasBankA && hasBankB) {
-      if (bankA !== bankB) return bankA - bankB;
-    } else if (hasBankA) {
-      return -1; // bank ID present goes first
-    } else if (hasBankB) {
-      return 1;
-    }
-
-    // 3. Compare File No secondarily
-    const fileA = parseNumberStr(a.fileNo);
-    const fileB = parseNumberStr(b.fileNo);
-    const hasFileA = !isNaN(fileA);
-    const hasFileB = !isNaN(fileB);
-
-    if (hasFileA && hasFileB) {
-      if (fileA !== fileB) return fileA - fileB;
-    } else if (hasFileA) {
-      return -1;
-    } else if (hasFileB) {
-      return 1;
-    }
-
-    return (a.name || '').localeCompare(b.name || '');
-  });
+  return [...list].sort(compareEmployeesBySeniority);
 }

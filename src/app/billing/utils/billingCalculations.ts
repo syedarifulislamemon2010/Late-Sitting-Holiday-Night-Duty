@@ -1,4 +1,4 @@
-import { OfficeOrder, OrderDuty, ReportData, getSeniorityRank } from '../types';
+import { OfficeOrder, OrderDuty, ReportData, compareBillingEntriesBySeniority } from '../types';
 
 export interface EmployeeBreakdownRecord {
   employeeName: string;
@@ -89,12 +89,7 @@ export function computeReportData(archivedOrders: OfficeOrder[], reportDate: str
     });
   });
 
-  const employeesBreakdown = Array.from(empMap.values()).sort((a, b) => {
-    const rankA = getSeniorityRank(a.designation);
-    const rankB = getSeniorityRank(b.designation);
-    if (rankA !== rankB) return rankA - rankB;
-    return b.grandTotal - a.grandTotal;
-  });
+  const employeesBreakdown = Array.from(empMap.values()).sort(compareBillingEntriesBySeniority);
 
   const totalLateDays = employeesBreakdown.reduce((sum, r) => sum + r.lateSittingDays, 0);
   const totalLateAmount = employeesBreakdown.reduce((sum, r) => sum + r.lateSittingAmount, 0);

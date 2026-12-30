@@ -21,6 +21,7 @@ import {
 import AuthGuard from '@/components/AuthGuard';
 import { useProfile } from '@/context/ProfileContext';
 import { TableSkeleton } from '@/components/ui/Skeleton';
+import { compareEmployeesBySeniority } from '@/lib/seniority';
 
 interface Cell {
   id: number;
@@ -210,7 +211,16 @@ export default function ClosingBillPage() {
                 netPayable: 1985
               };
             });
-            setRecords(parsed);
+            const sortedParsed = [...parsed].sort((a, b) => {
+              if (a.isExecutive !== b.isExecutive) return a.isExecutive ? 1 : -1;
+              const empA = employees.find(e => e.id === a.employeeId);
+              const empB = employees.find(e => e.id === b.employeeId);
+              return compareEmployeesBySeniority(
+                { designation: a.designation, bankId: a.bankId, fileNo: empA?.fileNo, name: a.employeeName },
+                { designation: b.designation, bankId: b.bankId, fileNo: empB?.fileNo, name: b.employeeName }
+              );
+            });
+            setRecords(sortedParsed);
             return;
           }
         }
@@ -405,7 +415,16 @@ export default function ClosingBillPage() {
 
     // 1. Group cell officers
     const cellGroups = allowedCells.map(cell => {
-      const cellRecs = allowedRecords.filter(r => !r.isExecutive && r.cellId === cell.id);
+      const cellRecs = allowedRecords
+        .filter(r => !r.isExecutive && r.cellId === cell.id)
+        .sort((a, b) => {
+          const empA = employees.find(e => e.id === a.employeeId);
+          const empB = employees.find(e => e.id === b.employeeId);
+          return compareEmployeesBySeniority(
+            { designation: a.designation, bankId: a.bankId, fileNo: empA?.fileNo, name: a.employeeName },
+            { designation: b.designation, bankId: b.bankId, fileNo: empB?.fileNo, name: b.employeeName }
+          );
+        });
       return {
         cellName: cell.name,
         records: cellRecs,

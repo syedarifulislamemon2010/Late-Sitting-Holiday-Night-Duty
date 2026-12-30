@@ -16,7 +16,7 @@ import logger from '@/lib/logger';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { formatFileNoToBangla, resolveEmployeeFileNoBn } from '@/lib/file-no-helper';
-import { sortEmployeesBySeniority } from '@/lib/seniority';
+import { getDesignationRank, sortEmployeesBySeniority } from '@/lib/seniority';
 import { Cell, Employee, Executive } from '../types';
 import { UserProfile } from '@/context/ProfileContext';
 
@@ -195,7 +195,7 @@ export default function EmployeeCardsGrid({
 
             const hasExplicitIncharge = rawCellEmps.some((e) => e.dutyType === 'INCHARGE');
             const firstSpoId =
-              rawCellEmps.find((e) => e.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)')?.id ||
+              rawCellEmps.find((e) => getDesignationRank(e.designation) === 1)?.id ||
               null;
 
             const taggedCellEmps = rawCellEmps.map((emp) => ({

@@ -14,7 +14,7 @@ import {
   ReportData,
   getSlotName,
   getNormalizedRef,
-  getSeniorityRank,
+  compareBillingEntriesBySeniority,
   getPrintCategoryRates,
   userHasAccessToOrder
 } from '../types';
@@ -590,14 +590,7 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
           });
         });
 
-        return Array.from(map.values()).sort((a, b) => {
-          const rankA = getSeniorityRank(a.designation);
-          const rankB = getSeniorityRank(b.designation);
-          if (rankA !== rankB) {
-            return rankA - rankB;
-          }
-          return b.grandTotal - a.grandTotal;
-        });
+        return Array.from(map.values()).sort(compareBillingEntriesBySeniority);
       }
     }
 
@@ -644,14 +637,7 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
       summary.grandTotal += duty.totalBill;
     });
     
-    return Array.from(map.values()).sort((a, b) => {
-      const rankA = getSeniorityRank(a.designation);
-      const rankB = getSeniorityRank(b.designation);
-      if (rankA !== rankB) {
-        return rankA - rankB;
-      }
-      return b.grandTotal - a.grandTotal;
-    });
+    return Array.from(map.values()).sort(compareBillingEntriesBySeniority);
   }, [duties, selectedOrderRef, selectedCategory, printCategory, archivedOrders]);
 
   const printFilteredSummaries = useMemo(() => {

@@ -10,6 +10,7 @@ import OfficeOrderSheet, {
   formatOfficerDisplayName,
   formatDutyShortDesignation,
 } from '@/components/print/OfficeOrderSheet';
+import { compareBillingEntriesBySeniority } from '../types';
 import type { OfficeOrder, OrderDuty } from '../types';
 
 interface BulkBillPrintLayoutProps {
@@ -17,21 +18,6 @@ interface BulkBillPrintLayoutProps {
   onClose: () => void;
   fetchDutiesForBilling: () => void;
 }
-
-const getSeniorityRank = (designation: string): number => {
-  if (!designation) return 99;
-  const d = designation.toUpperCase();
-  if (d.includes('এসপিও') || d.includes('SPO') || d.includes('সিনিয়র প্রিন্সিপাল') || d.includes('SENIOR PRINCIPAL')) {
-    return 1;
-  }
-  if (d.includes('পিও') || d.includes('PO') || d.includes('প্রিন্সিপাল') || d.includes('PRINCIPAL')) {
-    return 2;
-  }
-  if (d.includes('এসো-আইটি') || d.includes('SO-IT') || d.includes('সিনিয়র অফিসার') || d.includes('SENIOR OFFICER')) {
-    return 3;
-  }
-  return 4;
-};
 
 export default function BulkBillPrintLayout({
   viewingOrders,
@@ -208,12 +194,7 @@ export default function BulkBillPrintLayout({
         const apyaonRate = isHoliday ? 250 : isNight ? 600 : 100;
         const transportRate = isHoliday ? 250 : isNight ? 400 : isLate ? 200 : 0;
 
-        const sortedDuties = [...dutiesList].sort((a, b) => {
-          const rankA = getSeniorityRank(a.designation);
-          const rankB = getSeniorityRank(b.designation);
-          if (rankA !== rankB) return rankA - rankB;
-          return (b.grandTotal || 0) - (a.grandTotal || 0);
-        });
+        const sortedDuties = [...dutiesList].sort(compareBillingEntriesBySeniority);
 
         htmlContent += `
           <div class="page-container bill-page">
@@ -507,12 +488,7 @@ export default function BulkBillPrintLayout({
                               const apyaonRate = isHoliday ? 250 : isNight ? 600 : 100;
                               const transportRate = isHoliday ? 250 : isNight ? 400 : isLate ? 200 : 0;
                               
-                              const sorted = [...dutiesList].sort((a, b) => {
-                                const rankA = getSeniorityRank(a.designation);
-                                const rankB = getSeniorityRank(b.designation);
-                                if (rankA !== rankB) return rankA - rankB;
-                                return (b.grandTotal || 0) - (a.grandTotal || 0);
-                              });
+                              const sorted = [...dutiesList].sort(compareBillingEntriesBySeniority);
 
                               return (
                                 <table className="w-full border-collapse border border-black text-center mt-3 text-[12px]" style={{ fontFamily: 'SolaimanLipi', fontSize: '11px', lineHeight: '1.15', borderCollapse: 'collapse', border: '1px solid #000', width: '100%' }}>

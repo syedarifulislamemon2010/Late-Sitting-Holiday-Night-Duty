@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import { employeeListGenerateSchema } from '@/validations/documentGeneration.schema';
 import { handleApiError } from '@/lib/errors';
 import { escapeHtml } from '@/lib/html-escape';
+import { getDesignationRank, sortEmployeesBySeniority } from '@/lib/seniority';
 
 function toBnDigits(num: number | string | null | undefined): string {
   if (num === null || num === undefined) return '';
@@ -371,26 +372,14 @@ export async function POST(request: Request) {
     cellsListWithEmployees.forEach((cell) => {
       if (cell.employees.length === 0) return;
 
-      const sortedEmployees = [...cell.employees].sort((a, b) => {
-        // Simple priority sort by designation
-        const priority: Record<string, number> = {
-          'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)': 1,
-          'প্রিন্সিপাল অফিসার (পিও)': 2,
-          'সিনিয়র অফিসার-আইটি (এসও-আইটি)': 3,
-          'অফিসার-আইটি (ও-আইটি)': 4
-        };
-        const prioA = priority[a.designation] || 5;
-        const prioB = priority[b.designation] || 5;
-        if (prioA !== prioB) return prioA - prioB;
-        return a.id - b.id;
-      });
+      const sortedEmployees = sortEmployeesBySeniority(cell.employees);
 
       const hasExplicitIncharge = sortedEmployees.some((emp) => emp.dutyType === 'INCHARGE');
       let hasFoundFirstSPO = false;
       const taggedEmployees = sortedEmployees.map((emp: CellEmployeeItem) => {
         let isCellIncharge = emp.dutyType === 'INCHARGE';
         if (!hasExplicitIncharge && !isCellIncharge) {
-          if (emp.designation === 'সিনিয়র প্রিন্সিপাল অফিসার (এসপিও)' && !hasFoundFirstSPO) {
+          if (getDesignationRank(emp.designation) === 1 && !hasFoundFirstSPO) {
             isCellIncharge = true;
             hasFoundFirstSPO = true;
           }

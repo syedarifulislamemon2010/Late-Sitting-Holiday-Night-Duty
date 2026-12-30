@@ -3,6 +3,7 @@
 import React from 'react';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { compareEmployeesBySeniority } from '@/lib/seniority';
 import { Cell, LunchRecord } from '../types';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -90,7 +91,12 @@ export default function LunchBillTable({
             return Number(cell.id) === 7;
           }
           return Number(r.cellId) === Number(cell.id);
-        });
+        }).sort((a, b) =>
+          compareEmployeesBySeniority(
+            { designation: a.designation, bankId: a.bankId, name: a.employeeName },
+            { designation: b.designation, bankId: b.bankId, name: b.employeeName }
+          )
+        );
         if (cellRecs.length === 0) return null;
 
         const isCollapsed = !!collapsedCells[String(cell.id)];

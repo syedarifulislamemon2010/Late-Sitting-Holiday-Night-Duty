@@ -1,4 +1,5 @@
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { compareEmployeesBySeniority, getDesignationRank } from '@/lib/seniority';
 
 export interface Cell {
   id: number;
@@ -214,18 +215,21 @@ export const getNormalizedRef = (ref: string): string => {
 };
 
 export const getSeniorityRank = (designation: string): number => {
-  if (!designation) return 99;
-  const d = designation.toUpperCase();
-  if (d.includes('এসপিও') || d.includes('SPO') || d.includes('সিনিয়র প্রিন্সিপাল') || d.includes('SENIOR PRINCIPAL')) {
-    return 1;
-  }
-  if (d.includes('পিও') || d.includes('PO') || d.includes('প্রিন্সিপাল') || d.includes('PRINCIPAL')) {
-    return 2;
-  }
-  if (d.includes('এসও-আইটি') || d.includes('SO-IT') || d.includes('সিনিয়র অফিসার') || d.includes('SENIOR OFFICER')) {
-    return 3;
-  }
-  return 4;
+  return getDesignationRank(designation);
+};
+
+export const compareBillingEntriesBySeniority = (
+  a: { designation?: string | null; bankId?: string | null; employeeId?: string | number | null; fileNo?: string | null; name?: string | null; employeeName?: string | null; grandTotal?: number },
+  b: { designation?: string | null; bankId?: string | null; employeeId?: string | number | null; fileNo?: string | null; name?: string | null; employeeName?: string | null; grandTotal?: number }
+): number => {
+  const bankIdA = a.bankId ?? (a.employeeId != null ? String(a.employeeId) : null);
+  const bankIdB = b.bankId ?? (b.employeeId != null ? String(b.employeeId) : null);
+  const cmp = compareEmployeesBySeniority(
+    { designation: a.designation, bankId: bankIdA, fileNo: a.fileNo, name: a.name || a.employeeName },
+    { designation: b.designation, bankId: bankIdB, fileNo: b.fileNo, name: b.name || b.employeeName }
+  );
+  if (cmp !== 0) return cmp;
+  return (b.grandTotal || 0) - (a.grandTotal || 0);
 };
 
 export const getPrintCategoryRates = (printCategory: 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT') => {

@@ -4,6 +4,7 @@ import { FileText, Printer, X } from 'lucide-react';
 import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { getShortDesignation, renderDatesInPairs, cleanBracketName } from '@/lib/print-helpers';
 import OfficeOrderSheet from '@/components/print/OfficeOrderSheet';
+import { compareBillingEntriesBySeniority } from '../types';
 import type { OfficeOrder, OrderDuty } from '../types';
 
 interface BillPrintLayoutProps {
@@ -11,21 +12,6 @@ interface BillPrintLayoutProps {
   onClose: () => void;
   fetchDutiesForBilling: () => void;
 }
-
-const getSeniorityRank = (designation: string): number => {
-  if (!designation) return 99;
-  const d = designation.toUpperCase();
-  if (d.includes('এসপিও') || d.includes('SPO') || d.includes('সিনিয়র প্রিন্সিপাল') || d.includes('SENIOR PRINCIPAL')) {
-    return 1;
-  }
-  if (d.includes('পিও') || d.includes('PO') || d.includes('প্রিন্সিপাল') || d.includes('PRINCIPAL')) {
-    return 2;
-  }
-  if (d.includes('এসো-আইটি') || d.includes('SO-IT') || d.includes('সিনিয়র অফিসার') || d.includes('SENIOR OFFICER')) {
-    return 3;
-  }
-  return 4; // default fallback
-};
 
 export default function BillPrintLayout({
   viewingOrder,
@@ -291,12 +277,7 @@ export default function BillPrintLayout({
                         }
                         if (!dutiesList || dutiesList.length === 0) return null;
 
-                        const sortedDutiesList = [...dutiesList].sort((a, b) => {
-                          const rankA = getSeniorityRank(a.designation);
-                          const rankB = getSeniorityRank(b.designation);
-                          if (rankA !== rankB) return rankA - rankB;
-                          return (b.grandTotal || 0) - (a.grandTotal || 0);
-                        });
+                        const sortedDutiesList = [...dutiesList].sort(compareBillingEntriesBySeniority);
 
                         const cat = viewingOrder.category || '';
                         const isHoliday = cat.includes('HOLIDAY');

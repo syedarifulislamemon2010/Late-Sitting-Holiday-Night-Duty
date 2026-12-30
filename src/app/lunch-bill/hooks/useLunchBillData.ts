@@ -13,6 +13,7 @@ import {
 } from '../types';
 import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
 import { getBanglaMonthYearLabel, getBanglaNumberWords } from '@/lib/bengali-converter';
+import { compareEmployeesBySeniority } from '@/lib/seniority';
 
 export function useLunchBillData(currentUser: UserProfile | null | undefined) {
   const [activeCellId, setActiveCellId] = useState<number | null>(null);
@@ -327,6 +328,14 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
                 }
               }
 
+              dedupedRecords.sort((a, b) => {
+                const empA = employees.find(e => Number(e.id) === Number(a.employeeId));
+                const empB = employees.find(e => Number(e.id) === Number(b.employeeId));
+                return compareEmployeesBySeniority(
+                  { designation: a.designation, bankId: a.bankId, fileNo: empA?.fileNo, name: a.employeeName },
+                  { designation: b.designation, bankId: b.bankId, fileNo: empB?.fileNo, name: b.employeeName }
+                );
+              });
               setRecords(dedupedRecords);
               return;
             }
@@ -383,6 +392,14 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
         }
 
         // In Lunch Bill, only cell officers are included (executives are excluded)
+        dedupedCellRecords.sort((a, b) => {
+          const empA = employees.find(e => Number(e.id) === Number(a.employeeId));
+          const empB = employees.find(e => Number(e.id) === Number(b.employeeId));
+          return compareEmployeesBySeniority(
+            { designation: a.designation, bankId: a.bankId, fileNo: empA?.fileNo, name: a.employeeName },
+            { designation: b.designation, bankId: b.bankId, fileNo: empB?.fileNo, name: b.employeeName }
+          );
+        });
         setRecords(dedupedCellRecords);
       } catch (err) {
         console.error('Error fetching combined lunch bill:', err);
@@ -595,6 +612,13 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
             return Number(cId) === 7;
           }
           return Number(r.cellId) === Number(cId);
+        }).sort((a, b) => {
+          const empA = employees.find(e => Number(e.id) === Number(a.employeeId));
+          const empB = employees.find(e => Number(e.id) === Number(b.employeeId));
+          return compareEmployeesBySeniority(
+            { designation: a.designation, bankId: a.bankId, fileNo: empA?.fileNo, name: a.employeeName },
+            { designation: b.designation, bankId: b.bankId, fileNo: empB?.fileNo, name: b.employeeName }
+          );
         });
 
         return {
