@@ -755,7 +755,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
 
       return matchesSearch && matchesCell && matchesDesignation && matchesPhone && matchesBankId && matchesFileNo;
     });
-  }, [employees, currentUser, searchQuery, cellFilter, filterDesignation, filterPhoneStatus, filterBankIdStatus, filterFileNoStatus]);
+  }, [employees, currentUser, searchQuery, cellFilter, selectedCellIds, filterDesignation, filterPhoneStatus, filterBankIdStatus, filterFileNoStatus]);
 
   const filteredExecutives = useMemo(() => {
     return executives.filter(exec => {

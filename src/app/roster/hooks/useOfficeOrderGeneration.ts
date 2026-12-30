@@ -7,7 +7,9 @@ import { toBanglaDigits } from '@/lib/bengali-converter';
 import {
   buildOfficeOrderPdfPayload,
   buildSaveOrderPayload,
+  computeIsRosterDirty,
   getCategoryAllowanceRates,
+  InitialRosterSnapshot,
   loadArchivedOrderEditBundle,
   reconstructPreviewDutiesFromOrder,
   syncAssociatedBillForOrder,
@@ -126,19 +128,7 @@ export function useOfficeOrderGeneration({
   const [refDuplicate, setRefDuplicate] = useState(false);
 
   const isInitializingArchiveRef = useRef(false);
-  const [initialRosterValues, setInitialRosterValues] = useState<{
-    printCategory: 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
-    payeeEmployeeId: string;
-    selectedCell: string;
-    selectedMonths: string[];
-    orderRef: string;
-    orderDate: string;
-    orderText: string;
-    signingOfficer: string;
-    signingDesignation: string;
-    copies: string[];
-    opt1Assignments: Record<number, string[]>;
-  } | null>(null);
+  const [initialRosterValues, setInitialRosterValues] = useState<InitialRosterSnapshot | null>(null);
 
   // Set default executive
   useEffect(() => {
@@ -292,7 +282,7 @@ export function useOfficeOrderGeneration({
     });
 
     return groupedList;
-  }, [duties, selectedCell, printCategory, isEditingArchive, isPrintMode, isArchived, originalOrderRef, userCustomOrderRef, activePartIdx]);
+  }, [duties, selectedCell, printCategory, isEditingArchive, isArchived, originalOrderRef, userCustomOrderRef, activePartIdx]);
 
   const payeeEmployeeId = useMemo(() => {
     if (userSelectedPayeeId !== null) return userSelectedPayeeId;
@@ -427,56 +417,39 @@ export function useOfficeOrderGeneration({
     const activeStableNumber = stableNumber + activePartIdx;
     const bnRand = toBanglaDigits(activeStableNumber);
     return `৯১০৩/ডেভ/${empName}/${catBangla}/অফিস-নির্দেশ/${bnDate}/${bnRand}`;
-  }, [userCustomOrderRef, isArchived, duties, printCategory, payeeEmployeeId, employees, isEditingArchive, originalOrderRef, stableNumber, activePartIdx, getGroupedDuties, orderDate, initialRosterValues, userCustomOrderDate]);
+  }, [userCustomOrderRef, isArchived, printCategory, payeeEmployeeId, employees, isEditingArchive, originalOrderRef, stableNumber, activePartIdx, getGroupedDuties, orderDate, userCustomOrderDate]);
 
-  const isRosterDirty = useMemo(() => {
-    if (!isEditingArchive || !initialRosterValues) return false;
-
-    if (printCategory !== initialRosterValues.printCategory) return true;
-    if (payeeEmployeeId !== initialRosterValues.payeeEmployeeId) return true;
-    if (selectedCell !== initialRosterValues.selectedCell) return true;
-    
-    const initialMonthsStr = [...initialRosterValues.selectedMonths].sort().join(',');
-    const currentMonthsStr = [...selectedMonths].sort().join(',');
-    if (initialMonthsStr !== currentMonthsStr) return true;
-
-    if (orderRef !== initialRosterValues.orderRef) return true;
-    if (orderDate !== initialRosterValues.orderDate) return true;
-    if (orderText !== initialRosterValues.orderText) return true;
-    if (signingOfficer !== initialRosterValues.signingOfficer) return true;
-    if (signingDesignation !== initialRosterValues.signingDesignation) return true;
-
-    const initialCopiesStr = [...initialRosterValues.copies].join('\n');
-    const currentCopiesStr = [...copies].join('\n');
-    if (initialCopiesStr !== currentCopiesStr) return true;
-
-    const initialEmpIds = Object.keys(initialRosterValues.opt1Assignments).sort();
-    const currentEmpIds = Object.keys(opt1Assignments).sort();
-    if (initialEmpIds.join(',') !== currentEmpIds.join(',')) return true;
-
-    for (const empIdStr of initialEmpIds) {
-      const empId = Number(empIdStr);
-      const initialDates = [...(initialRosterValues.opt1Assignments[empId] || [])].sort().join(',');
-      const currentDates = [...(opt1Assignments[empId] || [])].sort().join(',');
-      if (initialDates !== currentDates) return true;
-    }
-
-    return false;
-  }, [
-    isEditingArchive,
-    initialRosterValues,
-    printCategory,
-    payeeEmployeeId,
-    selectedCell,
-    selectedMonths,
-    orderRef,
-    orderDate,
-    orderText,
-    signingOfficer,
-    signingDesignation,
-    copies,
-    opt1Assignments
-  ]);
+  const isRosterDirty = useMemo(
+    () =>
+      computeIsRosterDirty(isEditingArchive, initialRosterValues, {
+        printCategory,
+        payeeEmployeeId,
+        selectedCell,
+        selectedMonths,
+        orderRef,
+        orderDate,
+        orderText,
+        signingOfficer,
+        signingDesignation,
+        copies,
+        opt1Assignments,
+      }),
+    [
+      isEditingArchive,
+      initialRosterValues,
+      printCategory,
+      payeeEmployeeId,
+      selectedCell,
+      selectedMonths,
+      orderRef,
+      orderDate,
+      orderText,
+      signingOfficer,
+      signingDesignation,
+      copies,
+      opt1Assignments,
+    ]
+  );
 
   // Unsaved Changes Tracking
   useEffect(() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Printer, Save } from 'lucide-react';
 import { Implementer, formatDateToDMY, formatDateTimeForPrint } from '../types';
@@ -61,6 +62,7 @@ export default function TazPrintView({
   editingFormId,
   onSave,
 }: TazPrintViewProps) {
+  const router = useRouter();
   return (
     <>
       <div className="xl:col-span-7 flex flex-col items-center pb-8">
@@ -74,7 +76,7 @@ export default function TazPrintView({
           </div>
           <div className="flex items-center gap-2">
             <Button
-              onClick={() => (window.location.href = '/dashboard')}
+              onClick={() => router.push('/dashboard')}
               variant="secondary"
               className="flex items-center gap-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-sm rounded-xl px-4 py-2 font-bold text-xs cursor-pointer"
             >

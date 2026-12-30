@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Receipt, X } from 'lucide-react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -34,18 +35,31 @@ export default function LedgerDetailModal({
   formatNumber,
   onClose,
 }: LedgerDetailModalProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   return (
     <div
       className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-in fade-in duration-200 font-sans"
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? 'Bill Details' : 'বিলের বিস্তারিত বিবরণী'}
+      aria-labelledby="ledger-detail-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-white dark:bg-slate-950 rounded-2xl p-4 sm:p-6 max-w-5xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="text-base font-bold text-slate-850 dark:text-slate-100 flex items-center gap-2">
+            <h3 id="ledger-detail-modal-title" className="text-base font-bold text-slate-850 dark:text-slate-100 flex items-center gap-2">
               {selectedDetailCategory === 'LATE_SITTING' &&
                 (isEn ? 'Late Sitting Bill - Details' : 'লেট সিটিং বিল - বিস্তারিত বিবরণী')}
               {selectedDetailCategory === 'HOLIDAY' &&

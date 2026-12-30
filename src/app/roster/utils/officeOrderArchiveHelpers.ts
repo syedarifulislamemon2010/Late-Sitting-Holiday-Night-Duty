@@ -3,6 +3,59 @@ import { sortEmployeesBySeniority } from '@/lib/seniority';
 import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { Duty, Employee, Cell, OfficeOrder, OrderDuty, getShortDesignation, isNameMatchingRef } from '../types';
 
+export interface InitialRosterSnapshot {
+  printCategory: 'LATE_SITTING' | 'HOLIDAY' | 'NIGHT_SHIFT';
+  payeeEmployeeId: string;
+  selectedCell: string;
+  selectedMonths: string[];
+  orderRef: string;
+  orderDate: string;
+  orderText: string;
+  signingOfficer: string;
+  signingDesignation: string;
+  copies: string[];
+  opt1Assignments: Record<number, string[]>;
+}
+
+export function computeIsRosterDirty(
+  isEditingArchive: boolean,
+  initialRosterValues: InitialRosterSnapshot | null,
+  current: InitialRosterSnapshot
+): boolean {
+  if (!isEditingArchive || !initialRosterValues) return false;
+
+  if (current.printCategory !== initialRosterValues.printCategory) return true;
+  if (current.payeeEmployeeId !== initialRosterValues.payeeEmployeeId) return true;
+  if (current.selectedCell !== initialRosterValues.selectedCell) return true;
+
+  const initialMonthsStr = [...initialRosterValues.selectedMonths].sort().join(',');
+  const currentMonthsStr = [...current.selectedMonths].sort().join(',');
+  if (initialMonthsStr !== currentMonthsStr) return true;
+
+  if (current.orderRef !== initialRosterValues.orderRef) return true;
+  if (current.orderDate !== initialRosterValues.orderDate) return true;
+  if (current.orderText !== initialRosterValues.orderText) return true;
+  if (current.signingOfficer !== initialRosterValues.signingOfficer) return true;
+  if (current.signingDesignation !== initialRosterValues.signingDesignation) return true;
+
+  const initialCopiesStr = [...initialRosterValues.copies].join('\n');
+  const currentCopiesStr = [...current.copies].join('\n');
+  if (initialCopiesStr !== currentCopiesStr) return true;
+
+  const initialEmpIds = Object.keys(initialRosterValues.opt1Assignments).sort();
+  const currentEmpIds = Object.keys(current.opt1Assignments).sort();
+  if (initialEmpIds.join(',') !== currentEmpIds.join(',')) return true;
+
+  for (const empIdStr of initialEmpIds) {
+    const empId = Number(empIdStr);
+    const initialDates = [...(initialRosterValues.opt1Assignments[empId] || [])].sort().join(',');
+    const currentDates = [...(current.opt1Assignments[empId] || [])].sort().join(',');
+    if (initialDates !== currentDates) return true;
+  }
+
+  return false;
+}
+
 export async function loadArchivedOrderEditBundle(editRef: string) {
   const [empRes, cellRes, orderRes, dutiesRes] = await Promise.all([
     fetch('/api/employees'),

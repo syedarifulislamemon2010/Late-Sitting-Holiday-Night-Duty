@@ -1,8 +1,9 @@
 // Track failed login attempts for brute-force lockout (5 attempts -> 15 min lock)
 // Hybrid storage: attempts DB persistence with seamless in-memory fallback.
 import { db } from '@/lib/db';
+import { loginAttempts } from '@/db/schema';
 import logger from '@/lib/logger';
-import { sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 export interface LoginAttempt {
   count: number;
@@ -15,12 +16,18 @@ export const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
 
 export async function getLoginAttempt(key: string): Promise<LoginAttempt> {
   try {
-    const result = await db.execute<{ count: number; locked_until: string | null }>(
-      sql`SELECT "count", "lockedUntil" AS locked_until FROM "LoginAttempt" WHERE "key" = ${key} LIMIT 1`
-    );
+    const result = await db
+      .select({
+        count: loginAttempts.count,
+        lockedUntil: loginAttempts.lockedUntil,
+      })
+      .from(loginAttempts)
+      .where(eq(loginAttempts.key, key))
+      .limit(1);
+
     if (result && result.length > 0) {
       const row = result[0];
-      const lockedUntil = row.locked_until ? new Date(row.locked_until).getTime() : 0;
+      const lockedUntil = row.lockedUntil ? new Date(row.lockedUntil).getTime() : 0;
       return { count: Number(row.count), lockedUntil };
     }
   } catch {
@@ -43,17 +50,27 @@ export async function recordFailedAttempt(key: string, username: string, ipAddre
   // Always update in-memory
   memoryLockouts.set(key, current);
 
-  // Attempt DB persistence
+  // Attempt DB persistence via typed Drizzle table
   try {
-    const lockedUntilDate = current.lockedUntil > 0 ? new Date(current.lockedUntil).toISOString() : null;
-    await db.execute(
-      sql`INSERT INTO "LoginAttempt" ("key", "username", "ipAddress", "count", "lockedUntil", "updatedAt")
-          VALUES (${key}, ${username}, ${ipAddress}, ${current.count}, ${lockedUntilDate}::timestamp, NOW())
-          ON CONFLICT ("key") DO UPDATE SET
-            "count" = ${current.count},
-            "lockedUntil" = ${lockedUntilDate}::timestamp,
-            "updatedAt" = NOW()`
-    );
+    const lockedUntilDate = current.lockedUntil > 0 ? new Date(current.lockedUntil) : null;
+    await db
+      .insert(loginAttempts)
+      .values({
+        key,
+        username,
+        ipAddress,
+        count: current.count,
+        lockedUntil: lockedUntilDate,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: loginAttempts.key,
+        set: {
+          count: current.count,
+          lockedUntil: lockedUntilDate,
+          updatedAt: new Date(),
+        },
+      });
   } catch {
     logger.debug('[Auth Lockout] DB persist failed, continuing with in-memory lockout');
   }
@@ -64,7 +81,7 @@ export async function recordFailedAttempt(key: string, username: string, ipAddre
 export async function clearLoginAttempt(key: string): Promise<void> {
   memoryLockouts.delete(key);
   try {
-    await db.execute(sql`DELETE FROM "LoginAttempt" WHERE "key" = ${key}`);
+    await db.delete(loginAttempts).where(eq(loginAttempts.key, key));
   } catch {
     logger.debug('[Auth Lockout] DB delete failed, continuing with in-memory reset');
   }
