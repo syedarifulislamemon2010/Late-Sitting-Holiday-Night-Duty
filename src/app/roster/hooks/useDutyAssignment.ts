@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import logger from '@/lib/logger';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { getClosingDayLateSittingMessage } from '@/lib/closing-day';
 import { 
   Employee, 
   Cell, 
@@ -488,7 +489,7 @@ export function useDutyAssignment({
           } else if (err.error === 'late_sitting_on_holiday') {
             msg = 'ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।';
           } else if (err.error === 'late_sitting_on_closing_day') {
-            msg = 'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।';
+            msg = err.message || getClosingDayLateSittingMessage(assignmentForm.date);
           } else if (err.error === 'holiday_duty_on_working_day') {
             msg = 'কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।';
           } else if (err.error === 'late_sitting_night_shift_conflict') {
@@ -644,7 +645,7 @@ export function useDutyAssignment({
         } else if (err.error === 'late_sitting_on_holiday') {
           setErrorMessage('ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
         } else if (err.error === 'late_sitting_on_closing_day') {
-          setErrorMessage('ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
+          setErrorMessage(err.message || getClosingDayLateSittingMessage(assignmentForm.date));
         } else if (err.error === 'holiday_duty_on_working_day') {
           setErrorMessage('কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।');
         } else if (err.error === 'late_sitting_night_shift_conflict') {
@@ -766,7 +767,7 @@ export function useDutyAssignment({
       } else if (errorMsg === 'late_sitting_on_holiday') {
         setErrorMessage('ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
       } else if (errorMsg === 'late_sitting_on_closing_day') {
-        setErrorMessage('ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
+        setErrorMessage(getClosingDayLateSittingMessage(assignmentForm.date));
       } else if (errorMsg === 'holiday_duty_on_working_day') {
         setErrorMessage('কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।');
       } else if (errorMsg === 'leave_conflict') {

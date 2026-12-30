@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getEffectiveClosingDate, isBankClosingDay, isBankClosingDayAsync } from '../closing-day';
+import { getClosingDayLateSittingMessage, getEffectiveClosingDate, isBankClosingDay, isBankClosingDayAsync } from '../closing-day';
 import { getHolidayStatus, isDateDisabledForType } from '@/app/roster/types';
 import { computeReportData } from '@/app/billing/utils/billingCalculations';
 import type { Employee, OfficeOrder } from '@/app/billing/types';
@@ -60,6 +60,20 @@ describe('Bank Closing Day Rules (৩০ জুন ও ৩০ ডিসেম্
     expect(normalDay.isWorkingDay).toBe(true);
     expect(normalDay.isClosingDay).toBe(false);
     expect(isDateDisabledForType(normalDay.isWorkingDay, 'LATE_SITTING', normalDay.isClosingDay)).toBe(false);
+
+    // Explicitly verify day before working Closing Day (29 Dec / 29 June) IS allowed for Late Sitting
+    const dec29 = getHolidayStatus('2026-12-29', []);
+    expect(dec29.isWorkingDay).toBe(true);
+    expect(dec29.isClosingDay).toBe(false);
+    expect(isDateDisabledForType(dec29.isWorkingDay, 'LATE_SITTING', dec29.isClosingDay)).toBe(false);
+
+    const june29 = getHolidayStatus('2026-06-29', []);
+    expect(june29.isWorkingDay).toBe(true);
+    expect(june29.isClosingDay).toBe(false);
+    expect(isDateDisabledForType(june29.isWorkingDay, 'LATE_SITTING', june29.isClosingDay)).toBe(false);
+
+    expect(getClosingDayLateSittingMessage('2026-12-30')).toContain('পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে');
+    expect(getClosingDayLateSittingMessage('2028-12-28')).toContain('ছুটির দিন হওয়ায়');
   });
 });
 

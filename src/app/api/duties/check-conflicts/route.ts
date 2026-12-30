@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { duties, leaveApplications, employees } from '@/db/schema';
 import { and, inArray, eq } from 'drizzle-orm';
 import { DutyService } from '@/services/duty.service';
+import { getClosingDayLateSittingMessage } from '@/lib/closing-day';
 import { dutyConflictCheckSchema } from '@/validations/duty.schema';
 
 export async function POST(request: Request) {
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
         conflicts.push({
           date,
           type: 'TYPE_MISMATCH',
-          message: 'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।'
+          message: getClosingDayLateSittingMessage(date)
         });
       }
 

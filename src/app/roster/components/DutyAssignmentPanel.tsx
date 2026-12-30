@@ -22,6 +22,7 @@ import {
 import EmployeeSelectCard from './EmployeeSelectCard';
 import CalendarDatePicker from './CalendarDatePicker';
 import { toBanglaDigits } from '@/lib/bengali-converter';
+import { getClosingDayLateSittingMessage } from '@/lib/closing-day';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
 import dynamic from 'next/dynamic';
 import { useLanguage } from '@/context/LanguageContext';
@@ -521,7 +522,7 @@ export default function DutyAssignmentPanel({
                         return (
                           <p className="text-xs font-bold text-purple-700 dark:text-purple-300 mt-1.5 flex items-center gap-1.5 bg-purple-50 dark:bg-purple-950/30 p-2 rounded-lg border border-purple-200/70 dark:border-purple-900/50">
                             <AlertCircle size={12} />
-                            উক্ত তারিখটি ব্যাংক ক্লোজিং দিবস (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) হওয়ায় লেট সিটিং ডিউটি এন্ট্রি করা যাবে না!
+                            {getClosingDayLateSittingMessage(assignmentForm.date)}
                           </p>
                         );
                       }

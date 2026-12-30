@@ -97,3 +97,15 @@ export async function isBankClosingDayAsync(
 
   return false;
 }
+
+/**
+ * Clear, unambiguous Bengali message explaining why Late Sitting is blocked on Closing Day.
+ * Distinguishes an actual working June 30 / Dec 30 from a date shifted earlier due to a holiday.
+ */
+export function getClosingDayLateSittingMessage(dateStr?: string): string {
+  const isExact30 = typeof dateStr === 'string' && /^(\d{4})-(06|12)-30$/.test(dateStr.trim());
+  if (isExact30) {
+    return 'উক্ত তারিখটি ব্যাংক ক্লোজিং দিবস (৩০ জুন / ৩০ ডিসেম্বর অফিসিয়াল কর্মদিবস) হওয়ায় এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না; তবে এর পূর্ববর্তী কর্মদিবসে লেট সিটিং দেওয়া যাবে।';
+  }
+  return '৩০ জুন / ৩০ ডিসেম্বর ছুটির দিন হওয়ায় এর ঠিক পূর্ববর্তী কর্মদিবসটি ব্যাংক ক্লোজিং দিবস হিসেবে নির্ধারিত হয়েছে — তাই এই তারিখে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।';
+}

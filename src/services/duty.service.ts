@@ -11,6 +11,7 @@ import { dutiesBulkCreateSchema, dutyUpdateSchema } from '@/validations/duty.sch
 import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
 import {
   getClosingCandidateDatesWindow,
+  getClosingDayLateSittingMessage,
   isBankClosingDay,
   isBankClosingDayAsync,
 } from '@/lib/closing-day';
@@ -39,8 +40,11 @@ export class DutyService {
   }
 
   static async checkIsHoliday(dateStr: string): Promise<boolean> {
-    const dateObj = new Date(dateStr);
-    const dayOfWeek = dateObj.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+    const parts = dateStr.split('-').map(Number);
+    const dateObj = parts.length === 3 && !parts.some(Number.isNaN)
+      ? new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+      : new Date(dateStr);
+    const dayOfWeek = dateObj.getUTCDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
     const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
 
     if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
@@ -439,7 +443,7 @@ export class DutyService {
 
         if (assignment.type === 'LATE_SITTING' && checkIsClosingDayLocal(assignment.date)) {
           throw new AppError(
-            'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।',
+            getClosingDayLateSittingMessage(assignment.date),
             400,
             'late_sitting_on_closing_day'
           );
@@ -582,7 +586,7 @@ export class DutyService {
       throw new AppError('late_sitting_on_holiday', 400, 'late_sitting_on_holiday');
     }
     if (targetType === 'LATE_SITTING' && (await this.checkIsClosingDay(targetDate))) {
-      throw new AppError('late_sitting_on_closing_day', 400, 'late_sitting_on_closing_day');
+      throw new AppError(getClosingDayLateSittingMessage(targetDate), 400, 'late_sitting_on_closing_day');
     }
     if (targetType === 'HOLIDAY' && !isHoliday) {
       throw new AppError('holiday_duty_on_working_day', 400, 'holiday_duty_on_working_day');
