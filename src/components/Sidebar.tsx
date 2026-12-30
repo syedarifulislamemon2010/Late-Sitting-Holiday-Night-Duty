@@ -16,6 +16,7 @@ import {
   CalendarCheck,
   Utensils,
   ChevronLeft,
+  ChevronDown,
   ClipboardList,
   AlertCircle,
   TrendingUp,
@@ -46,6 +47,11 @@ export default function Sidebar() {
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [targetHref, setTargetHref] = useState('');
   const [hoveredItem, setHoveredItem] = useState<{ name: string; top: number } | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+
+  const toggleGroup = (label: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
   useEffect(() => {
     setTimeout(() => {
@@ -272,9 +278,9 @@ export default function Sidebar() {
           <ChevronLeft size={14} className="shrink-0" />
         </button>
 
-        {/* Sidebar Header Logo — Exactly matching user specification & screenshot */}
-        <div className={`border-b border-slate-200/60 dark:border-slate-800/60 ${
-          isMounted && isCollapsed ? 'py-4 px-2 flex justify-center' : 'py-3.5 px-4'
+        {/* Sidebar Header Logo */}
+        <div className={`relative border-b border-slate-200/70 dark:border-slate-800/80 bg-gradient-to-br from-primary/[0.06] via-sky-50/40 to-transparent dark:from-primary/15 dark:via-slate-800/40 dark:to-transparent ${
+          isMounted && isCollapsed ? 'py-4 px-2 flex justify-center' : 'py-4 px-4'
         }`}>
           <div className="flex items-start justify-between w-full">
             <Link 
@@ -292,35 +298,39 @@ export default function Sidebar() {
                   setShowWarningModal(true);
                 }
               }}
-              className="group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl w-full"
+              className="group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl w-full block"
             >
               {isMounted && isCollapsed ? (
-                /* Collapsed View: Large Centered JB Automation Logo */
-                <div className="flex justify-center w-full py-1">
-                  <Image 
-                    src="/janata-bank-logo-automation.svg" 
-                    alt="JB Automation Portal Logo" 
-                    width={42}
-                    height={42}
-                    priority
-                    className="shrink-0 object-contain transition-transform group-hover:scale-105" 
-                  />
-                </div>
-              ) : (
-                /* Expanded View */
-                <div className="flex flex-col gap-2">
-                  {/* Top Row: Large Logo + Janata Bank Name */}
-                  <div className="flex items-center gap-3">
+                /* Collapsed View: Framed Centered JB Automation Logo */
+                <div className="flex justify-center w-full py-0.5">
+                  <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800/90 ring-1 ring-primary/15 dark:ring-sky-400/20 shadow-xs transition-transform duration-200 group-hover:scale-105">
                     <Image 
                       src="/janata-bank-logo-automation.svg" 
                       alt="JB Automation Portal Logo" 
-                      width={46}
-                      height={46}
+                      width={36}
+                      height={36}
                       priority
-                      className="shrink-0 object-contain transition-transform group-hover:scale-105" 
+                      className="shrink-0 object-contain" 
                     />
-                    <div className="flex flex-col text-left leading-tight">
-                      <span className="font-black text-slate-900 dark:text-slate-50 text-[17px] sm:text-[18px] tracking-tight font-sans">
+                  </div>
+                </div>
+              ) : (
+                /* Expanded View */
+                <div className="flex flex-col gap-2.5">
+                  {/* Top Row: Framed Logo + Janata Bank Name */}
+                  <div className="flex items-center gap-3">
+                    <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800/90 ring-1 ring-primary/15 dark:ring-sky-400/20 shadow-xs shrink-0 transition-transform duration-200 group-hover:scale-105">
+                      <Image 
+                        src="/janata-bank-logo-automation.svg" 
+                        alt="JB Automation Portal Logo" 
+                        width={40}
+                        height={40}
+                        priority
+                        className="shrink-0 object-contain" 
+                      />
+                    </div>
+                    <div className="flex flex-col text-left leading-tight min-w-0">
+                      <span className="font-black text-slate-900 dark:text-slate-50 text-[16px] sm:text-[17px] tracking-tight font-sans truncate">
                         {isEn ? 'Janata Bank PLC' : 'জনতা ব্যাংক পিএলসি.'}
                       </span>
                       <span className="text-xs font-extrabold text-accent uppercase tracking-wider mt-0.5 font-sans">
@@ -329,14 +339,15 @@ export default function Sidebar() {
                     </div>
                   </div>
 
-                  {/* Bottom Row: Portal Name in Blue Accent */}
-                  <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/50 text-left">
+                  {/* Bottom Row: Portal Name Pill */}
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-left">
                     <div
                       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
-                      className="font-extrabold text-primary text-[17.5px] sm:text-[18.5px] leading-tight tracking-tight whitespace-nowrap"
+                      className="font-extrabold text-primary dark:text-sky-400 text-[16px] sm:text-[17px] leading-tight tracking-tight whitespace-nowrap"
                     >
                       JB Automation Portal
                     </div>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15 shrink-0" aria-hidden="true" />
                   </div>
                 </div>
               )}
@@ -354,7 +365,7 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Sidebar Navigation Links (Clean dividers + category titles when expanded) */}
+        {/* Sidebar Navigation Links (Collapsible groups + soft icon containers) */}
         <nav 
           role="navigation" 
           aria-label="Main navigation" 
@@ -362,21 +373,37 @@ export default function Sidebar() {
           className={`flex-1 py-3 overflow-y-auto no-scrollbar space-y-1.5 ${
           isMounted && isCollapsed ? 'px-2' : 'px-3'
         }`}>
-          {menuGroups.map((group, groupIdx) => (
+          {menuGroups.map((group, groupIdx) => {
+            const hasActiveItem = group.items.some((i) => pathname === i.href);
+            const isGroupCollapsed = Boolean(collapsedGroups[group.label]) && !hasActiveItem && !isCollapsed;
+
+            return (
             <div key={groupIdx} className="space-y-0.5">
               {/* Subtle divider between item groups */}
               {groupIdx > 0 && (
                 <div className="my-2 mx-2 border-t border-slate-200/60 dark:border-slate-800/60" />
               )}
 
-              {/* Category label visible when expanded */}
+              {/* Category label toggle when expanded */}
               {(!isMounted || !isCollapsed) && (
-                <div className="px-3 pt-1 pb-0.5 text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 select-none">
-                  {group.label}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.label)}
+                  className="w-full flex items-center justify-between px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 select-none cursor-pointer group/hdr transition-colors rounded-lg"
+                  aria-expanded={!isGroupCollapsed}
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown
+                    size={13}
+                    className={`opacity-0 group-hover/hdr:opacity-100 transition-all duration-200 ${
+                      isGroupCollapsed ? '-rotate-90 opacity-80' : 'rotate-0'
+                    }`}
+                  />
+                </button>
               )}
               
-              <div className="space-y-0.5" role="group">
+              {!isGroupCollapsed && (
+              <div className="space-y-1" role="group">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
@@ -411,14 +438,14 @@ export default function Sidebar() {
                           setShowWarningModal(true);
                         }
                       }}
-                      className={`flex items-center transition-all duration-200 ease-in-out group relative rounded-xl focus:outline-none focus:ring-2 focus:ring-primary ${
+                      className={`flex items-center transition-all duration-200 ease-out group relative rounded-xl focus:outline-none focus:ring-2 focus:ring-primary ${
                         isMounted && isCollapsed 
-                          ? 'justify-center py-2.5 px-0 mx-1' 
-                          : 'px-3 py-2.5 hover:pl-4 mx-1'
+                          ? 'justify-center py-2 px-0 mx-1' 
+                          : 'px-2.5 py-2 mx-1'
                       } ${
                         isActive 
-                          ? 'bg-gradient-to-r from-primary/12 to-indigo-500/8 dark:from-primary/25 dark:to-indigo-500/15 text-primary dark:text-sky-300 font-extrabold ring-1 ring-primary/15 shadow-xs' 
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100 font-semibold'
+                          ? 'bg-gradient-to-r from-primary/12 via-primary/6 to-indigo-500/5 dark:from-sky-500/20 dark:via-sky-500/10 dark:to-transparent text-primary dark:text-sky-300 font-extrabold ring-1 ring-primary/20 dark:ring-sky-400/25 shadow-xs' 
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/85 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 font-semibold'
                       }`}
                       aria-current={isActive ? 'page' : undefined}
                     >
@@ -427,17 +454,22 @@ export default function Sidebar() {
                         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-primary dark:bg-sky-400 rounded-r-full" />
                       )}
                       
-                      <Icon 
-                        size={17} 
-                        className={`transition-transform duration-200 group-hover:scale-105 shrink-0 ${
-                          isActive ? 'text-primary dark:text-sky-400' : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300'
-                        }`} 
-                      />
+                      <span
+                        className={`flex items-center justify-center rounded-lg transition-all duration-200 shrink-0 ${
+                          isMounted && isCollapsed ? 'w-9 h-9' : 'w-7 h-7'
+                        } ${
+                          isActive
+                            ? 'bg-primary text-white dark:bg-sky-500 dark:text-slate-950 shadow-xs'
+                            : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 group-hover:bg-primary/10 group-hover:text-primary dark:group-hover:bg-sky-500/15 dark:group-hover:text-sky-300 group-hover:scale-105'
+                        }`}
+                      >
+                        <Icon size={15} />
+                      </span>
                       
                       <span className={`transition-all duration-200 whitespace-nowrap overflow-hidden ${
                         isMounted && isCollapsed 
                           ? 'opacity-0 w-0 ml-0' 
-                          : 'opacity-100 w-auto ml-3 text-xs sm:text-[13px]'
+                          : 'opacity-100 w-auto ml-2.5 text-xs sm:text-[13px]'
                       }`}>
                         {item.name}
                       </span>
@@ -445,8 +477,10 @@ export default function Sidebar() {
                   );
                 })}
               </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         {/* Floating Tooltip for Collapsed Sidebar on Desktop */}

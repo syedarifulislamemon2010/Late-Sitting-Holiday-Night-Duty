@@ -129,7 +129,8 @@ export default function Navbar() {
       '/documents': isEn ? 'Archive' : 'আর্কাইভ',
       '/trash': isEn ? 'Recycle Bin' : 'রিসাইকেল বিন',
       '/lunch-bill': isEn ? 'Lunch Bill Sheet' : 'লাঞ্চ বিল শিট',
-      '/closing-bill': isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট'
+      '/closing-bill': isEn ? 'Closing Bill Sheet' : 'ক্লোজিং বিল শিট',
+      '/training-bill': isEn ? 'Training Bill Form' : 'ট্রেইনিং বিল ফরম'
     };
     const cleanPath = '/' + pathname.replace(/^\//, '').split('/')[0];
     const title = routeMap[cleanPath];
@@ -173,6 +174,7 @@ export default function Navbar() {
       'leave': { section: isEn ? 'Applications' : 'আবেদনপত্র', title: isEn ? 'Leave Applications' : 'ছুটির আবেদন', sectionUrl: '/leave' },
       'hardware-requisition': { section: isEn ? 'Applications' : 'আবেদনপত্র', title: isEn ? 'Hardware Requisition' : 'হার্ডওয়্যার রিকুইজিশন', sectionUrl: '/hardware-requisition' },
       'taz-committee-form': { section: isEn ? 'Forms' : 'ফরম ও রিকুইজিশন', title: isEn ? 'TAZ Committee Form' : 'TAZ কমিটি ফরম', sectionUrl: '/taz-committee-form' },
+      'training-bill': { section: isEn ? 'Forms' : 'ফরম ও রিকুইজিশন', title: isEn ? 'Training Bill Form' : 'ট্রেইনিং বিল ফরম', sectionUrl: '/training-bill' },
       'documents': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Documents Archive' : 'আর্কাইভ', sectionUrl: '/documents' },
       'trash': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Recycle Bin' : 'রিসাইকেল বিন', sectionUrl: '/trash' },
       'help': { section: isEn ? 'Archive & Help' : 'অন্যান্য', title: isEn ? 'Help & Guide' : 'সাহায্য ও নির্দেশিকা', sectionUrl: '/help' },
@@ -220,7 +222,7 @@ export default function Navbar() {
       : (enDisplayName && enDisplayName !== userDisplayName ? enDisplayName : '');
 
   return (
-    <header role="banner" className="no-print relative lg:sticky lg:top-0 z-30 lg:z-40 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between px-2.5 sm:px-4 h-14 font-sans select-none gap-2">
+    <header role="banner" className="no-print relative lg:sticky lg:top-0 z-30 lg:z-40 w-full bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center justify-between px-2.5 sm:px-4 h-14 font-sans select-none gap-2">
       {/* Left section: Breadcrumbs */}
       <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
         {getBreadcrumbs()}
