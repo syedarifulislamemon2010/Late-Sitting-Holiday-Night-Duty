@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LunchBillService } from '../lunch-bill.service';
+import {
+  calculateCalendarMonthWorkingDays,
+  calculateLunchBillWorkingDays,
+  getLunchBillDateBounds,
+} from '@/lib/lunch-bill-dates';
 
 const mockLeaves: unknown[] = [];
 const mockHolidays: unknown[] = [];
@@ -145,5 +150,62 @@ describe('LunchBillService', () => {
 
     expect(result.leaveDaysByBankId['026795']).toBe(2);
     expect(result.details['026795'].dates).toEqual(['2026-09-01', '2026-09-02']);
+  });
+
+  it('excludes Dec 31 from December working days (21 days) and adds Dec 31 to January (20 + 1 = 21 days)', () => {
+    const decBounds = getLunchBillDateBounds('2026-12');
+    expect(decBounds.monthStart).toBe('2026-12-01');
+    expect(decBounds.monthEnd).toBe('2026-12-30');
+
+    const janBounds = getLunchBillDateBounds('2027-01');
+    expect(janBounds.monthStart).toBe('2026-12-31');
+    expect(janBounds.monthEnd).toBe('2027-01-31');
+
+    // Dec 2026 full month has 22 working days, so excluding Dec 31 gives 21 days
+    expect(calculateCalendarMonthWorkingDays('2026-12')).toBe(22);
+    expect(calculateLunchBillWorkingDays('2026-12')).toBe(21);
+
+    // Jan 2027 itself has 20 working days, plus Dec 31 (Thursday) = 21 days
+    expect(calculateCalendarMonthWorkingDays('2027-01')).toBe(20);
+    expect(calculateLunchBillWorkingDays('2027-01')).toBe(21);
+
+    // Dec 31, 2027 is a Friday (weekend), so Jan 2028 does not add a weekend day
+    expect(calculateLunchBillWorkingDays('2028-01')).toBe(calculateCalendarMonthWorkingDays('2028-01'));
+  });
+
+  it('attributes leave taken on Dec 31 to January Lunch Bill rather than December', async () => {
+    const { db } = await import('@/lib/db');
+    (db.select as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({
+      from: vi.fn().mockImplementation((table) => {
+        const isHoliday = table?.isWorkingDay !== undefined;
+        const isExec = table?.phone !== undefined;
+
+        return {
+          where: vi.fn().mockResolvedValue([
+            {
+              id: 4,
+              applicantName: 'জনাব সৈয়দ আরিফুল ইসলাম ইমন',
+              bankId: '026795',
+              startDate: '2026-12-30',
+              endDate: '2026-12-31',
+              leaveType: 'CASUAL',
+            },
+          ]),
+          then: vi.fn().mockImplementation((cb) => {
+            if (isHoliday) return Promise.resolve(cb ? cb([]) : []);
+            if (isExec) return Promise.resolve(cb ? cb(mockExecutives) : mockExecutives);
+            return Promise.resolve(cb ? cb(mockEmployees) : mockEmployees);
+          }),
+        };
+      }),
+    }));
+
+    const decResult = await LunchBillService.calculateMonthlyLeaveAbsences('2026-12');
+    expect(decResult.leaveDaysByBankId['026795']).toBe(1);
+    expect(decResult.details['026795'].dates).toEqual(['2026-12-30']);
+
+    const janResult = await LunchBillService.calculateMonthlyLeaveAbsences('2027-01');
+    expect(janResult.leaveDaysByBankId['026795']).toBe(1);
+    expect(janResult.details['026795'].dates).toEqual(['2026-12-31']);
   });
 });

@@ -12,6 +12,10 @@ import {
   LunchRecord 
 } from '../types';
 import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import {
+  calculateCalendarMonthWorkingDays,
+  calculateLunchBillWorkingDays,
+} from '@/lib/lunch-bill-dates';
 import { getBanglaMonthYearLabel, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { compareEmployeesBySeniority } from '@/lib/seniority';
 
@@ -34,7 +38,7 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
   const [workingDays, setWorkingDays] = useState<number>(17);
   const [isAutoWorkingDays, setIsAutoWorkingDays] = useState(true);
   const [workingDaysLoading, setWorkingDaysLoading] = useState(false);
-  const [, setHolidays] = useState<Holiday[]>([]);
+  const [holidays, setHolidays] = useState<Holiday[]>([]);
 
   const [records, setRecords] = useState<LunchRecord[]>([]);
   const [savedLunchBill, setSavedLunchBill] = useState<LunchBill | null>(null);
@@ -144,16 +148,11 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
     loadData();
   }, [currentUser]);
 
-  // Compute / load working days for selected month
+  // Compute / load working days for selected month (excludes Dec 31 from Dec, adds it to Jan)
   const calculateWorkingDays = useCallback(async (yearMonth: string) => {
     if (!yearMonth) return;
     setWorkingDaysLoading(true);
     try {
-      const [yearStr, monthStr] = yearMonth.split('-');
-      const year = parseInt(yearStr, 10);
-      const month = parseInt(monthStr, 10);
-      const totalDaysInMonth = new Date(year, month, 0).getDate();
-      
       let resHolidays: { date: string; name: string; isWorkingDay?: boolean }[] = [];
       try {
         const hRes = await fetch(`/api/holidays?month=${yearMonth}`);
@@ -164,31 +163,14 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
           }
         }
       } catch {
-        resHolidays = ALL_DEFAULT_HOLIDAYS.filter(h => h.date.startsWith(yearMonth));
+        resHolidays = ALL_DEFAULT_HOLIDAYS;
       }
 
       if (resHolidays.length === 0) {
-        resHolidays = ALL_DEFAULT_HOLIDAYS.filter(h => h.date.startsWith(yearMonth));
+        resHolidays = ALL_DEFAULT_HOLIDAYS;
       }
 
-      let count = 0;
-      for (let day = 1; day <= totalDaysInMonth; day++) {
-        const dateObj = new Date(year, month - 1, day);
-        const dayOfWeek = dateObj.getDay();
-        const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
-        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        
-        const matchedHoliday = resHolidays.find(h => h.date === dateStr);
-        if (matchedHoliday) {
-          if (matchedHoliday.isWorkingDay) {
-            count++;
-          }
-        } else if (!isWeekend) {
-          count++;
-        }
-      }
-      
-      setWorkingDays(count);
+      setWorkingDays(calculateLunchBillWorkingDays(yearMonth, resHolidays));
     } catch (err) {
       console.error('Failed to calculate working days:', err);
     } finally {
@@ -226,8 +208,22 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
           const data = await res.json();
           if (data && data.recordsJson) {
             setSavedLunchBill(data);
-            if (data.workingDays) {
-              setWorkingDays(Number(data.workingDays));
+            const effectiveHolidays = holidays.length > 0 ? holidays : ALL_DEFAULT_HOLIDAYS;
+            const autoLunchDays = calculateLunchBillWorkingDays(selectedMonth, effectiveHolidays);
+            const legacyFullDays = calculateCalendarMonthWorkingDays(selectedMonth, effectiveHolidays);
+            const savedDays = Number(data.workingDays);
+            const isLegacyUnadjustedCutoff =
+              (selectedMonth.endsWith('-12') || selectedMonth.endsWith('-01')) &&
+              savedDays > 0 &&
+              savedDays === legacyFullDays &&
+              autoLunchDays !== legacyFullDays;
+
+            const activeWorkingDays = isLegacyUnadjustedCutoff
+              ? autoLunchDays
+              : (savedDays || workingDays);
+
+            if (activeWorkingDays) {
+              setWorkingDays(activeWorkingDays);
             }
             const rawParsed = JSON.parse(data.recordsJson || '[]');
             const parsed: LunchRecord[] = (Array.isArray(rawParsed) ? rawParsed : [])
@@ -246,12 +242,25 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
                 const assignedCellId = isShahinur ? 7 : (Number(r.cellId) || employees.find(e => Number(e.id) === Number(r.employeeId))?.cellId || 0);
 
                 const rate = Number(r.rate) || LUNCH_BILL_RATE;
-                const present = Number(r.presentDays) !== undefined && !isNaN(Number(r.presentDays)) ? Number(r.presentDays) : Number(data.workingDays || workingDays);
-                const absence = Number(r.absenceDays) !== undefined && !isNaN(Number(r.absenceDays)) ? Number(r.absenceDays) : Math.max(0, Number(data.workingDays || workingDays) - present);
-                const total = Number(r.totalBill) !== undefined && !isNaN(Number(r.totalBill)) ? Number(r.totalBill) : present * rate;
-                const stamp = Number(r.stampDeduction) !== undefined && !isNaN(Number(r.stampDeduction)) ? Number(r.stampDeduction) : (total > 0 ? REVENUE_STAMP : 0);
+                const savedAbsence = r.absenceDays !== undefined && !isNaN(Number(r.absenceDays))
+                  ? Number(r.absenceDays)
+                  : Math.max(0, activeWorkingDays - (Number(r.presentDays) || 0));
+                const absence = isLegacyUnadjustedCutoff
+                  ? Math.min(activeWorkingDays, savedAbsence)
+                  : savedAbsence;
+                const present = isLegacyUnadjustedCutoff
+                  ? Math.max(0, activeWorkingDays - absence)
+                  : (r.presentDays !== undefined && !isNaN(Number(r.presentDays)) ? Number(r.presentDays) : Math.max(0, activeWorkingDays - absence));
+                const total = isLegacyUnadjustedCutoff
+                  ? present * rate
+                  : (r.totalBill !== undefined && !isNaN(Number(r.totalBill)) ? Number(r.totalBill) : present * rate);
+                const stamp = isLegacyUnadjustedCutoff
+                  ? (total > 0 ? REVENUE_STAMP : 0)
+                  : (r.stampDeduction !== undefined && !isNaN(Number(r.stampDeduction)) ? Number(r.stampDeduction) : (total > 0 ? REVENUE_STAMP : 0));
                 const additional = Number(r.additionalDeduction) || 0;
-                const net = Number(r.netPayable) !== undefined && !isNaN(Number(r.netPayable)) ? Number(r.netPayable) : Math.max(0, total - stamp - additional);
+                const net = isLegacyUnadjustedCutoff
+                  ? Math.max(0, total - stamp - additional)
+                  : (r.netPayable !== undefined && !isNaN(Number(r.netPayable)) ? Number(r.netPayable) : Math.max(0, total - stamp - additional));
 
                 return {
                   ...r,
@@ -408,7 +417,7 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
       }
     }
     fetchCombinedLunchBill();
-  }, [selectedMonth, structuralLoaded, employees, executives, workingDays, currentUser]);
+  }, [selectedMonth, structuralLoaded, employees, executives, holidays, workingDays, currentUser]);
 
   const handlePresentDaysChange = (index: number, val: number) => {
     setRecords(prev => {

@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { leaveApplications, holidays, employees, executives, users, userCells } from '@/db/schema';
-import { isNonWorkingDay } from '@/lib/leave-calculator';
+import { getLunchBillDateBounds, isNonWorkingDateForLunchBill } from '@/lib/lunch-bill-dates';
 import { and, gte, lte, eq } from 'drizzle-orm';
 
 export interface MonthlyLeaveSummary {
@@ -74,13 +74,7 @@ export class LunchBillService {
       throw new Error('Invalid month format. Expected YYYY-MM');
     }
 
-    const [yearStr, monthStr] = month.split('-');
-    const year = parseInt(yearStr, 10);
-    const monthNum = parseInt(monthStr, 10);
-    const totalDaysInMonth = new Date(year, monthNum, 0).getDate();
-
-    const monthStart = `${yearStr}-${monthStr.padStart(2, '0')}-01`;
-    const monthEnd = `${yearStr}-${monthStr.padStart(2, '0')}-${String(totalDaysInMonth).padStart(2, '0')}`;
+    const { monthStart, monthEnd } = getLunchBillDateBounds(month);
 
     // 1. Fetch holidays from database
     const dbHolidays = await db.select().from(holidays);
@@ -145,16 +139,21 @@ export class LunchBillService {
       const effectiveStart = app.startDate < monthStart ? monthStart : app.startDate;
       const effectiveEnd = app.endDate > monthEnd ? monthEnd : app.endDate;
 
-      const curr = new Date(effectiveStart);
-      const end = new Date(effectiveEnd);
+      const [sy, sm, sd] = effectiveStart.split('-').map(Number);
+      const [ey, em, ed] = effectiveEnd.split('-').map(Number);
+      const curr = new Date(Date.UTC(sy, sm - 1, sd));
+      const end = new Date(Date.UTC(ey, em - 1, ed));
 
       while (curr <= end) {
-        const dStr = curr.toISOString().split('T')[0];
+        const y = curr.getUTCFullYear();
+        const m = String(curr.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(curr.getUTCDate()).padStart(2, '0');
+        const dStr = `${y}-${m}-${d}`;
         // Only count if it's a working day (excluding weekends and public holidays)
-        if (!isNonWorkingDay(dStr, mappedHolidays)) {
+        if (!isNonWorkingDateForLunchBill(dStr, mappedHolidays)) {
           leaveDatesByBankId[bankId].add(dStr);
         }
-        curr.setDate(curr.getDate() + 1);
+        curr.setUTCDate(curr.getUTCDate() + 1);
       }
     }
 

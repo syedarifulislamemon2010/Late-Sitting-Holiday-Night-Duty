@@ -49,6 +49,7 @@ export default function LunchBillHeader({
   monthPickerRef,
   workingDays,
   handleWorkingDaysChange,
+  setIsAutoWorkingDays,
   workingDaysLoading,
   showAdvancedFilters,
   setShowAdvancedFilters,
@@ -120,6 +121,7 @@ export default function LunchBillHeader({
                       key={name}
                       type="button"
                       onClick={() => {
+                        setIsAutoWorkingDays(true);
                         setSelectedMonth(mStr);
                         setIsMonthPickerOpen(false);
                       }}
@@ -147,13 +149,29 @@ export default function LunchBillHeader({
             <input
               type="number"
               min="0"
-              max="31"
+              max="32"
               value={workingDays}
               onChange={e => handleWorkingDaysChange(e.target.value)}
               className="w-12 text-center font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-0.5 text-xs text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           )}
           <span>{isEn ? 'days' : 'দিন'}</span>
+          {selectedMonth.endsWith('-12') && (
+            <span
+              title={isEn ? 'Dec 31 is excluded from December and added to January' : '৩১ ডিসেম্বর বাদ দিয়ে ৩০ ডিসেম্বর পর্যন্ত হিসাব; ৩১ ডিসেম্বর জানুয়ারীতে যোগ হবে'}
+              className="ml-1 px-1.5 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs font-bold"
+            >
+              {isEn ? 'Through Dec 30' : '৩০ ডিসে. পর্যন্ত'}
+            </span>
+          )}
+          {selectedMonth.endsWith('-01') && (
+            <span
+              title={isEn ? 'Includes previous Dec 31 carryover' : 'পূর্ববর্তী ৩১ ডিসেম্বরসহ হিসাবকৃত'}
+              className="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold"
+            >
+              {isEn ? 'Incl. Dec 31' : '৩১ ডিসে. সহ'}
+            </span>
+          )}
         </div>
 
         {/* Advanced Filters Button */}
