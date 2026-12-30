@@ -15,7 +15,7 @@ import {
   getDefaultDescription,
   getShortDesignation,
   getFormattedDateList,
-  checkIsWorkingDay
+  getHolidayStatus
 } from '../types';
 
 interface UseDutyAssignmentProps {
@@ -487,6 +487,8 @@ export function useDutyAssignment({
             showToast(msg, 'error');
           } else if (err.error === 'late_sitting_on_holiday') {
             msg = 'ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।';
+          } else if (err.error === 'late_sitting_on_closing_day') {
+            msg = 'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।';
           } else if (err.error === 'holiday_duty_on_working_day') {
             msg = 'কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।';
           } else if (err.error === 'late_sitting_night_shift_conflict') {
@@ -641,6 +643,8 @@ export function useDutyAssignment({
           return;
         } else if (err.error === 'late_sitting_on_holiday') {
           setErrorMessage('ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
+        } else if (err.error === 'late_sitting_on_closing_day') {
+          setErrorMessage('ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
         } else if (err.error === 'holiday_duty_on_working_day') {
           setErrorMessage('কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।');
         } else if (err.error === 'late_sitting_night_shift_conflict') {
@@ -761,6 +765,8 @@ export function useDutyAssignment({
         alert('এই তারিখের মধ্যে কোনো কোনো কর্মকর্তার জন্য ইতিমধ্যে অন্য ডিউটি বা লেট সিটিং বরাদ্দ আছে। ডুপ্লিকেট এন্ট্রি করা সম্ভব নয়।');
       } else if (errorMsg === 'late_sitting_on_holiday') {
         setErrorMessage('ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
+      } else if (errorMsg === 'late_sitting_on_closing_day') {
+        setErrorMessage('ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
       } else if (errorMsg === 'holiday_duty_on_working_day') {
         setErrorMessage('কার্যদিবসে সরকারি ছুটির ডিউটি দেওয়া সম্ভব নয়।');
       } else if (errorMsg === 'leave_conflict') {
@@ -801,8 +807,9 @@ export function useDutyAssignment({
           if (empDates.length > 0) {
             hasDates = true;
             for (const date of empDates) {
-              const isWorking = checkIsWorkingDay(date, holidays);
-              if ((isLateSitting && !isWorking) || (isHoliday && isWorking)) {
+              const status = getHolidayStatus(date, holidays);
+              const isWorking = status.isWorkingDay;
+              if ((isLateSitting && (!isWorking || status.isClosingDay)) || (isHoliday && isWorking)) {
                 return true;
               }
             }
@@ -813,10 +820,11 @@ export function useDutyAssignment({
         if (!assignmentForm.date) return true;
         if (assignmentForm.selectedEmployeeIds.length === 0) return true;
         
-        const isWorking = checkIsWorkingDay(assignmentForm.date, holidays);
+        const status = getHolidayStatus(assignmentForm.date, holidays);
+        const isWorking = status.isWorkingDay;
         const isLateSitting = assignmentForm.type === 'LATE_SITTING';
         const isHoliday = assignmentForm.type === 'HOLIDAY';
-        if ((isLateSitting && !isWorking) || (isHoliday && isWorking)) {
+        if ((isLateSitting && (!isWorking || status.isClosingDay)) || (isHoliday && isWorking)) {
           return true;
         }
       }
@@ -827,19 +835,29 @@ export function useDutyAssignment({
       const activeEmployeeIds = Object.keys(opt1Assignments).map(Number);
       if (activeEmployeeIds.length === 0) return true;
       let hasDates = false;
+      const isLateSitting = assignmentForm.type === 'LATE_SITTING';
+      const isHoliday = assignmentForm.type === 'HOLIDAY';
       for (const empId of activeEmployeeIds) {
-        if (opt1Assignments[empId] && opt1Assignments[empId].length > 0) {
+        const empDates = opt1Assignments[empId] || [];
+        if (empDates.length > 0) {
           hasDates = true;
-          break;
+          for (const date of empDates) {
+            const status = getHolidayStatus(date, holidays);
+            const isWorking = status.isWorkingDay;
+            if ((isLateSitting && (!isWorking || status.isClosingDay)) || (isHoliday && isWorking)) {
+              return true;
+            }
+          }
         }
       }
       return !hasDates;
     } else {
       if (!assignmentForm.date) return true;
-      const isWorking = checkIsWorkingDay(assignmentForm.date, holidays);
+      const status = getHolidayStatus(assignmentForm.date, holidays);
+      const isWorking = status.isWorkingDay;
       const isLateSitting = assignmentForm.type === 'LATE_SITTING';
       const isHoliday = assignmentForm.type === 'HOLIDAY';
-      if ((isLateSitting && !isWorking) || (isHoliday && isWorking)) {
+      if ((isLateSitting && (!isWorking || status.isClosingDay)) || (isHoliday && isWorking)) {
         return true;
       }
       if (assignmentForm.selectedEmployeeIds.length === 0) {

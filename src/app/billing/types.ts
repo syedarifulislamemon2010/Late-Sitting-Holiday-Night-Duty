@@ -136,6 +136,8 @@ export interface BillGroup {
 export interface EmployeeBreakdown {
   employeeName: string;
   designation: string;
+  bankId?: string | null;
+  fileNo?: string | null;
   lateSittingDays: number;
   lateSittingAmount: number;
   holidayDays: number;

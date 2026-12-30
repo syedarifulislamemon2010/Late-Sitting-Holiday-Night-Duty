@@ -5,18 +5,20 @@ import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { getShortDesignation, renderDatesInPairs, cleanBracketName } from '@/lib/print-helpers';
 import OfficeOrderSheet from '@/components/print/OfficeOrderSheet';
 import { compareBillingEntriesBySeniority } from '../types';
-import type { OfficeOrder, OrderDuty } from '../types';
+import type { Employee, OfficeOrder, OrderDuty } from '../types';
 
 interface BillPrintLayoutProps {
   viewingOrder: OfficeOrder;
   onClose: () => void;
   fetchDutiesForBilling: () => void;
+  employees?: Employee[];
 }
 
 export default function BillPrintLayout({
   viewingOrder,
   onClose,
-  fetchDutiesForBilling
+  fetchDutiesForBilling,
+  employees = []
 }: BillPrintLayoutProps) {
   const isBill = viewingOrder.category?.startsWith('BILL_');
 
@@ -277,7 +279,18 @@ export default function BillPrintLayout({
                         }
                         if (!dutiesList || dutiesList.length === 0) return null;
 
-                        const sortedDutiesList = [...dutiesList].sort(compareBillingEntriesBySeniority);
+                        const cleanNm = (s: string) => s.normalize('NFC').replace(/\u09DF/g, '\u09AF\u09BC').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                        const enrichedDuties = dutiesList.map(d => {
+                          const rawId = d.employeeId != null ? String(d.employeeId).trim() : '';
+                          const matched = employees.find(e =>
+                            (rawId && ((e.bankId && e.bankId.trim().toLowerCase() === rawId.toLowerCase()) || String(e.id) === rawId)) ||
+                            (d.employeeName && cleanNm(e.name) === cleanNm(d.employeeName))
+                          );
+                          return matched
+                            ? { ...d, bankId: matched.bankId || d.bankId, fileNo: matched.fileNo || d.fileNo }
+                            : d;
+                        });
+                        const sortedDutiesList = [...enrichedDuties].sort(compareBillingEntriesBySeniority);
 
                         const cat = viewingOrder.category || '';
                         const isHoliday = cat.includes('HOLIDAY');

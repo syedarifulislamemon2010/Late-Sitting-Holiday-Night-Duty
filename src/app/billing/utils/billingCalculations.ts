@@ -1,8 +1,10 @@
-import { OfficeOrder, OrderDuty, ReportData, compareBillingEntriesBySeniority } from '../types';
+import { OfficeOrder, OrderDuty, ReportData, Employee, compareBillingEntriesBySeniority } from '../types';
 
 export interface EmployeeBreakdownRecord {
   employeeName: string;
   designation: string;
+  bankId?: string | null;
+  fileNo?: string | null;
   lateSittingDays: number;
   lateSittingAmount: number;
   holidayDays: number;
@@ -22,14 +24,39 @@ export interface PayeeSummaryRecord {
   grandTotal: number;
 }
 
-export function computeReportData(archivedOrders: OfficeOrder[], reportDate: string): ReportData {
+export function computeReportData(
+  archivedOrders: OfficeOrder[],
+  reportDate: string,
+  employees: Employee[] = []
+): ReportData {
   const targetBills = archivedOrders.filter(
     o => o.category?.startsWith('BILL_') && o.orderDate === reportDate && o.status !== 'Deleted'
   );
 
   const totalBillsCount = targetBills.length;
   const cleanName = (n: string) =>
-    (n || '').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    (n || '')
+      .normalize('NFC')
+      .replace(/\u09DF/g, '\u09AF\u09BC')
+      .replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '')
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+
+  const findMatchedEmployee = (duty: OrderDuty): Employee | undefined => {
+    if (!employees || employees.length === 0) return undefined;
+    const rawEmpId = duty.employeeId != null ? String(duty.employeeId).trim() : '';
+    const dutyNameNorm = cleanName(duty.employeeName || duty.name || '');
+
+    return employees.find(e => {
+      if (rawEmpId) {
+        if (e.bankId && e.bankId.trim().toLowerCase() === rawEmpId.toLowerCase()) return true;
+        if (String(e.id) === rawEmpId) return true;
+      }
+      return dutyNameNorm.length > 0 && cleanName(e.name) === dutyNameNorm;
+    });
+  };
 
   const empMap = new Map<string, EmployeeBreakdownRecord>();
 
@@ -49,7 +76,14 @@ export function computeReportData(archivedOrders: OfficeOrder[], reportDate: str
 
     dutiesList.forEach(duty => {
       const name = duty.employeeName || duty.name || '';
-      const designation = duty.designation || '';
+      const matchedEmp = findMatchedEmployee(duty);
+      const designation = matchedEmp?.designation || duty.designation || '';
+      const resolvedBankId =
+        matchedEmp?.bankId ||
+        duty.bankId ||
+        (duty.employeeId != null ? String(duty.employeeId) : null);
+      const resolvedFileNo = matchedEmp?.fileNo || duty.fileNo || null;
+
       const days = Number(duty.days || (duty.dates && duty.dates.length) || 0);
       const transport = Number(duty.totalTransport || 0);
       const apyaon = Number(duty.totalApyaon || 0);
@@ -61,6 +95,8 @@ export function computeReportData(archivedOrders: OfficeOrder[], reportDate: str
         empMap.set(empKey, {
           employeeName: name,
           designation,
+          bankId: resolvedBankId,
+          fileNo: resolvedFileNo,
           lateSittingDays: 0,
           lateSittingAmount: 0,
           holidayDays: 0,
@@ -70,6 +106,11 @@ export function computeReportData(archivedOrders: OfficeOrder[], reportDate: str
           totalDays: 0,
           grandTotal: 0,
         });
+      } else {
+        const existing = empMap.get(empKey)!;
+        if (!existing.bankId && resolvedBankId) existing.bankId = resolvedBankId;
+        if (!existing.fileNo && resolvedFileNo) existing.fileNo = resolvedFileNo;
+        if (!existing.designation && designation) existing.designation = designation;
       }
 
       const record = empMap.get(empKey)!;

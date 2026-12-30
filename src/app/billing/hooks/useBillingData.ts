@@ -546,9 +546,15 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
         const { transportRate: tRate, apyaonRate: aRate } = getPrintCategoryRates(printCategory);
 
         orderDutiesList.forEach((od, idx) => {
-          const empId = Number(od.employeeId) || idx + 10000;
+          const cleanNm = (s: string) => s.normalize('NFC').replace(/\u09DF/g, '\u09AF\u09BC').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const rawOdId = od.employeeId != null ? String(od.employeeId).trim() : '';
+          const matchedEmp = employees.find(e =>
+            (rawOdId && ((e.bankId && e.bankId.trim().toLowerCase() === rawOdId.toLowerCase()) || String(e.id) === rawOdId)) ||
+            (od.employeeName && cleanNm(e.name) === cleanNm(od.employeeName))
+          );
+          const empId = matchedEmp?.id || Number(od.employeeId) || idx + 10000;
           const name = od.employeeName || od.name || '';
-          const designation = od.designation || '';
+          const designation = matchedEmp?.designation || od.designation || '';
           const dates = od.dates || [];
           const days = dates.length || od.days || 0;
 
@@ -574,8 +580,8 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
             name,
             designation,
             cellName: backingOrder.cellName || '',
-            bankId: String(od.employeeId || ''),
-            fileNo: od.fileNo || '',
+            bankId: matchedEmp?.bankId || od.bankId || String(od.employeeId || ''),
+            fileNo: matchedEmp?.fileNo || od.fileNo || '',
             lateDays: printCategory === 'LATE_SITTING' ? days : 0,
             lateAllowance1: printCategory === 'LATE_SITTING' ? totalApyaon : 0,
             lateAllowance2: printCategory === 'LATE_SITTING' ? totalTransport : 0,
@@ -638,7 +644,7 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
     });
     
     return Array.from(map.values()).sort(compareBillingEntriesBySeniority);
-  }, [duties, selectedOrderRef, selectedCategory, printCategory, archivedOrders]);
+  }, [duties, selectedOrderRef, selectedCategory, printCategory, archivedOrders, employees]);
 
   const printFilteredSummaries = useMemo(() => {
     return billingSummaries.filter(s => {
@@ -697,8 +703,8 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
 
   // Consolidated Daily Report Calculations
   const reportData = useMemo<ReportData>(
-    () => computeReportData(archivedOrders, reportDate),
-    [reportDate, archivedOrders]
+    () => computeReportData(archivedOrders, reportDate, employees),
+    [reportDate, archivedOrders, employees]
   );
 
   const metrics = useMemo(

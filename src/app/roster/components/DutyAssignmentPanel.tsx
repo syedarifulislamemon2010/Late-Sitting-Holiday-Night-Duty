@@ -517,6 +517,14 @@ export default function DutyAssignmentPanel({
                           </p>
                         );
                       }
+                      if (isLateSitting && status.isClosingDay) {
+                        return (
+                          <p className="text-xs font-bold text-purple-700 dark:text-purple-300 mt-1.5 flex items-center gap-1.5 bg-purple-50 dark:bg-purple-950/30 p-2 rounded-lg border border-purple-200/70 dark:border-purple-900/50">
+                            <AlertCircle size={12} />
+                            উক্ত তারিখটি ব্যাংক ক্লোজিং দিবস (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) হওয়ায় লেট সিটিং ডিউটি এন্ট্রি করা যাবে না!
+                          </p>
+                        );
+                      }
                       if (isHoliday && status.isWorkingDay) {
                         return (
                           <p className="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1.5 bg-red-50 p-2 rounded-lg border border-red-100/50">

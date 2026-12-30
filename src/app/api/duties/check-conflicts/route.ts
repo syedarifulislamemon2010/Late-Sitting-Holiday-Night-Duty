@@ -52,6 +52,17 @@ export async function POST(request: Request) {
 
     for (const date of dates) {
       const isHoliday = await DutyService.checkIsHoliday(date);
+      const isClosingDay = type === 'LATE_SITTING' && !isHoliday
+        ? await DutyService.checkIsClosingDay(date)
+        : false;
+
+      if (type === 'LATE_SITTING' && isClosingDay) {
+        conflicts.push({
+          date,
+          type: 'TYPE_MISMATCH',
+          message: 'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।'
+        });
+      }
 
       if (type === 'LATE_SITTING' && isHoliday) {
         conflicts.push({ date, type: 'TYPE_MISMATCH', message: 'ছুটির দিন বা সাপ্তাহিক ছুটির দিনে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।' });

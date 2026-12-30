@@ -139,7 +139,7 @@ export default function EmployeeCalendarPicker({
         ))}
 
         {cells.map(c => {
-          const isDisabled = isDateDisabledForType(c.isWorkingDay, dutyType);
+          const isDisabled = isDateDisabledForType(c.isWorkingDay, dutyType, c.isClosingDay);
 
           // Real-time leave conflict warning check
           const leaveConflict = bankId
@@ -159,7 +159,13 @@ export default function EmployeeCalendarPicker({
                 : `\n⚠️ ছুটি সংঘর্ষ: ${leaveTypeLabel} (${leaveConflict.startDate.split('-').reverse().join('-')} হতে ${leaveConflict.endDate.split('-').reverse().join('-')})`)
             : '';
 
-          const tooltipText = `${c.dateStr} (${c.label})${isDisabled ? (isEn ? ' - Disabled for category' : ' - এই ক্যাটাগরিতে ডিজেবল') : ''}${leaveTooltip}`;
+          const closingDisabledNote =
+            isDisabled && c.isClosingDay && dutyType === 'LATE_SITTING'
+              ? isEn
+                ? ' - Bank Closing Day (No Late Sitting)'
+                : ' - ক্লোজিং দিবস হওয়ায় লেট সিটিং প্রযোজ্য নয়'
+              : '';
+          const tooltipText = `${c.dateStr} (${c.label})${closingDisabledNote || (isDisabled ? (isEn ? ' - Disabled for category' : ' - এই ক্যাটাগরিতে ডিজেবল') : '')}${leaveTooltip}`;
 
           return (
             <button
@@ -180,19 +186,26 @@ export default function EmployeeCalendarPicker({
                   : isDisabled
                     ? c.isWeekend
                       ? 'bg-red-50/50 dark:bg-red-950/25 border-red-200/60 dark:border-red-900/40 text-red-500 dark:text-red-400 font-bold cursor-not-allowed'
-                      : c.isGovtHoliday
-                        ? 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/60 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 font-bold cursor-not-allowed'
-                        : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800/60 text-slate-400 dark:text-slate-500 font-semibold cursor-not-allowed'
+                      : c.isClosingDay
+                        ? 'bg-purple-50/60 dark:bg-purple-950/25 border-purple-200/70 dark:border-purple-900/50 text-purple-600 dark:text-purple-400 font-bold cursor-not-allowed'
+                        : c.isGovtHoliday
+                          ? 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/60 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 font-bold cursor-not-allowed'
+                          : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800/60 text-slate-400 dark:text-slate-500 font-semibold cursor-not-allowed'
                     : leaveConflict
                       ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 hover:bg-amber-100 cursor-pointer font-bold'
                       : !c.isWorkingDay
                         ? 'bg-red-50/40 dark:bg-red-950/30 border-red-200/80 dark:border-red-800/80 text-red-600 dark:text-red-400 font-bold hover:bg-red-100/70 cursor-pointer'
-                        : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30 shadow-2xs cursor-pointer font-bold'
+                        : c.isClosingDay
+                          ? 'bg-purple-50/40 dark:bg-purple-950/20 border-purple-200/80 dark:border-purple-800/70 text-purple-700 dark:text-purple-300 hover:border-purple-400 cursor-pointer font-bold'
+                          : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-950/30 shadow-2xs cursor-pointer font-bold'
               }`}
             >
               <span>{formatNumber(c.day)}</span>
               {c.isGovtHoliday && (
                 <span className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" title={isEn ? `Govt. Holiday: ${c.holidayName}` : `সরকারি ছুটি: ${c.holidayName}`} />
+              )}
+              {c.isClosingDay && (
+                <span className="absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-purple-500" title={isEn ? 'Bank Closing Day' : 'ব্যাংক ক্লোজিং দিবস'} />
               )}
               {leaveConflict && (
                 <span className="absolute -top-1 -right-1 flex h-2 w-2" title={isEn ? `Leave Conflict: ${leaveTypeLabel}` : `ছুটি সংঘর্ষ: ${leaveTypeLabel}`}>

@@ -2,6 +2,7 @@ import { toBanglaDigits } from '@/lib/bengali-converter';
 import { getShortDesignation as printGetShortDesignation } from '@/lib/print-helpers';
 import type { UserProfile } from '@/context/ProfileContext';
 import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import { isBankClosingDay } from '@/lib/closing-day';
 
 export interface Cell {
   id: number;
@@ -189,25 +190,53 @@ export const HOLIDAY_TEMPLATE = `T24 Online Banking Software Customization এ�
  * - isWorkingDay: True if normal working day or special open working day
  * - label: "সরকারি ছুটি: [name]", "সাপ্তাহিক ছুটি", or "কর্মদিবস"
  */
+const isNonWorkingDateBase = (dateStr: string, holidaysList: Holiday[]): boolean => {
+  if (!dateStr) return false;
+  if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
+    return false;
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dateObj = new Date(y, m - 1, d);
+  const dayOfWeek = dateObj.getDay(); // 0: Sun, 5: Fri, 6: Sat
+  const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
+
+  const dbHoliday = (holidaysList || []).find(h => h.date === dateStr);
+  const defaultHoliday = ALL_DEFAULT_HOLIDAYS.find(h => h.date === dateStr);
+
+  if (dbHoliday) {
+    return !dbHoliday.isWorkingDay;
+  }
+  if (defaultHoliday) {
+    return true;
+  }
+  return isWeekend;
+};
+
 export const getHolidayStatus = (dateStr: string, holidaysList: Holiday[]) => {
   if (!dateStr) {
     return {
       isGovtHoliday: false,
       isWeekend: false,
       isWorkingDay: true,
+      isClosingDay: false,
       holidayName: '',
       label: 'কর্মদিবস'
     };
   }
 
+  const checkClosing = () =>
+    isBankClosingDay(dateStr, (candidate) => isNonWorkingDateBase(candidate, holidaysList));
+
   // Hardcoded special working day check
   if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
+    const isClosing = checkClosing();
     return {
       isGovtHoliday: false,
       isWeekend: false,
       isWorkingDay: true,
+      isClosingDay: isClosing,
       holidayName: '',
-      label: 'কর্মদিবস (বিশেষ কার্যদিবস)'
+      label: isClosing ? 'ব্যাংক ক্লোজিং দিবস' : 'কর্মদিবস (বিশেষ কার্যদিবস)'
     };
   }
 
@@ -221,12 +250,14 @@ export const getHolidayStatus = (dateStr: string, holidaysList: Holiday[]) => {
 
   if (dbHoliday) {
     if (dbHoliday.isWorkingDay) {
+      const isClosing = checkClosing();
       return {
         isGovtHoliday: false,
         isWeekend: false,
         isWorkingDay: true,
+        isClosingDay: isClosing,
         holidayName: dbHoliday.name,
-        label: 'কর্মদিবস'
+        label: isClosing ? 'ব্যাংক ক্লোজিং দিবস' : 'কর্মদিবস'
       };
     }
 
@@ -236,6 +267,7 @@ export const getHolidayStatus = (dateStr: string, holidaysList: Holiday[]) => {
       isGovtHoliday: true,
       isWeekend: isWeekend,
       isWorkingDay: false,
+      isClosingDay: false,
       holidayName: name,
       label: `সরকারি ছুটি: ${name}`
     };
@@ -246,6 +278,7 @@ export const getHolidayStatus = (dateStr: string, holidaysList: Holiday[]) => {
       isGovtHoliday: true,
       isWeekend: isWeekend,
       isWorkingDay: false,
+      isClosingDay: false,
       holidayName: defaultHoliday.name,
       label: `সরকারি ছুটি: ${defaultHoliday.name}`
     };
@@ -256,17 +289,20 @@ export const getHolidayStatus = (dateStr: string, holidaysList: Holiday[]) => {
       isGovtHoliday: false,
       isWeekend: true,
       isWorkingDay: false,
+      isClosingDay: false,
       holidayName: 'সাপ্তাহিক ছুটি',
       label: 'সাপ্তাহিক ছুটি'
     };
   }
 
+  const isClosing = checkClosing();
   return {
     isGovtHoliday: false,
     isWeekend: false,
     isWorkingDay: true,
+    isClosingDay: isClosing,
     holidayName: '',
-    label: 'কর্মদিবস'
+    label: isClosing ? 'ব্যাংক ক্লোজিং দিবস' : 'কর্মদিবস'
   };
 };
 
@@ -275,10 +311,10 @@ export const checkIsWorkingDay = (dateStr: string, holidaysList: Holiday[]) => {
   return status.isWorkingDay;
 };
 
-export const isDateDisabledForType = (isWorking: boolean, type: string) => {
+export const isDateDisabledForType = (isWorking: boolean, type: string, isClosingDay: boolean = false) => {
   if (!type) return false;
   if (type === 'LATE_SITTING') {
-    return !isWorking; // Disabled on holidays and weekends
+    return !isWorking || isClosingDay; // Disabled on holidays, weekends, and bank closing days
   }
   if (type === 'HOLIDAY') {
     return isWorking; // Disabled on normal working days

@@ -9,6 +9,11 @@ import { logActivity } from '@/lib/audit';
 import { AppError, AuthError, ConflictError } from '@/lib/errors';
 import { dutiesBulkCreateSchema, dutyUpdateSchema } from '@/validations/duty.schema';
 import { ALL_DEFAULT_HOLIDAYS } from '@/constants/holidays';
+import {
+  getClosingCandidateDatesWindow,
+  isBankClosingDay,
+  isBankClosingDayAsync,
+} from '@/lib/closing-day';
 
 export interface UserSession {
   id: number;
@@ -52,6 +57,10 @@ export class DutyService {
     }
 
     return isWeekend;
+  }
+
+  static async checkIsClosingDay(dateStr: string): Promise<boolean> {
+    return isBankClosingDayAsync(dateStr, (candidate) => this.checkIsHoliday(candidate));
   }
 
   static async listDuties(
@@ -310,12 +319,19 @@ export class DutyService {
       }
 
       const uniqueDates = Array.from(new Set(validated.assignments.map((a: { date: string }) => a.date)));
-      const holidayOverrides = await HolidayRepository.findHolidaysByDates(uniqueDates);
+      const holidayQueryDates = Array.from(
+        new Set([
+          ...uniqueDates,
+          ...uniqueDates.flatMap((d) => getClosingCandidateDatesWindow(d)),
+        ])
+      );
+      const holidayOverrides = await HolidayRepository.findHolidaysByDates(holidayQueryDates);
       const holidayOverrideMap = new Map(holidayOverrides.map((h) => [h.date, h.isWorkingDay]));
 
       const checkIsHolidayLocal = (dateStr: string): boolean => {
-        const dateObj = new Date(dateStr);
-        const dayOfWeek = dateObj.getDay();
+        const [yr, mo, dy] = dateStr.split('-').map(Number);
+        const dateObj = new Date(Date.UTC(yr, mo - 1, dy));
+        const dayOfWeek = dateObj.getUTCDay();
         const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
         if (dateStr === '2026-05-23' || dateStr === '2026-10-17') {
           return false;
@@ -329,6 +345,9 @@ export class DutyService {
         }
         return isWeekend;
       };
+
+      const checkIsClosingDayLocal = (dateStr: string): boolean =>
+        isBankClosingDay(dateStr, checkIsHolidayLocal);
 
       const uniqueEmployeeIds = Array.from(new Set(validated.assignments.map((a: { employeeId: number }) => a.employeeId)));
       const allExistingDutiesFromDb = await DutyRepository.findExistingDuties(uniqueEmployeeIds, uniqueDates);
@@ -416,6 +435,14 @@ export class DutyService {
 
         if (assignment.type === 'LATE_SITTING' && isHoliday) {
           throw new AppError('ছুটির দিন বা সাপ্তাহিক ছুটির দিনে লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।', 400, 'late_sitting_on_holiday');
+        }
+
+        if (assignment.type === 'LATE_SITTING' && checkIsClosingDayLocal(assignment.date)) {
+          throw new AppError(
+            'ব্যাংক ক্লোজিং দিবসে (৩০ জুন / ৩০ ডিসেম্বর বা পূর্ববর্তী কার্যদিবস) লেট সিটিং ডিউটি এন্ট্রি করা যাবে না।',
+            400,
+            'late_sitting_on_closing_day'
+          );
         }
 
         if (assignment.type === 'HOLIDAY' && !isHoliday) {
@@ -553,6 +580,9 @@ export class DutyService {
     const isHoliday = await this.checkIsHoliday(targetDate);
     if (targetType === 'LATE_SITTING' && isHoliday) {
       throw new AppError('late_sitting_on_holiday', 400, 'late_sitting_on_holiday');
+    }
+    if (targetType === 'LATE_SITTING' && (await this.checkIsClosingDay(targetDate))) {
+      throw new AppError('late_sitting_on_closing_day', 400, 'late_sitting_on_closing_day');
     }
     if (targetType === 'HOLIDAY' && !isHoliday) {
       throw new AppError('holiday_duty_on_working_day', 400, 'holiday_duty_on_working_day');

@@ -244,6 +244,7 @@ export default function BillingPage() {
           viewingOrder={viewingOrder}
           onClose={() => setViewingOrder(null)}
           fetchDutiesForBilling={billing.fetchDutiesForBilling}
+          employees={billing.employees}
         />
       )}
 
@@ -252,6 +253,7 @@ export default function BillingPage() {
           viewingOrders={viewingOrders}
           onClose={() => setViewingOrders(null)}
           fetchDutiesForBilling={billing.fetchDutiesForBilling}
+          employees={billing.employees}
         />
       )}
 

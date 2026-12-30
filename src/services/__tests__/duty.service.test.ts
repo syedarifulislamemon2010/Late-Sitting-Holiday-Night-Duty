@@ -84,4 +84,22 @@ describe('DutyService - Allowance & Holiday Calculations', () => {
       expect(isHoliday).toBe(true);
     });
   });
+
+  describe('checkIsClosingDay', () => {
+    it('identifies June 30 / Dec 30 working days and shifts weekend closing dates back to Thursday', async () => {
+      vi.mocked(HolidayRepository.findByDate).mockResolvedValue(null as unknown as typeof import('@/db/schema').holidays.$inferSelect);
+
+      expect(await DutyService.checkIsClosingDay('2026-06-30')).toBe(true);
+      expect(await DutyService.checkIsClosingDay('2026-12-30')).toBe(true);
+      expect(await DutyService.checkIsClosingDay('2026-12-15')).toBe(false);
+
+      // 2028-06-30 is Friday -> shifts to Thursday 2028-06-29
+      expect(await DutyService.checkIsClosingDay('2028-06-30')).toBe(false);
+      expect(await DutyService.checkIsClosingDay('2028-06-29')).toBe(true);
+
+      // 2028-12-30 is Saturday -> shifts past Friday 2028-12-29 to Thursday 2028-12-28
+      expect(await DutyService.checkIsClosingDay('2028-12-30')).toBe(false);
+      expect(await DutyService.checkIsClosingDay('2028-12-28')).toBe(true);
+    });
+  });
 });

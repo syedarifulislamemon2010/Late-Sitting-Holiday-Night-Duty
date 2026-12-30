@@ -11,18 +11,20 @@ import OfficeOrderSheet, {
   formatDutyShortDesignation,
 } from '@/components/print/OfficeOrderSheet';
 import { compareBillingEntriesBySeniority } from '../types';
-import type { OfficeOrder, OrderDuty } from '../types';
+import type { Employee, OfficeOrder, OrderDuty } from '../types';
 
 interface BulkBillPrintLayoutProps {
   viewingOrders: OfficeOrder[];
   onClose: () => void;
   fetchDutiesForBilling: () => void;
+  employees?: Employee[];
 }
 
 export default function BulkBillPrintLayout({
   viewingOrders,
   onClose,
-  fetchDutiesForBilling
+  fetchDutiesForBilling,
+  employees = []
 }: BulkBillPrintLayoutProps) {
   
   const handlePrintAll = async () => {
@@ -194,7 +196,16 @@ export default function BulkBillPrintLayout({
         const apyaonRate = isHoliday ? 250 : isNight ? 600 : 100;
         const transportRate = isHoliday ? 250 : isNight ? 400 : isLate ? 200 : 0;
 
-        const sortedDuties = [...dutiesList].sort(compareBillingEntriesBySeniority);
+        const cleanNm = (s: string) => s.normalize('NFC').replace(/\u09DF/g, '\u09AF\u09BC').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const enriched = dutiesList.map(d => {
+          const rawId = d.employeeId != null ? String(d.employeeId).trim() : '';
+          const matched = employees.find(e =>
+            (rawId && ((e.bankId && e.bankId.trim().toLowerCase() === rawId.toLowerCase()) || String(e.id) === rawId)) ||
+            (d.employeeName && cleanNm(e.name) === cleanNm(d.employeeName))
+          );
+          return matched ? { ...d, bankId: matched.bankId || d.bankId, fileNo: matched.fileNo || d.fileNo } : d;
+        });
+        const sortedDuties = [...enriched].sort(compareBillingEntriesBySeniority);
 
         htmlContent += `
           <div class="page-container bill-page">
@@ -488,7 +499,16 @@ export default function BulkBillPrintLayout({
                               const apyaonRate = isHoliday ? 250 : isNight ? 600 : 100;
                               const transportRate = isHoliday ? 250 : isNight ? 400 : isLate ? 200 : 0;
                               
-                              const sorted = [...dutiesList].sort(compareBillingEntriesBySeniority);
+                              const cleanNm = (s: string) => s.normalize('NFC').replace(/\u09DF/g, '\u09AF\u09BC').replace(/^(জনাব|জনাবা|ডাঃ|ড\.)\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                              const enriched = dutiesList.map(d => {
+                                const rawId = d.employeeId != null ? String(d.employeeId).trim() : '';
+                                const matched = employees.find(e =>
+                                  (rawId && ((e.bankId && e.bankId.trim().toLowerCase() === rawId.toLowerCase()) || String(e.id) === rawId)) ||
+                                  (d.employeeName && cleanNm(e.name) === cleanNm(d.employeeName))
+                                );
+                                return matched ? { ...d, bankId: matched.bankId || d.bankId, fileNo: matched.fileNo || d.fileNo } : d;
+                              });
+                              const sorted = [...enriched].sort(compareBillingEntriesBySeniority);
 
                               return (
                                 <table className="w-full border-collapse border border-black text-center mt-3 text-[12px]" style={{ fontFamily: 'SolaimanLipi', fontSize: '11px', lineHeight: '1.15', borderCollapse: 'collapse', border: '1px solid #000', width: '100%' }}>
