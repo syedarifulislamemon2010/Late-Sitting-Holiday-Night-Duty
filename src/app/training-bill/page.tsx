@@ -485,7 +485,7 @@ export default function TrainingBillPage() {
               }`}
             >
               <span>{isEn ? 'Saved Bills' : 'সংরক্ষিত আবেদন'}</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold">
+              <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
                 {isEn ? savedBills.length : toBanglaDigits(savedBills.length)}
               </span>
             </button>
@@ -577,7 +577,7 @@ export default function TrainingBillPage() {
                             key={preset}
                             type="button"
                             onClick={() => setDepartmentName(preset)}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                            className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                               departmentName === preset
                                 ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
                                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50'
@@ -1045,7 +1045,7 @@ export default function TrainingBillPage() {
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                       ট্রেইনিং বিল প্রিন্ট প্রিভিউ (A4 Size)
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       প্রিন্ট করার আগে পুরো ডকুমেন্টের বিন্যাস যাচাই করুন (চাইলে লেখায় ক্লিক করে এডিট করা যাবে)।
                     </p>
                   </div>

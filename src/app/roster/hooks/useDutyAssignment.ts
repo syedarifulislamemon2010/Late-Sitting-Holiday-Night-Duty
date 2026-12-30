@@ -189,7 +189,7 @@ export function useDutyAssignment({
     }
 
     if (assignmentsToImport.length === 0) {
-      alert('দুঃখিত, স্ক্যান করা কোনো কর্মকর্তার ব্যাংক আইডি প্রজেক্টের কর্মকর্তাদের তালিকার সাথে মেলেনি।');
+      showToast('দুঃখিত, স্ক্যান করা কোনো কর্মকর্তার ব্যাংক আইডি প্রজেক্টের কর্মকর্তাদের তালিকার সাথে মেলেনি।', 'error');
       return;
     }
 
@@ -211,15 +211,15 @@ export function useDutyAssignment({
           showToast(err.message || 'ডিউটি সংঘর্ষ বা ছুটি ওভারল্যাপ হয়েছে।', 'error');
         } else {
           setErrorMessage(err.error || 'ডিউটি ইম্পোর্ট করতে ব্যর্থ হয়েছে।');
-          alert(err.error || 'ডিউটি ইম্পোর্ট করতে ব্যর্থ হয়েছে।');
+          showToast(err.error || 'ডিউটি ইম্পোর্ট করতে ব্যর্থ হয়েছে।', 'error');
         }
       } else {
-        alert('রোস্টার ডিউটি সফলভাবে ইম্পোর্ট ও সংরক্ষণ করা হয়েছে!');
+        showToast('রোস্টার ডিউটি সফলভাবে ইম্পোর্ট ও সংরক্ষণ করা হয়েছে!', 'success');
         loadDuties();
       }
     } catch (err) {
       logger.error(err);
-      alert('ডিউটি ইম্পোর্ট করতে সমস্যা হয়েছে।');
+      showToast('ডিউটি ইম্পোর্ট করতে সমস্যা হয়েছে।', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -519,7 +519,7 @@ export function useDutyAssignment({
 
         handleCancelEdit();
         loadDuties();
-        alert('ডিউটি সফলভাবে আপডেট করা হয়েছে!');
+        showToast('ডিউটি সফলভাবে আপডেট করা হয়েছে!', 'success');
       } catch (err) {
         logger.error('Error updating duty:', err);
         setErrorMessage('সার্ভার কানেকশন ব্যর্থ হয়েছে।');
@@ -757,13 +757,13 @@ export function useDutyAssignment({
       }
       
       loadDuties();
-      alert('ডিউটি রোস্টার সফলভাবে সংরক্ষণ করা হয়েছে!');
+      showToast('ডিউটি রোস্টার সফলভাবে সংরক্ষণ করা হয়েছে!', 'success');
     } catch (err) {
       logger.error('Error assigning roster:', err);
       const errorMsg = err instanceof Error ? err.message : String(err);
       if (errorMsg === 'duplicate_duty_on_date') {
         setErrorMessage('এই তারিখের মধ্যে কোনো কোনো কর্মকর্তার জন্য ইতিমধ্যে অন্য ডিউটি বা লেট সিটিং বরাদ্দ আছে। ডুপ্লিকেট এন্ট্রি করা সম্ভব নয়।');
-        alert('এই তারিখের মধ্যে কোনো কোনো কর্মকর্তার জন্য ইতিমধ্যে অন্য ডিউটি বা লেট সিটিং বরাদ্দ আছে। ডুপ্লিকেট এন্ট্রি করা সম্ভব নয়।');
+        showToast('এই তারিখের মধ্যে কোনো কোনো কর্মকর্তার জন্য ইতিমধ্যে অন্য ডিউটি বা লেট সিটিং বরাদ্দ আছে। ডুপ্লিকেট এন্ট্রি করা সম্ভব নয়।', 'error');
       } else if (errorMsg === 'late_sitting_on_holiday') {
         setErrorMessage('ছুটির দিনে লেট সিটিং ডিউটি দেওয়া সম্ভব নয়।');
       } else if (errorMsg === 'late_sitting_on_closing_day') {

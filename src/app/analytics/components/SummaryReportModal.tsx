@@ -234,7 +234,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
           <div className="flex items-center gap-2">
             {/* Zoom Selector Pills */}
             <div className="hidden sm:flex items-center bg-slate-200 dark:bg-slate-700/80 p-0.5 rounded-xl text-xs font-semibold">
-              <span className="px-2 text-[10px] text-slate-500 font-bold uppercase">{isEn ? 'Zoom:' : 'জুম:'}</span>
+              <span className="px-2 text-xs text-slate-500 font-bold uppercase">{isEn ? 'Zoom:' : 'জুম:'}</span>
               <button
                 type="button"
                 onClick={() => setPrintZoom('100')}
@@ -281,7 +281,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
         <div className="no-print p-4 bg-slate-100/60 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Year Select */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <Calendar size={12} />
               {isEn ? 'Select Year' : 'বছর নির্বাচন'}
             </label>
@@ -298,7 +298,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
 
           {/* Month Select */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <Calendar size={12} />
               {isEn ? 'Select Month' : 'মাস নির্বাচন'}
             </label>
@@ -315,7 +315,7 @@ export default function SummaryReportModal({ isOpen, onClose, availableCells = [
 
           {/* Cell Select */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <label className="text-xs font-bold text-slate-500 flex items-center gap-1">
               <Building2 size={12} />
               {isEn ? 'Select Cell / Division' : 'সেল/বিভাগ নির্বাচন'}
             </label>

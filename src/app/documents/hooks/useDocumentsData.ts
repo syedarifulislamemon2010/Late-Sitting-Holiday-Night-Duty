@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { DocumentFile, OfficeOrder, ManualDoc, OrderDuty, UserSession } from '../types';
+import { useToast } from '@/context/ToastContext';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 
 export function useDocumentsData(currentUser: UserSession | null) {
+  const { showToast } = useToast();
   const { createRequest, isLatest } = useLatestRequest();
   const [activeTab, setActiveTab] = useState<'files' | 'manual-docs' | 'orders' | 'bills'>('files');
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
@@ -397,7 +399,7 @@ export function useDocumentsData(currentUser: UserSession | null) {
     if (!order) return;
 
     if (!hasDeletePermission(order)) {
-      alert('দুঃখিত, এই office order/বিল মুছে ফেলার জন্য আপনার পর্যাপ্ত পারমিশন বা অনুমতি নেই।');
+      showToast('দুঃখিত, এই office order/বিল মুছে ফেলার জন্য আপনার পর্যাপ্ত পারমিশন বা অনুমতি নেই।', 'error');
       return;
     }
 

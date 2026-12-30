@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/context/ToastContext';
 import logger from '@/lib/logger';
 import { toBanglaDigits, getBanglaNumberWords } from '@/lib/bengali-converter';
 import { getShortDesignation } from '@/lib/print-helpers';
@@ -23,6 +24,7 @@ interface UseBillGenerationProps {
 
 export function useBillGeneration({ billing }: UseBillGenerationProps) {
   const router = useRouter();
+  const { showToast } = useToast();
   const isFirstLoadRef = useRef(true);
   const isInitializingArchiveRef = useRef(false);
 
@@ -286,12 +288,12 @@ export function useBillGeneration({ billing }: UseBillGenerationProps) {
             const cleanRef = (s: string) => (s || '').replace(/\/বিল$/, '').trim().toLowerCase();
             const matchedOrder = orders.find((o: OfficeOrder) => o.orderRef === targetRef || cleanRef(o.orderRef) === cleanRef(targetRef));
             if (!matchedOrder) {
-              alert('রেফারেন্সকৃত অফিস আদেশটি খুঁজে পাওয়া যায়নি।');
+              showToast('রেফারেন্সকৃত অফিস আদেশটি খুঁজে পাওয়া যায়নি।', 'error');
               router.push('/documents');
               return;
             }
             if (matchedOrder.status === 'Deleted') {
-              alert('এই অফিস আদেশটি মুছে ফেলা হয়েছে। মুছে ফেলা আদেশের বিল তৈরি করা সম্ভব নয়।');
+              showToast('এই অফিস আদেশটি মুছে ফেলা হয়েছে। মুছে ফেলা আদেশের বিল তৈরি করা সম্ভব নয়।', 'error');
               router.push('/documents');
               return;
             }
@@ -366,7 +368,7 @@ export function useBillGeneration({ billing }: UseBillGenerationProps) {
       });
 
       if (categoriesWithDuties.size === 0) {
-        alert('কোনো ডিউটি পাওয়া যায়নি।');
+        showToast('কোনো ডিউটি পাওয়া যায়নি।', 'warning');
         return;
       }
 
@@ -375,7 +377,7 @@ export function useBillGeneration({ billing }: UseBillGenerationProps) {
         billing.handleCategoryChange(cat);
         setIsPrintMode(true);
       } else {
-        alert('একাধিক ক্যাটাগরির ডিউটি রয়েছে। অনুগ্রহ করে ফিল্টার প্যানেল থেকে নির্দিষ্ট ক্যাটাগরি ফিল্টার করে প্রিন্ট করুন। প্রথম ক্যাটাগরিটি প্রিন্টের জন্য লোড করা হচ্ছে।');
+        showToast('একাধিক ক্যাটাগরির ডিউটি রয়েছে। অনুগ্রহ করে ফিল্টার প্যানেল থেকে নির্দিষ্ট ক্যাটাগরি ফিল্টার করে প্রিন্ট করুন। প্রথম ক্যাটাগরিটি প্রিন্টের জন্য লোড করা হচ্ছে।', 'info');
         const firstCat = Array.from(categoriesWithDuties)[0];
         billing.handleCategoryChange(firstCat);
         setIsPrintMode(true);

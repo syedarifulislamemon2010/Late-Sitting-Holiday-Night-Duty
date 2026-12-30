@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import logger from '@/lib/logger';
+import { useToast } from '@/context/ToastContext';
 import { UserProfile } from '@/context/ProfileContext';
 import { Cell, Employee, Executive } from '../types';
 import { STRICT_DESIGNATIONS, getDesignationDetails } from '@/constants/designations';
@@ -11,6 +12,7 @@ import { parseBulkEmployeesText, downloadEmployeesCSV, downloadCellsCSV } from '
 export { STRICT_DESIGNATIONS };
 
 export function useEmployeePageData(currentUser: UserProfile | null | undefined, initialCellId?: string | null) {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'employees' | 'cells'>('employees');
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [cells, setCells] = useState<Cell[]>([]);
@@ -461,7 +463,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
 
   const deleteCell = (cell: Cell) => {
     if (cell._count && cell._count.employees > 0) {
-      alert('এই সেলে কর্মকর্তা কর্মরত রয়েছে! সেলটি ডিলিট করার আগে কর্মকর্তাদের অন্য সেলে স্থানান্তর করুন।');
+      showToast('এই সেলে কর্মকর্তা কর্মরত রয়েছে! সেলটি ডিলিট করার আগে কর্মকর্তাদের অন্য সেলে স্থানান্তর করুন।', 'warning');
       return;
     }
     setCellToDelete(cell);
@@ -475,7 +477,7 @@ export function useEmployeePageData(currentUser: UserProfile | null | undefined,
         loadData();
       } else {
         const err = await res.json();
-        alert(err.error === 'cell_has_employees' ? 'সেলটি ডিলিট করা যাচ্ছে না কারণ এতে কর্মকর্তা কর্মরত আছে।' : 'সেল মুছে ফেলতে সমস্যা হয়েছে।');
+        showToast(err.error === 'cell_has_employees' ? 'সেলটি ডিলিট করা যাচ্ছে না কারণ এতে কর্মকর্তা কর্মরত আছে।' : 'সেল মুছে ফেলতে সমস্যা হয়েছে।', 'error');
       }
     } catch (err) {
       logger.error('Error deleting cell:', err);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useToast } from '@/context/ToastContext';
 import logger from '@/lib/logger';
 import { sortEmployeesBySeniority } from '@/lib/seniority';
 import { toBanglaDigits } from '@/lib/bengali-converter';
@@ -98,6 +99,7 @@ export function useOfficeOrderGeneration({
   setBillSuggestion,
   setMsgBanner
 }: UseOfficeOrderGenerationProps) {
+  const { showToast } = useToast();
   const [isPrintMode, setIsPrintMode] = useState(false);
   const [isEditingArchive, setIsEditingArchive] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -540,9 +542,9 @@ export function useOfficeOrderGeneration({
         if (res.ok) {
           setOrderGenerated(true);
           setIsArchived(false);
-          alert('অফিস আদেশ প্রস্তুত করা হয়েছে! এখন আপনি প্রিভিউ দেখতে পারেন। অনুগ্রহ করে এটি ডাটাবেইজে সংরক্ষণ করতে "আর্কাইভ করুন" বাটনে ক্লিক করুন।');
+          showToast('অফিস আদেশ প্রস্তুত করা হয়েছে! এখন আপনি প্রিভিউ দেখতে পারেন। অনুগ্রহ করে এটি ডাটাবেইজে সংরক্ষণ করতে "আর্কাইভ করুন" বাটনে ক্লিক করুন।', 'success');
         } else {
-          alert('অফিস আদেশ প্রস্তুত করতে ব্যর্থ হয়েছে।');
+          showToast('অফিস আদেশ প্রস্তুত করতে ব্যর্থ হয়েছে।', 'error');
         }
       } else if (action === 'download') {
         // Open blank popup synchronously to prevent browser popup blockers, then redirect or close
@@ -586,7 +588,7 @@ export function useOfficeOrderGeneration({
           loadDuties();
         } else {
           if (printWindow) printWindow.close();
-          alert('পিডিএফ ডাউনলোড করতে ব্যর্থ হয়েছে।');
+          showToast('পিডিএফ ডাউনলোড করতে ব্যর্থ হয়েছে।', 'error');
         }
       } else if (action === 'print') {
         const pdfPayload = buildOfficeOrderPdfPayload({
@@ -620,7 +622,7 @@ export function useOfficeOrderGeneration({
       }
     } catch (err) {
       logger.error('Error in archiveOrder:', err);
-      alert('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।');
+      showToast('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।', 'error');
     }
   };
 
@@ -659,7 +661,7 @@ export function useOfficeOrderGeneration({
         
         await updateAssociatedBill(orderRef, isEditingArchive ? originalOrderRef : undefined);
         
-        alert(isEditingArchive ? 'আর্কাইভটি সফলভাবে আপডেট করা হয়েছে!' : 'অফিস আদেশটি সফলভাবে আর্কাইভে সংরক্ষণ করা হয়েছে!');
+        showToast(isEditingArchive ? 'আর্কাইভটি সফলভাবে আপডেট করা হয়েছে!' : 'অফিস আদেশটি সফলভাবে আর্কাইভে সংরক্ষণ করা হয়েছে!', 'success');
         
         loadDuties();
         setBillSuggestion({ ref: orderRef, category: printCategory || '' });
@@ -671,17 +673,17 @@ export function useOfficeOrderGeneration({
           const params = new URLSearchParams(window.location.search);
           const from = params.get('from') || '/documents';
           const redirectUrl = from.includes('?') ? `${from}&msg=success` : `${from}?msg=success`;
-          window.location.assign(redirectUrl);
+          setTimeout(() => window.location.assign(redirectUrl), 650);
         } else {
-          window.location.assign('/');
+          setTimeout(() => window.location.assign('/'), 650);
         }
       } else {
         const errData = await res.json().catch(() => ({}));
-        alert(`আর্কাইভে সংরক্ষণ করতে ব্যর্থ হয়েছে। সার্ভার মেসেজ: ${errData.message || errData.error || 'অজানা ত্রুটি'}`);
+        showToast(`আর্কাইভে সংরক্ষণ করতে ব্যর্থ হয়েছে। সার্ভার মেসেজ: ${errData.message || errData.error || 'অজানা ত্রুটি'}`, 'error');
       }
     } catch (err) {
       logger.error('Error in saveOrderToArchive:', err);
-      alert('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।');
+      showToast('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।', 'error');
     }
   };
 
@@ -770,16 +772,16 @@ export function useOfficeOrderGeneration({
       });
       
       if (res.ok) {
-        alert('অফিস আদেশটি সফলভাবে মুছে ফেলা হয়েছে এবং ডিউটিগুলো আবার অপেক্ষমাণ তালিকায় ফিরে গেছে।');
+        showToast('অফিস আদেশটি সফলভাবে মুছে ফেলা হয়েছে এবং ডিউটিগুলো আবার অপেক্ষমাণ তালিকায় ফিরে গেছে।', 'success');
         loadDuties();
         loadOfficeOrders();
       } else {
         const data = await res.json();
-        alert(`মুছে ফেলতে ব্যর্থ হয়েছে: ${data.message || data.error || 'অজানা ত্রুটি'}`);
+        showToast(`মুছে ফেলতে ব্যর্থ হয়েছে: ${data.message || data.error || 'অজানা ত্রুটি'}`, 'error');
       }
     } catch (err) {
       logger.error('Error deleting office order:', err);
-      alert('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।');
+      showToast('সার্ভারে যোগাযোগ করতে ব্যর্থ হয়েছে।', 'error');
     } finally {
       setOrderToDelete(null);
     }

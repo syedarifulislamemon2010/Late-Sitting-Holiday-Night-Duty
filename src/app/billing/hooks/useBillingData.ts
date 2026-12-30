@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toBanglaDigits } from '@/lib/bengali-converter';
 import { sortDatesStringAscending } from '@/lib/print-helpers';
 import { UserProfile, UserCell } from '@/context/ProfileContext';
+import { useToast } from '@/context/ToastContext';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 import {
   Cell,
@@ -21,6 +22,7 @@ import {
 import { computeReportData, computeLedgerMetrics } from '../utils/billingCalculations';
 
 export function useBillingData(currentUser: UserProfile | null | undefined) {
+  const { showToast } = useToast();
   const { createRequest, isLatest } = useLatestRequest();
   const [cells, setCells] = useState<Cell[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -317,7 +319,7 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
     if (!order) return;
 
     if (!hasDeletePermission(order)) {
-      alert('দুঃখিত, এই office order/বিল মুছে ফেলার জন্য আপনার পর্যাপ্ত পারমিশন বা অনুমতি নেই।');
+      showToast('দুঃখিত, এই office order/বিল মুছে ফেলার জন্য আপনার পর্যাপ্ত পারমিশন বা অনুমতি নেই।', 'error');
       return;
     }
 
@@ -748,7 +750,7 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
         const custom = prompt('নতুন গ্রুপ তারিখ দিন (YYYY-MM-DD):', bill.orderDate);
         if (!custom) return;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(custom)) {
-          alert('ভুল তারিখ ফরম্যাট! YYYY-MM-DD ফরম্যাটে দিন।');
+          showToast('ভুল তারিখ ফরম্যাট! YYYY-MM-DD ফরম্যাটে দিন।', 'error');
           return;
         }
         finalDate = custom;
@@ -772,11 +774,11 @@ export function useBillingData(currentUser: UserProfile | null | undefined) {
         throw new Error('Failed to update group');
       }
       
-      alert('গ্রুপ সফলভাবে পরিবর্তন করা হয়েছে!');
+      showToast('গ্রুপ সফলভাবে পরিবর্তন করা হয়েছে!', 'success');
       fetchDutiesForBilling();
     } catch (err) {
       console.error(err);
-      alert('গ্রুপ পরিবর্তন করতে ব্যর্থ হয়েছে।');
+      showToast('গ্রুপ পরিবর্তন করতে ব্যর্থ হয়েছে।', 'error');
     }
   };
 

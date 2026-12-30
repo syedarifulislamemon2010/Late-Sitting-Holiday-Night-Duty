@@ -1,6 +1,6 @@
 # Janata Bank PLC. IT Duty & Billing Portal — API Documentation
 
-This document outlines all 24 REST API endpoint modules available in the application (48 route handlers total), verified against the filesystem under `src/app/api/`, their input payloads, role constraints, and authentication requirements.
+This document outlines the REST API modules available in the application (**50 route files / 82 HTTP handlers** under `src/app/api/`), their authentication constraints, and primary payloads.
 
 ---
 
@@ -219,3 +219,33 @@ This document outlines all 24 REST API endpoint modules available in the applica
 ### `GET /api/backup/cron`
 - **Auth:** Bearer Token (`CRON_SECRET`)
 - **Description:** Automated 24h background backup trigger.
+
+---
+
+## 11. Holidays, My-Portal, Manual Documents & Training Bills
+
+### `GET /api/holidays` | `POST /api/holidays` | `DELETE /api/holidays`
+- **Auth:** Authenticated User (`GET`); Admin (`POST` bulk upsert, `DELETE` override removal)
+- **Description:** Manages official holiday schedules and working-day overrides integrated with roster, leave, and Bank Closing Day (`৩০ জুন` / `৩০ ডিসেম্বর`) rules.
+
+### `GET /api/my-portal`
+- **Auth:** Authenticated User
+- **Query Params:** `year`
+- **Description:** Returns employee self-service portal data: merged duty roster & office order/bill records, monthly honorarium totals, and leave balance metrics.
+
+### `GET /api/manual-documents` | `POST /api/manual-documents` | `PUT /api/manual-documents` | `DELETE /api/manual-documents`
+- **Auth:** Authenticated User (`GET` respects `isVisibleToUsers` for non-admin users); Admin (`POST` upload with path traversal guard, `PUT` rename/visibility toggle, `DELETE`).
+
+### `GET /api/manual-documents/raw`
+- **Auth:** Authenticated User
+- **Query Params:** `id` or `path`
+- **Description:** Streams uploaded manual files cleanly for offline `pdfjs-dist` / browser preview with strict `uploads/manuals/` path-boundary verification.
+
+### `GET /api/training-bills` | `POST /api/training-bills`
+- **Auth:** Authenticated User (Cell/owner scoped)
+- **Validation Schema:** `trainingBillCreateSchema` (`src/validations/trainingBill.schema.ts`)
+- **Description:** Lists and saves Training Conveyance Bill forms (`OFFLINE`/`ONLINE`, `DEPARTMENTAL`/`NON_DEPARTMENTAL`, `workingDays`, `dailyRate`, `totalAmount`).
+
+### `GET /api/training-bills/[id]` | `DELETE /api/training-bills/[id]`
+- **Auth:** Authenticated User (Owner or Admin)
+- **Description:** Retrieves or deletes a saved training bill record.
