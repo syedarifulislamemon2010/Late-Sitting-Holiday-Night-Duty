@@ -46,6 +46,13 @@ export default function LunchBillFilters({
 }: LunchBillFiltersProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
+  const parseAmountInput = (raw: string) => {
+    const english = raw.replace(/[০-৯]/g, (ch) => String('০১২৩৪৫৬৭৮৯'.indexOf(ch)));
+    const cleaned = english.replace(/[^\d]/g, '');
+    if (!cleaned) return 0;
+    const parsed = parseInt(cleaned, 10);
+    return Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+  };
   return (
     <div className="space-y-4">
       {/* Search & Basic Filters Bar */}
@@ -124,10 +131,11 @@ export default function LunchBillFilters({
             <div className="flex items-center gap-3 pt-1">
               <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{isEn ? 'Flat Deduction Amount (Tk):' : 'সমান কর্তনের পরিমাণ (টাকা):'}</span>
               <input
-                type="number"
-                min="0"
-                value={flatDeductionRate}
-                onChange={e => applyFlatRate(parseInt(e.target.value, 10) || 0)}
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
+                value={flatDeductionRate === 0 ? '' : flatDeductionRate}
+                onChange={e => applyFlatRate(parseAmountInput(e.target.value))}
                 className="w-24 px-3 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
@@ -138,40 +146,44 @@ export default function LunchBillFilters({
               <div>
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">SPO</label>
                 <input
-                  type="number"
-                  min="0"
-                  value={designationRates.SPO}
-                  onChange={e => applyDesignationRates('SPO', parseInt(e.target.value, 10) || 0)}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={designationRates.SPO === 0 ? '' : designationRates.SPO}
+                  onChange={e => applyDesignationRates('SPO', parseAmountInput(e.target.value))}
                   className="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">PO</label>
                 <input
-                  type="number"
-                  min="0"
-                  value={designationRates.PO}
-                  onChange={e => applyDesignationRates('PO', parseInt(e.target.value, 10) || 0)}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={designationRates.PO === 0 ? '' : designationRates.PO}
+                  onChange={e => applyDesignationRates('PO', parseAmountInput(e.target.value))}
                   className="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">SO (IT)</label>
                 <input
-                  type="number"
-                  min="0"
-                  value={designationRates.SO_IT}
-                  onChange={e => applyDesignationRates('SO_IT', parseInt(e.target.value, 10) || 0)}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={designationRates.SO_IT === 0 ? '' : designationRates.SO_IT}
+                  onChange={e => applyDesignationRates('SO_IT', parseAmountInput(e.target.value))}
                   className="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Officer (IT)</label>
                 <input
-                  type="number"
-                  min="0"
-                  value={designationRates.O_IT}
-                  onChange={e => applyDesignationRates('O_IT', parseInt(e.target.value, 10) || 0)}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={designationRates.O_IT === 0 ? '' : designationRates.O_IT}
+                  onChange={e => applyDesignationRates('O_IT', parseAmountInput(e.target.value))}
                   className="w-full px-2.5 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
                 />
               </div>

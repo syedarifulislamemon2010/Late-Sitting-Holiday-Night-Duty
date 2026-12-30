@@ -73,14 +73,24 @@ export default function LunchBillPage() {
     }
   };
 
+  const handleDeductionModeChange = (mode: 'manual' | 'flat' | 'designation') => {
+    data.setDeductionMode(mode);
+    if (mode !== 'manual') {
+      data.applyBulkDeduction({ mode });
+    }
+  };
+
   const applyFlatRate = (rateVal: number) => {
-    data.setFlatDeductionRate(rateVal);
-    data.applyBulkDeduction();
+    const cleanVal = Math.max(0, rateVal);
+    data.setFlatDeductionRate(cleanVal);
+    data.applyBulkDeduction({ mode: 'flat', flatRate: cleanVal });
   };
 
   const applyDesignationRates = (field: keyof typeof data.designationRates, val: number) => {
-    data.setDesignationRates(prev => ({ ...prev, [field]: val }));
-    data.applyBulkDeduction();
+    const cleanVal = Math.max(0, val);
+    const nextRates = { ...data.designationRates, [field]: cleanVal };
+    data.setDesignationRates(nextRates);
+    data.applyBulkDeduction({ mode: 'designation', desigRates: nextRates });
   };
 
   // Filter records: cell officers only, support single cell isolation for non-admin in Lunch Bill
@@ -195,7 +205,7 @@ export default function LunchBillPage() {
           cells={data.cells}
           showAdvancedFilters={showAdvancedFilters}
           deductionMode={data.deductionMode}
-          setDeductionMode={data.setDeductionMode}
+          setDeductionMode={handleDeductionModeChange}
           flatDeductionRate={data.flatDeductionRate}
           applyFlatRate={applyFlatRate}
           designationRates={data.designationRates}

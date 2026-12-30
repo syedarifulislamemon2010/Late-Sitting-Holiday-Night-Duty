@@ -468,26 +468,39 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
     });
   };
 
-  const applyBulkDeduction = () => {
+  const applyBulkDeduction = (overrides?: {
+    mode?: 'manual' | 'flat' | 'designation';
+    flatRate?: number;
+    desigRates?: typeof designationRates;
+  }) => {
+    const activeMode = overrides?.mode ?? deductionMode;
+    const activeFlatRate = Math.max(0, overrides?.flatRate ?? flatDeductionRate);
+    const activeDesigRates = overrides?.desigRates ?? designationRates;
+
     setRecords(prev => prev.map(rec => {
       let deduction = 0;
-      if (deductionMode === 'flat') {
-        deduction = flatDeductionRate;
-      } else if (deductionMode === 'designation') {
+      if (activeMode === 'flat') {
+        deduction = activeFlatRate;
+      } else if (activeMode === 'designation') {
         if (rec.isExecutive) {
-          deduction = designationRates.EXEC;
+          deduction = Math.max(0, activeDesigRates.EXEC);
         } else {
-          const desig = rec.designation.toUpperCase();
+          const desig = (rec.designation || '')
+            .normalize('NFC')
+            .replace(/\u09DF/g, '\u09AF\u09BC')
+            .toUpperCase();
           if (desig.includes('SPO') || desig.includes('সিনিয়র প্রিন্সিপাল অফিসার') || desig.includes('এসপিও')) {
-            deduction = designationRates.SPO;
+            deduction = Math.max(0, activeDesigRates.SPO);
           } else if (desig.includes('PO') || desig.includes('প্রিন্সিপাল অফিসার') || desig.includes('পিও')) {
-            deduction = designationRates.PO;
-          } else if (desig.includes('SO') || desig.includes('সিনিয়র অফিসার') || desig.includes('এসও')) {
-            deduction = designationRates.SO_IT;
+            deduction = Math.max(0, activeDesigRates.PO);
+          } else if (desig.includes('SO') || desig.includes('সিনিয়র অফিসার') || desig.includes('এসও')) {
+            deduction = Math.max(0, activeDesigRates.SO_IT);
           } else if (desig.includes('OFFICER') || desig.includes('অফিসার') || desig.includes('ও')) {
-            deduction = designationRates.O_IT;
+            deduction = Math.max(0, activeDesigRates.O_IT);
           }
         }
+      } else {
+        deduction = Number(rec.additionalDeduction) || 0;
       }
       return {
         ...rec,
@@ -495,8 +508,6 @@ export function useLunchBillData(currentUser: UserProfile | null | undefined) {
         netPayable: Math.max(0, rec.totalBill - rec.stampDeduction - deduction)
       };
     }));
-    setSuccessMessage('সকল কর্মকর্তার অতিরিক্ত কর্তন সফলভাবে আপডেট করা হয়েছে।');
-    setTimeout(() => setSuccessMessage(null), 3000);
   };
 
   const handleWorkingDaysUpdate = (newDays: number) => {
